@@ -1,0 +1,15 @@
+// node scripts/shot-section.mjs <url> <selector> <outPrefix> [width]
+import { chromium } from '@playwright/test'
+const [url, selector, out, width = '1440'] = process.argv.slice(2)
+const browser = await chromium.launch({ channel: 'chrome' })
+const page = await browser.newPage({ viewport: { width: Number(width), height: 900 } })
+await page.goto(url, { waitUntil: 'networkidle' })
+const el = page.locator(selector)
+await el.scrollIntoViewIfNeeded()
+await page.mouse.move(5, 5)
+await page.waitForTimeout(2200)
+await el.screenshot({ path: `${out}-a.png` })
+await page.waitForTimeout(4800)
+await el.screenshot({ path: `${out}-b.png` })
+await browser.close()
+console.log('saved')

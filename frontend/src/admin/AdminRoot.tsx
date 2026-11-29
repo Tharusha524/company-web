@@ -1,0 +1,91 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Construction } from 'lucide-react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { Seo } from '@/components/seo/Seo'
+import { ForgotPasswordPage, LoginPage, ResetPasswordPage, TwoFactorChallengePage } from './auth/AuthPages'
+import { TwoFactorSetup } from './auth/TwoFactorSetup'
+import { useMe } from './auth/useAdmin'
+import { CategoriesPage, CollectionPage } from './collections/CollectionPage'
+import { ContentEditor } from './content/ContentEditor'
+import { ContentListPage } from './content/ContentList'
+import { DashboardPage } from './dashboard/DashboardPage'
+import { InboxDetail } from './inbox/InboxDetail'
+import { InboxList } from './inbox/InboxList'
+import { MediaLibraryPage } from './media/MediaLibrary'
+import { PageEditor, PagesList } from './pages/PageEditor'
+import { ActivityPage } from './site/ActivityPage'
+import { MenusPage } from './site/MenusPage'
+import { SettingsPage } from './site/SettingsPage'
+import { UsersPage } from './site/UsersPage'
+import { AdminLayout } from './layout/AdminLayout'
+import { Card } from './ui/AdminUi'
+
+function Loading() {
+  return (
+    <div role="status" aria-label="Loading" className="grid min-h-dvh place-items-center bg-surface">
+      <span className="size-10 animate-spin rounded-full border-2 border-line border-t-teal-600" />
+    </div>
+  )
+}
+
+function ComingNext({ title }: { title: string }) {
+  return (
+    <Card className="p-10 text-center">
+      <Construction className="mx-auto size-8 text-teal-600" aria-hidden="true" />
+      <h1 className="mt-4 font-display text-xl font-bold text-navy-800">{title}</h1>
+      <p className="mt-2 text-muted">This section is being built in the next step.</p>
+    </Card>
+  )
+}
+
+/**
+ * Admin app entry. Lazy-loaded as its own chunk; never indexed by search engines.
+ * Signed-out users see the sign-in screens; roles that require 2FA must finish setup first.
+ */
+export function AdminRoot() {
+  const { data: user, isPending } = useMe()
+  const qc = useQueryClient()
+  const location = useLocation()
+
+  if (isPending) return <div className="text-ink [color-scheme:light]"><Loading /></div>
+
+  return (
+    // The admin panel keeps a light theme for long working sessions.
+    <div className="min-h-dvh bg-surface text-ink [color-scheme:light]">
+      <Seo title="Admin" noindex />
+      {!user ? (
+        <Routes>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="two-factor" element={<TwoFactorChallengePage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
+          <Route path="*" element={<Navigate to="/admin/login" replace state={{ from: location.pathname }} />} />
+        </Routes>
+      ) : user.two_factor_required && !user.two_factor_enabled ? (
+        <TwoFactorSetup onDone={() => void qc.invalidateQueries({ queryKey: ['admin', 'me'] })} />
+      ) : (
+        <AdminLayout user={user}>
+          <Routes>
+            <Route index element={<DashboardPage name={user.name} />} />
+            <Route path="inbox/:type" element={<InboxList user={user} />} />
+            <Route path="inbox/:type/:id" element={<InboxDetail user={user} />} />
+            <Route path="content/:type" element={<ContentListPage />} />
+            <Route path="content/:type/new" element={<ContentEditor key="new" user={user} />} />
+            <Route path="content/:type/:id" element={<ContentEditor user={user} />} />
+            <Route path="media" element={<MediaLibraryPage />} />
+            <Route path="lists/:type" element={<CollectionPage user={user} />} />
+            <Route path="categories" element={<CategoriesPage user={user} />} />
+            <Route path="pages" element={<PagesList />} />
+            <Route path="pages/:id" element={<PageEditor user={user} />} />
+            <Route path="menus" element={<MenusPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="users" element={<UsersPage user={user} />} />
+            <Route path="activity" element={<ActivityPage />} />
+            <Route path="login" element={<Navigate to="/admin" replace />} />
+            <Route path="*" element={<ComingNext title="Page not found" />} />
+          </Routes>
+        </AdminLayout>
+      )}
+    </div>
+  )
+}

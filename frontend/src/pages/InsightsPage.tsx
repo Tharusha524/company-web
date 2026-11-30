@@ -8,8 +8,10 @@ import { Seo } from '@/components/seo/Seo'
 import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/states/States'
 import { Pagination } from '@/components/ui/Pagination'
 import { useInsightCategories, useInsights } from '@/lib/queries'
+import { useText } from '@/lib/siteTexts'
 
 export function InsightsPage() {
+  const t = useText()
   const [params, setParams] = useSearchParams()
   const page = Math.max(1, Number(params.get('page')) || 1)
   const category = params.get('category') ?? ''
@@ -22,13 +24,17 @@ export function InsightsPage() {
   // Debounced search: update the URL 400 ms after typing stops.
   useEffect(() => {
     if (draft === search) return
-    const t = setTimeout(() => setParams((p) => {
-      const next = new URLSearchParams(p)
-      if (draft) next.set('search', draft)
-      else next.delete('search')
-      next.delete('page')
-      return next
-    }), 400)
+    const t = setTimeout(
+      () =>
+        setParams((p) => {
+          const next = new URLSearchParams(p)
+          if (draft) next.set('search', draft)
+          else next.delete('search')
+          next.delete('page')
+          return next
+        }),
+      400,
+    )
     return () => clearTimeout(t)
   }, [draft, search, setParams])
 
@@ -47,8 +53,13 @@ export function InsightsPage() {
 
   return (
     <>
-      <Seo title="Insights" description="Articles and guides from DIO Solutions about digitalizing business operations." />
-      <PageHero crumbs={[{ label: 'Insights' }]} eyebrow={<HeroBadge>Insights</HeroBadge>} title="Ideas for running a smarter business" text="Practical articles about POS, ERP, payroll and using daily KPIs to grow." />
+      <Seo title={t('insights.seo.title')} description={t('insights.seo.description')} />
+      <PageHero
+        crumbs={[{ label: 'Insights' }]}
+        eyebrow={<HeroBadge>{t('insights.hero.eyebrow')}</HeroBadge>}
+        title={t('insights.hero.title')}
+        text={t('insights.hero.text')}
+      />
 
       <section className="py-20">
         <div className="mx-auto max-w-(--container-content) px-6">
@@ -68,7 +79,10 @@ export function InsightsPage() {
             </div>
             <label className="relative block md:w-72">
               <span className="sr-only">Search articles</span>
-              <Search className="pointer-events-none absolute top-1/2 left-4 z-10 size-4 -translate-y-1/2 text-white/60" aria-hidden="true" />
+              <Search
+                className="pointer-events-none absolute top-1/2 left-4 z-10 size-4 -translate-y-1/2 text-white/60"
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 value={draft}
@@ -83,7 +97,10 @@ export function InsightsPage() {
             {isPending && <CardGridSkeleton />}
             {isError && <ErrorState onRetry={() => void refetch()} />}
             {data && posts.length === 0 && (
-              <EmptyState title={search || category ? 'No articles match your search' : 'Articles are coming soon'} text={search || category ? 'Try another word or category.' : undefined} />
+              <EmptyState
+                title={search || category ? 'No articles match your search' : t('insights.empty.title')}
+                text={search || category ? 'Try another word or category.' : undefined}
+              />
             )}
             {featured && (
               <Reveal className="mb-8">
@@ -105,11 +122,13 @@ export function InsightsPage() {
               <Pagination
                 page={data.meta.current_page}
                 lastPage={data.meta.last_page}
-                onChange={(p) => setParams((prev) => {
-                  const next = new URLSearchParams(prev)
-                  next.set('page', String(p))
-                  return next
-                })}
+                onChange={(p) =>
+                  setParams((prev) => {
+                    const next = new URLSearchParams(prev)
+                    next.set('page', String(p))
+                    return next
+                  })
+                }
               />
             )}
           </div>

@@ -4,17 +4,22 @@ import { Reveal } from '@/components/motion/Reveal'
 import { Spotlight } from '@/components/motion/Spotlight'
 import { ButtonLink } from '@/components/ui/ButtonLink'
 import { settingText, useSettings } from '@/lib/queries'
+import { useText } from '@/lib/siteTexts'
 
 /** Closing call-to-action with a rotating glow border. Used on every page. */
 export function CtaBand({
-  title = 'Let’s talk about your business',
-  text = 'Our team will visit you, understand your needs and recommend the right system.',
-  button = { label: 'Book a free demo', url: '/request-a-quote' },
+  title: titleProp,
+  text: textProp,
+  button: buttonProp,
 }: {
   title?: string
   text?: string
   button?: { label: string; url: string }
 }) {
+  const t = useText()
+  const title = titleProp ?? t('cta.default.title')
+  const text = textProp ?? t('cta.default.text')
+  const button = buttonProp ?? { label: t('cta.default.button'), url: '/request-a-quote' }
   const { data: settings } = useSettings()
   const phone = settingText(settings, 'contact.phone')
 
@@ -38,8 +43,12 @@ export function CtaBand({
                   {text}
                   {phone && (
                     <>
-                      {' '}Call{' '}
-                      <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="font-semibold whitespace-nowrap text-teal-400 underline-offset-4 hover:underline">
+                      {' '}
+                      Call{' '}
+                      <a
+                        href={`tel:${phone.replace(/[^+\d]/g, '')}`}
+                        className="font-semibold whitespace-nowrap text-teal-400 underline-offset-4 hover:underline"
+                      >
                         {phone}
                       </a>
                       .

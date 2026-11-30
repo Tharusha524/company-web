@@ -37,6 +37,8 @@ class SiteSettingsSeeder extends Seeder
             ['privacy', 'privacy.retention_months_applications', 12, false],
             ['general', 'general.timezone', 'Asia/Colombo', false],
             ['general', 'general.locales', ['en'], true],
+            // Website wording changed in Admin > Website texts (empty = built-in default)
+            ['texts', 'site.texts', ['en' => []], true],
         ];
 
         foreach ($settings as [$group, $key, $value, $public]) {

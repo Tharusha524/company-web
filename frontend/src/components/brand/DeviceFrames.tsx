@@ -48,6 +48,8 @@ export function MediaImg({ media, sizes = '100vw', priority = false, className =
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
       decoding="async"
+      // Cropped images keep the chosen focal point (set in the media library) in view.
+      style={/object-cover/.test(className) && media.focal ? { objectPosition: `${media.focal.x * 100}% ${media.focal.y * 100}%` } : undefined}
       className={`block w-full ${/(^|\s)h-/.test(className) ? '' : 'h-auto'} ${className}`}
     />
   )

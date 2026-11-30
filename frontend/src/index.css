@@ -53,6 +53,7 @@
   --animate-float: float 6s ease-in-out infinite;
   --animate-aurora: aurora 22s ease-in-out infinite alternate;
   --animate-spin-slow: spin 14s linear infinite;
+  --animate-grid-flow: grid-flow 3s linear infinite;
 
   @keyframes marquee {
     from {
@@ -82,6 +83,15 @@
     }
     100% {
       transform: translate3d(-5%, 5%, 0) scale(0.95) rotate(-6deg);
+    }
+  }
+
+  @keyframes grid-flow {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 0 56px;
     }
   }
 

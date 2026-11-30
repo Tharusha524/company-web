@@ -9,7 +9,9 @@ use App\Http\Controllers\Api\V1\Admin\MeController;
 use App\Http\Controllers\Api\V1\Admin\MediaController;
 use App\Http\Controllers\Api\V1\Admin\MenusController;
 use App\Http\Controllers\Api\V1\Admin\PagesController;
+use App\Http\Controllers\Api\V1\Admin\ProductGalleryController;
 use App\Http\Controllers\Api\V1\Admin\SettingsController;
+use App\Http\Controllers\Api\V1\Admin\SiteTextsController;
 use App\Http\Controllers\Api\V1\Admin\UsersController;
 use App\Http\Controllers\Api\V1\FormController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -118,6 +120,12 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
             Route::get('/{id}/file', [InboxController::class, 'download'])->middleware('throttle:30,1');
             Route::delete('/{id}', [InboxController::class, 'destroy']);
         });
+
+        // Product screenshots (product page gallery) and website wording
+        Route::get('/products/{id}/gallery', [ProductGalleryController::class, 'show'])->whereNumber('id');
+        Route::put('/products/{id}/gallery', [ProductGalleryController::class, 'update'])->whereNumber('id');
+        Route::get('/site-texts', [SiteTextsController::class, 'index']);
+        Route::put('/site-texts', [SiteTextsController::class, 'update']);
 
         Route::get('/media', [MediaController::class, 'index']);
         Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:60,1');

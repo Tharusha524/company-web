@@ -7,6 +7,7 @@ import { Seo } from '@/components/seo/Seo'
 import { EmptyState, ErrorState, Skeleton } from '@/components/states/States'
 import { useSearch } from '@/lib/queries'
 import type { SearchResponse } from '@/types/content'
+import { useText } from '@/lib/siteTexts'
 
 const GROUP_LABELS: Record<keyof SearchResponse['data'], string> = {
   products: 'Products',
@@ -18,6 +19,7 @@ const GROUP_LABELS: Record<keyof SearchResponse['data'], string> = {
 }
 
 export function SearchPage() {
+  const t = useText()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const [draft, setDraft] = useState(q)
@@ -32,17 +34,22 @@ export function SearchPage() {
     return () => clearTimeout(t)
   }, [draft, q, setParams])
 
-  const groups = data ? (Object.keys(GROUP_LABELS) as (keyof SearchResponse['data'])[]).filter((g) => data.data[g].length > 0) : []
+  const groups = data
+    ? (Object.keys(GROUP_LABELS) as (keyof SearchResponse['data'])[]).filter((g) => data.data[g].length > 0)
+    : []
 
   return (
     <>
       <Seo title={q ? `Search: ${q}` : 'Search'} noindex />
-      <PageHero crumbs={[{ label: 'Search' }]} eyebrow={<HeroBadge>Search</HeroBadge>} title="Search the website">
+      <PageHero crumbs={[{ label: 'Search' }]} eyebrow={<HeroBadge>Search</HeroBadge>} title={t('search.hero.title')}>
         <form role="search" onSubmit={(e) => e.preventDefault()} className="relative w-full max-w-xl">
           <label htmlFor="site-search" className="sr-only">
             Search products, services and articles
           </label>
-          <Search className="pointer-events-none absolute top-1/2 left-5 z-10 size-5 -translate-y-1/2 text-white/60" aria-hidden="true" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-5 z-10 size-5 -translate-y-1/2 text-white/60"
+            aria-hidden="true"
+          />
           <input
             ref={inputRef}
             id="site-search"
@@ -67,7 +74,7 @@ export function SearchPage() {
               </p>
               {data.meta.total === 0 && (
                 <div className="mt-8">
-                  <EmptyState title="Nothing found" text="Try a different word, or contact our team and we will help." />
+                  <EmptyState title={t('search.empty.title')} text={t('search.empty.text')} />
                 </div>
               )}
               <div className={`mt-8 space-y-12 transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
@@ -77,12 +84,22 @@ export function SearchPage() {
                     <ul className="mt-4 divide-y divide-white/10 rounded-3xl border border-white/10">
                       {data.data[g].map((r) => (
                         <li key={r.url}>
-                          <Link to={r.url} className="group flex items-start justify-between gap-6 px-6 py-5 transition hover:bg-white/[0.04]">
+                          <Link
+                            to={r.url}
+                            className="group flex items-start justify-between gap-6 px-6 py-5 transition hover:bg-white/[0.04]"
+                          >
                             <span>
-                              <span className="block font-semibold text-white group-hover:text-teal-300">{r.title}</span>
-                              {r.text && <span className="mt-1 line-clamp-2 block text-sm text-white/60">{r.text}</span>}
+                              <span className="block font-semibold text-white group-hover:text-teal-300">
+                                {r.title}
+                              </span>
+                              {r.text && (
+                                <span className="mt-1 line-clamp-2 block text-sm text-white/60">{r.text}</span>
+                              )}
                             </span>
-                            <ArrowUpRight className="mt-1 size-4 shrink-0 text-white/60 transition group-hover:text-teal-600" aria-hidden="true" />
+                            <ArrowUpRight
+                              className="mt-1 size-4 shrink-0 text-white/60 transition group-hover:text-teal-600"
+                              aria-hidden="true"
+                            />
                           </Link>
                         </li>
                       ))}

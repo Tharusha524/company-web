@@ -4,18 +4,20 @@ import { Seo } from '@/components/seo/Seo'
 import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/states/States'
 import { ProductBento } from '@/features/home/HomeSections'
 import { useProducts } from '@/lib/queries'
+import { useText } from '@/lib/siteTexts'
 
 export function ProductsPage() {
+  const t = useText()
   const { data: products, isPending, isError, refetch } = useProducts()
 
   return (
     <>
-      <Seo title="Products" description="ERP, POS, payroll, gym management and daily KPI software by DIO Solutions." />
+      <Seo title={t('products.seo.title')} description={t('products.seo.description')} />
       <PageHero
         crumbs={[{ label: 'Products' }]}
-        eyebrow={<HeroBadge>Product suite</HeroBadge>}
-        title="Software that runs your daily operations"
-        text="Choose the system you need today and connect more as your business grows."
+        eyebrow={<HeroBadge>{t('products.hero.eyebrow')}</HeroBadge>}
+        title={t('products.hero.title')}
+        text={t('products.hero.text')}
       />
 
       {isPending && (
@@ -30,12 +32,18 @@ export function ProductsPage() {
       )}
       {products && products.length === 0 && (
         <div className="px-6 py-24">
-          <EmptyState title="Our product pages are coming soon" text="Contact us to learn about our software today." />
+          <EmptyState title={t('products.empty.title')} text={t('products.empty.text')} />
         </div>
       )}
-      {products && products.length > 0 && <ProductBento title="Find the right system for your business" eyebrow="All products" products={products} />}
+      {products && products.length > 0 && (
+        <ProductBento title={t('products.list.title')} eyebrow={t('products.list.eyebrow')} products={products} />
+      )}
 
-      <CtaBand title="Not sure which system you need?" text="Tell us how your business works and we will recommend the right setup." button={{ label: 'Request a quote', url: '/request-a-quote' }} />
+      <CtaBand
+        title={t('products.cta.title')}
+        text={t('products.cta.text')}
+        button={{ label: t('products.cta.button'), url: '/request-a-quote' }}
+      />
     </>
   )
 }

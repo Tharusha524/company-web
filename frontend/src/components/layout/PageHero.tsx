@@ -51,10 +51,20 @@ export function PageHero({
 
   return (
     <div ref={ref} className="relative -mt-20 overflow-hidden bg-navy-950 pt-20 text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute top-[-30%] right-[-10%] h-[36rem] w-[36rem] rounded-full bg-teal-600/20 blur-[130px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-size-[64px_64px] mask-[radial-gradient(ellipse_at_70%_20%,black_10%,transparent_65%)]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[-30%] right-[-10%] h-[36rem] w-[36rem] rounded-full bg-teal-600/20 blur-[130px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-size-[64px_64px] mask-[radial-gradient(ellipse_at_70%_20%,black_10%,transparent_65%)]"
+      />
       <Spotlight />
-      <motion.div aria-hidden="true" style={reduce ? undefined : { y: orbitY }} className="pointer-events-none absolute -top-40 -right-56 w-[46rem] max-w-none">
+      <motion.div
+        aria-hidden="true"
+        style={reduce ? undefined : { y: orbitY }}
+        className="pointer-events-none absolute -top-40 -right-56 w-[46rem] max-w-none"
+      >
         <OrbitArcs tone="dark" className="w-full" />
       </motion.div>
 
@@ -63,15 +73,24 @@ export function PageHero({
           {crumbs.length > 0 && (
             <>
               <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-              <motion.nav aria-label="Breadcrumb" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+              <motion.nav
+                aria-label="Breadcrumb"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5 }}
+              >
                 <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/55">
                   {allCrumbs.map((c, i) => (
                     <li key={c.label} className="flex items-center gap-1.5">
                       {i > 0 && <ChevronRight className="size-3.5" aria-hidden="true" />}
                       {c.to && i < allCrumbs.length - 1 ? (
-                        <Link to={c.to} className="transition hover:text-teal-300">{c.label}</Link>
+                        <Link to={c.to} className="transition hover:text-teal-300">
+                          {c.label}
+                        </Link>
                       ) : (
-                        <span aria-current="page" className="text-white/80">{c.label}</span>
+                        <span aria-current="page" className="text-white/80">
+                          {c.label}
+                        </span>
                       )}
                     </li>
                   ))}
@@ -81,7 +100,12 @@ export function PageHero({
           )}
 
           {eyebrow && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05, ease }} className="mt-8">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.05, ease }}
+              className="mt-8"
+            >
               {eyebrow}
             </motion.div>
           )}
@@ -91,20 +115,35 @@ export function PageHero({
           </h1>
 
           {text && (
-            <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.35, ease }} className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.35, ease }}
+              className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70"
+            >
               {text}
             </motion.p>
           )}
 
           {children && (
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.5, ease }} className="mt-9 flex flex-wrap gap-3">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.5, ease }}
+              className="mt-9 flex flex-wrap gap-3"
+            >
               {children}
             </motion.div>
           )}
         </div>
 
         {aside && (
-          <motion.div initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.9, delay: 0.3, ease }} className="relative hidden lg:block">
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.9, delay: 0.3, ease }}
+            className="relative hidden lg:block"
+          >
             {aside}
           </motion.div>
         )}

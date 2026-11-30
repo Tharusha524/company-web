@@ -8,13 +8,14 @@ import { formatDate } from '@/lib/format'
 import { ApiError } from '@/lib/api'
 import { usePage } from '@/lib/queries'
 import { NotFoundPage } from './NotFoundPage'
+import { type TextKey, useText } from '@/lib/siteTexts'
 
-const EYEBROWS: Record<string, string> = {
-  about: 'About us',
-  faq: 'Help',
-  'privacy-policy': 'Legal',
-  terms: 'Legal',
-  'cookie-policy': 'Legal',
+const EYEBROWS: Record<string, TextKey> = {
+  about: 'pages.eyebrow.about',
+  faq: 'pages.eyebrow.faq',
+  'privacy-policy': 'pages.eyebrow.legal',
+  terms: 'pages.eyebrow.legal',
+  'cookie-policy': 'pages.eyebrow.legal',
 }
 
 /**
@@ -22,6 +23,7 @@ const EYEBROWS: Record<string, string> = {
  * Unpublished pages return 404, so links never lead to empty or draft pages.
  */
 export function CmsPage() {
+  const t = useText()
   const slug = useLocation().pathname.replace(/^\/+|\/+$/g, '')
   const { data: page, isPending, error, refetch } = usePage(slug)
 
@@ -52,8 +54,17 @@ export function CmsPage() {
   return (
     <>
       <SeoFromApi seo={page.seo} />
-      <PageHero crumbs={[{ label: page.title }]} eyebrow={<HeroBadge>{EYEBROWS[slug] ?? 'DIO Solutions'}</HeroBadge>} title={title} text={page.excerpt} />
-      {isLegal && page.updated_at && <p className="mx-auto max-w-3xl px-6 pt-12 text-sm text-white/60">Last updated: {formatDate(page.updated_at)}</p>}
+      <PageHero
+        crumbs={[{ label: page.title }]}
+        eyebrow={<HeroBadge>{t(EYEBROWS[slug] ?? 'pages.eyebrow.default')}</HeroBadge>}
+        title={title}
+        text={page.excerpt}
+      />
+      {isLegal && page.updated_at && (
+        <p className="mx-auto max-w-3xl px-6 pt-12 text-sm text-white/60">
+          Last updated: {formatDate(page.updated_at)}
+        </p>
+      )}
       <SectionRenderer sections={page.sections} narrow={isLegal} />
       {!isLegal && !page.sections.some((s) => s.type === 'cta') && <CtaBand />}
     </>

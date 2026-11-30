@@ -14,13 +14,20 @@ import { ProcessTimeline } from '@/features/home/HomeSections'
 import { ApiError } from '@/lib/api'
 import { useIndustry, useServices } from '@/lib/queries'
 import { NotFoundPage } from './NotFoundPage'
+import { useText } from '@/lib/siteTexts'
 
 export function IndustryDetailPage() {
+  const t = useText()
   const { slug = '' } = useParams()
   const { data: industry, isPending, error, refetch } = useIndustry(slug)
   const { data: allServices = [] } = useServices()
 
-  if (isPending) return <div className="-mt-20 h-[30rem] bg-navy-950 pt-20"><Skeleton className="mx-auto mt-40 h-12 max-w-md opacity-20" /></div>
+  if (isPending)
+    return (
+      <div className="-mt-20 h-[30rem] bg-navy-950 pt-20">
+        <Skeleton className="mx-auto mt-40 h-12 max-w-md opacity-20" />
+      </div>
+    )
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
   if (error || !industry) {
     return (
@@ -39,7 +46,7 @@ export function IndustryDetailPage() {
         crumbs={[{ label: 'Industries', to: '/industries' }, { label: industry.name }]}
         eyebrow={
           <HeroBadge>
-            <DynamicIcon icon={industry.icon} className="size-4" /> Industry
+            <DynamicIcon icon={industry.icon} className="size-4" /> {t('industry.hero.badge')}
           </HeroBadge>
         }
         title={industry.name}
@@ -61,7 +68,7 @@ export function IndustryDetailPage() {
       {industry.challenges.length > 0 && (
         <section className="py-24">
           <div className="mx-auto max-w-(--container-content) px-6">
-            <SectionIntro eyebrow="Challenges" title="What slows this industry down" />
+            <SectionIntro eyebrow={t('industry.challenges.eyebrow')} title={t('industry.challenges.title')} />
             <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {industry.challenges.map((c, i) => (
                 <Reveal key={c} delay={(i % 3) * 0.08}>
@@ -79,7 +86,10 @@ export function IndustryDetailPage() {
       {industry.products.length > 0 && (
         <section className="bg-white/[0.04] py-24">
           <div className="mx-auto max-w-(--container-content) px-6">
-            <SectionIntro eyebrow="Recommended products" title={`Software for ${industry.name.toLowerCase()}`} />
+            <SectionIntro
+              eyebrow={t('industry.products.eyebrow')}
+              title={t('industry.products.title', { name: industry.name.toLowerCase() })}
+            />
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {industry.products.map((p, i) => (
                 <Reveal key={p.slug} delay={(i % 3) * 0.08}>
@@ -91,7 +101,11 @@ export function IndustryDetailPage() {
         </section>
       )}
 
-      <ProcessTimeline eyebrow="How we work" title="From first visit to go-live" services={services} />
+      <ProcessTimeline
+        eyebrow={t('industry.process.eyebrow')}
+        title={t('industry.process.title')}
+        services={services}
+      />
       <CtaBand />
     </>
   )

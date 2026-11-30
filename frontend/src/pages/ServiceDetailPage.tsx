@@ -14,6 +14,7 @@ import { RichText } from '@/components/ui/RichText'
 import { ApiError } from '@/lib/api'
 import { useProducts, useService, useServices } from '@/lib/queries'
 import { NotFoundPage } from './NotFoundPage'
+import { useText } from '@/lib/siteTexts'
 
 function ListBlock({ eyebrow, title, items }: { eyebrow: string; title: string; items: string[] }) {
   if (items.length === 0) return null
@@ -37,12 +38,18 @@ function ListBlock({ eyebrow, title, items }: { eyebrow: string; title: string; 
 }
 
 export function ServiceDetailPage() {
+  const t = useText()
   const { slug = '' } = useParams()
   const { data: service, isPending, error, refetch } = useService(slug)
   const { data: allServices = [] } = useServices()
   const { data: allProducts = [] } = useProducts()
 
-  if (isPending) return <div className="-mt-20 h-[30rem] bg-navy-950 pt-20"><Skeleton className="mx-auto mt-40 h-12 max-w-md opacity-20" /></div>
+  if (isPending)
+    return (
+      <div className="-mt-20 h-[30rem] bg-navy-950 pt-20">
+        <Skeleton className="mx-auto mt-40 h-12 max-w-md opacity-20" />
+      </div>
+    )
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
   if (error || !service) {
     return (
@@ -63,7 +70,8 @@ export function ServiceDetailPage() {
         crumbs={[{ label: 'Services', to: '/services' }, { label: service.title }]}
         eyebrow={
           <HeroBadge>
-            <DynamicIcon icon={service.icon} className="size-4" /> {position >= 0 ? `Step ${position + 1} of ${allServices.length}` : 'Service'}
+            <DynamicIcon icon={service.icon} className="size-4" />{' '}
+            {position >= 0 ? `Step ${position + 1} of ${allServices.length}` : t('service.hero.badge')}
           </HeroBadge>
         }
         title={service.title}
@@ -80,7 +88,10 @@ export function ServiceDetailPage() {
       {service.body && (
         <section className="py-24">
           <div className="mx-auto grid max-w-(--container-content) gap-12 px-6 lg:grid-cols-[1fr_1.4fr]">
-            <SectionIntro eyebrow="Overview" title={`About ${service.title.toLowerCase()}`} />
+            <SectionIntro
+              eyebrow={t('service.overview.eyebrow')}
+              title={t('service.overview.title', { name: service.title.toLowerCase() })}
+            />
             <Reveal>
               <RichText html={service.body} />
             </Reveal>
@@ -88,13 +99,17 @@ export function ServiceDetailPage() {
         </section>
       )}
 
-      <ListBlock eyebrow="Challenges" title="Problems we solve" items={service.problems} />
-      <ListBlock eyebrow="Deliverables" title="What you receive" items={service.deliverables} />
+      <ListBlock eyebrow={t('service.problems.eyebrow')} title={t('service.problems.title')} items={service.problems} />
+      <ListBlock
+        eyebrow={t('service.deliverables.eyebrow')}
+        title={t('service.deliverables.title')}
+        items={service.deliverables}
+      />
 
       {products.length > 0 && (
         <section className="bg-white/[0.04] py-24">
           <div className="mx-auto max-w-(--container-content) px-6">
-            <SectionIntro eyebrow="Products" title="Included with these systems" />
+            <SectionIntro eyebrow={t('service.products.eyebrow')} title={t('service.products.title')} />
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((p, i) => (
                 <Reveal key={p.slug} delay={(i % 3) * 0.08}>
@@ -109,7 +124,7 @@ export function ServiceDetailPage() {
       {service.faqs.length > 0 && (
         <section className="py-24">
           <div className="mx-auto grid max-w-(--container-content) gap-12 px-6 lg:grid-cols-[1fr_1.5fr]">
-            <SectionIntro eyebrow="FAQ" title="Common questions" />
+            <SectionIntro eyebrow={t('service.faq.eyebrow')} title={t('service.faq.title')} />
             <FaqAccordion faqs={service.faqs} />
           </div>
         </section>
@@ -118,7 +133,7 @@ export function ServiceDetailPage() {
       {otherServices.length > 0 && (
         <section className="py-24">
           <div className="mx-auto max-w-(--container-content) px-6">
-            <SectionIntro eyebrow="Also included" title="Our other services" />
+            <SectionIntro eyebrow={t('service.others.eyebrow')} title={t('service.others.title')} />
             <div className="mt-12 grid gap-5 md:grid-cols-3">
               {otherServices.map((s) => (
                 <Reveal key={s.slug}>

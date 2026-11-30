@@ -11,7 +11,15 @@ import { DynamicIcon } from '@/components/ui/DynamicIcon'
 import type { IndustrySummary, ProductSummary, ServiceSummary } from '@/types/content'
 
 /** Product grid with real screenshots: featured product large, the rest in a balanced grid. */
-export function ProductBento({ eyebrow, title, products }: { eyebrow?: string; title: string; products: ProductSummary[] }) {
+export function ProductBento({
+  eyebrow,
+  title,
+  products,
+}: {
+  eyebrow?: string
+  title: string
+  products: ProductSummary[]
+}) {
   const featured = products.find((p) => p.is_featured) ?? products[0]
   if (!featured) return null
   const others = products.filter((p) => p !== featured)
@@ -36,11 +44,24 @@ export function ProductBento({ eyebrow, title, products }: { eyebrow?: string; t
   )
 }
 
-export function IndustriesGrid({ eyebrow, title, industries, productsByIndustry }: { eyebrow?: string; title: string; industries: IndustrySummary[]; productsByIndustry?: Record<string, string[]> }) {
+export function IndustriesGrid({
+  eyebrow,
+  title,
+  industries,
+  productsByIndustry,
+}: {
+  eyebrow?: string
+  title: string
+  industries: IndustrySummary[]
+  productsByIndustry?: Record<string, string[]>
+}) {
   if (industries.length === 0) return null
   return (
     <section className="relative overflow-hidden bg-linear-to-b from-navy-950 via-[#0c1d30] to-navy-950 py-28">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/10 to-transparent"
+      />
       <div className="relative mx-auto max-w-(--container-content) px-6">
         <SectionIntro eyebrow={eyebrow} title={title} />
         <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -56,7 +77,15 @@ export function IndustriesGrid({ eyebrow, title, industries, productsByIndustry 
 }
 
 /** Services shown as the step-by-step way DIO works; the line draws on scroll. */
-export function ProcessTimeline({ eyebrow, title, services }: { eyebrow?: string; title: string; services: ServiceSummary[] }) {
+export function ProcessTimeline({
+  eyebrow,
+  title,
+  services,
+}: {
+  eyebrow?: string
+  title: string
+  services: ServiceSummary[]
+}) {
   const ref = useRef<HTMLOListElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 55%'] })
   const lineScale = useSpring(scrollYProgress, { stiffness: 90, damping: 25 })
@@ -69,9 +98,16 @@ export function ProcessTimeline({ eyebrow, title, services }: { eyebrow?: string
       <Spotlight color="rgba(40,162,162,0.10)" />
       <div className="relative mx-auto max-w-(--container-content) px-6">
         <SectionIntro eyebrow={eyebrow} title={title} />
-        <ol ref={ref} className={`relative mt-16 grid gap-6 ${services.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
+        <ol
+          ref={ref}
+          className={`relative mt-16 grid gap-6 ${services.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}
+        >
           <div aria-hidden="true" className="absolute top-12 right-0 left-0 hidden h-px bg-white/10 lg:block" />
-          <motion.div aria-hidden="true" style={{ scaleX: lineScale }} className="absolute top-12 right-0 left-0 hidden h-px origin-left bg-linear-to-r from-teal-400 to-teal-600 shadow-[0_0_14px_rgba(79,192,191,0.9)] lg:block" />
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX: lineScale }}
+            className="absolute top-12 right-0 left-0 hidden h-px origin-left bg-linear-to-r from-teal-400 to-teal-600 shadow-[0_0_14px_rgba(79,192,191,0.9)] lg:block"
+          />
           {services.map((s, i) => (
             <Reveal key={s.slug} delay={i * 0.12}>
               <li className="group relative h-full">

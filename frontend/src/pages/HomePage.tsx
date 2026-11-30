@@ -1,7 +1,8 @@
 import { CtaBand } from '@/components/layout/CtaBand'
 import { Seo, SeoFromApi } from '@/components/seo/Seo'
 import { HomeHero } from '@/features/home/HomeHero'
-import { IndustriesGrid, ProcessTimeline, ReasonsGrid, type Reason } from '@/features/home/HomeSections'
+import { IndustriesGrid, ReasonsGrid, type Reason } from '@/features/home/HomeSections'
+import { ProcessStory } from '@/features/home/ProcessStory'
 import { ProductCylinder } from '@/features/home/ProductCylinder'
 import { settingText, useIndustries, usePage, useProducts, useServices, useSettings } from '@/lib/queries'
 import { cta, findSection, list, text } from '@/lib/sections'
@@ -70,7 +71,11 @@ export function HomePage() {
         <HomeHero content={heroContent} products={products} tickerItems={ticker} />
       )}
 
-      <ProductCylinder eyebrow={text(productsSection, 'eyebrow') ?? 'Product suite'} title={text(productsSection, 'title') ?? 'Our products'} products={products} />
+      <ProductCylinder
+        eyebrow={text(productsSection, 'eyebrow') ?? 'Product suite'}
+        title={text(productsSection, 'title') ?? 'Our products'}
+        products={products}
+      />
 
       <IndustriesGrid
         eyebrow={text(industriesSection, 'eyebrow') ?? 'Industries'}
@@ -79,10 +84,18 @@ export function HomePage() {
         productsByIndustry={productsByIndustry}
       />
 
-      <ProcessTimeline eyebrow={text(processSection, 'eyebrow') ?? 'How we work'} title={text(processSection, 'title') ?? 'How we work with you'} services={services} />
+      <ProcessStory
+        eyebrow={text(processSection, 'eyebrow') ?? 'How we work'}
+        title={text(processSection, 'title') ?? 'How we work with you'}
+        services={services}
+      />
 
       {reasonsSection && (
-        <ReasonsGrid eyebrow={text(reasonsSection, 'eyebrow') ?? undefined} title={text(reasonsSection, 'title') ?? 'Why DIO'} items={list<Reason>(reasonsSection, 'items')} />
+        <ReasonsGrid
+          eyebrow={text(reasonsSection, 'eyebrow') ?? undefined}
+          title={text(reasonsSection, 'title') ?? 'Why DIO'}
+          items={list<Reason>(reasonsSection, 'items')}
+        />
       )}
 
       <CtaBand

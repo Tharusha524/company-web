@@ -11,12 +11,19 @@ import { TextBlock } from '@/components/ui/TextBlock'
 import { ApiError } from '@/lib/api'
 import { useProject } from '@/lib/queries'
 import { NotFoundPage } from './NotFoundPage'
+import { useText } from '@/lib/siteTexts'
 
 export function ProjectDetailPage() {
+  const t = useText()
   const { slug = '' } = useParams()
   const { data: project, isPending, error, refetch } = useProject(slug)
 
-  if (isPending) return <div className="-mt-20 h-[30rem] bg-navy-950 pt-20"><Skeleton className="mx-auto mt-40 h-12 max-w-md opacity-20" /></div>
+  if (isPending)
+    return (
+      <div className="-mt-20 h-[30rem] bg-navy-950 pt-20">
+        <Skeleton className="mx-auto mt-40 h-12 max-w-md opacity-20" />
+      </div>
+    )
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
   if (error || !project) {
     return (
@@ -39,10 +46,18 @@ export function ProjectDetailPage() {
       <SeoFromApi seo={project.seo} />
       <PageHero
         crumbs={[{ label: 'Projects', to: '/projects' }, { label: project.title }]}
-        eyebrow={<HeroBadge>{project.category?.name ?? 'Case study'}</HeroBadge>}
+        eyebrow={<HeroBadge>{project.category?.name ?? t('project.hero.badge')}</HeroBadge>}
         title={project.title}
         text={project.summary}
-        aside={project.cover_image ? <CoverImage image={project.cover_image} className="aspect-[4/3] w-full rounded-3xl shadow-2xl" sizes="40vw" /> : undefined}
+        aside={
+          project.cover_image ? (
+            <CoverImage
+              image={project.cover_image}
+              className="aspect-[4/3] w-full rounded-3xl shadow-2xl"
+              sizes="40vw"
+            />
+          ) : undefined
+        }
       />
 
       <section className="py-24">
@@ -67,7 +82,12 @@ export function ProjectDetailPage() {
                 <p className="text-xs font-semibold tracking-widest text-white/60 uppercase">Technology</p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {project.technologies.map((t) => (
-                    <li key={t} className="rounded-full bg-[#0f2236] px-3 py-1 text-sm font-medium text-white ring-1 ring-white/10">{t}</li>
+                    <li
+                      key={t}
+                      className="rounded-full bg-[#0f2236] px-3 py-1 text-sm font-medium text-white ring-1 ring-white/10"
+                    >
+                      {t}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -83,7 +103,9 @@ export function ProjectDetailPage() {
               <Reveal key={img.url}>
                 <figure className="overflow-hidden rounded-3xl">
                   <CoverImage image={img} className="w-full" sizes="(min-width: 768px) 50vw, 100vw" />
-                  {img.image_caption && <figcaption className="pt-3 text-sm text-white/60">{img.image_caption}</figcaption>}
+                  {img.image_caption && (
+                    <figcaption className="pt-3 text-sm text-white/60">{img.image_caption}</figcaption>
+                  )}
                 </figure>
               </Reveal>
             ))}
@@ -94,7 +116,7 @@ export function ProjectDetailPage() {
       {project.products.length > 0 && (
         <section className="py-24">
           <div className="mx-auto max-w-(--container-content) px-6">
-            <SectionIntro eyebrow="Products used" title="Systems in this project" />
+            <SectionIntro eyebrow={t('project.products.eyebrow')} title={t('project.products.title')} />
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {project.products.map((p) => (
                 <ProductCard key={p.slug} product={p} />
@@ -103,7 +125,7 @@ export function ProjectDetailPage() {
           </div>
         </section>
       )}
-      <CtaBand title="Want results like this?" />
+      <CtaBand title={t('project.cta.title')} />
     </>
   )
 }

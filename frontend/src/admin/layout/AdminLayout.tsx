@@ -26,6 +26,7 @@ import {
   Wrench,
   X,
   type LucideIcon,
+  Type,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
@@ -40,7 +41,10 @@ interface NavItem {
 
 /** Sidebar navigation. Items appear only for users with the permission (the server checks again). */
 const NAV: { group: string; items: NavItem[] }[] = [
-  { group: 'Overview', items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.view' }] },
+  {
+    group: 'Overview',
+    items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.view' }],
+  },
   {
     group: 'Inbox',
     items: [
@@ -69,6 +73,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     group: 'Website',
     items: [
       { to: '/admin/pages', label: 'Pages', icon: FileStack, permission: 'pages.manage' },
+      { to: '/admin/texts', label: 'Website texts', icon: Type, permission: 'pages.manage' },
       { to: '/admin/menus', label: 'Menus', icon: ListTree, permission: 'menus.manage' },
       { to: '/admin/lists/redirects', label: 'Redirects', icon: Shuffle, permission: 'seo.manage' },
       { to: '/admin/settings', label: 'Settings', icon: Settings, permission: 'settings.manage' },
@@ -143,7 +148,10 @@ export function AdminLayout({ user, children }: { user: AdminUser; children: Rea
 
   return (
     <div className="min-h-dvh bg-surface lg:grid lg:grid-cols-[16rem_1fr]">
-      <a href="#admin-main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2">
+      <a
+        href="#admin-main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2"
+      >
         Skip to content
       </a>
 
@@ -157,9 +165,19 @@ export function AdminLayout({ user, children }: { user: AdminUser; children: Rea
       {/* Mobile drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
-          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-navy-950/60" onClick={() => setDrawerOn(null)} />
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="absolute inset-0 bg-navy-950/60"
+            onClick={() => setDrawerOn(null)}
+          />
           <aside className="relative h-full w-72 bg-navy-950">
-            <button type="button" aria-label="Close menu" onClick={() => setDrawerOn(null)} className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-white hover:bg-white/10">
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setDrawerOn(null)}
+              className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-white hover:bg-white/10"
+            >
               <X className="size-5" />
             </button>
             <Sidebar user={user} onNavigate={() => setDrawerOn(null)} />
@@ -169,10 +187,20 @@ export function AdminLayout({ user, children }: { user: AdminUser; children: Rea
 
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6">
-          <button type="button" aria-label="Open menu" onClick={() => setDrawerOn(pathname)} className="grid size-10 place-items-center rounded-lg text-navy-800 hover:bg-surface lg:hidden">
+          <button
+            type="button"
+            aria-label="Open menu"
+            onClick={() => setDrawerOn(pathname)}
+            className="grid size-10 place-items-center rounded-lg text-navy-800 hover:bg-surface lg:hidden"
+          >
             <Menu className="size-5" />
           </button>
-          <a href="/" target="_blank" rel="noopener" className="hidden items-center gap-1.5 text-sm font-medium text-muted hover:text-teal-700 sm:inline-flex">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener"
+            className="hidden items-center gap-1.5 text-sm font-medium text-muted hover:text-teal-700 sm:inline-flex"
+          >
             <ExternalLink className="size-4" aria-hidden="true" /> View website
           </a>
           <div className="ml-auto flex items-center gap-3">
@@ -180,10 +208,17 @@ export function AdminLayout({ user, children }: { user: AdminUser; children: Rea
               <p className="text-sm font-semibold text-navy-800">{user.name}</p>
               <p className="text-xs text-muted capitalize">{user.roles.map((r) => r.replace(/_/g, ' ')).join(', ')}</p>
             </div>
-            <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-navy-800 text-sm font-bold text-white">
+            <span
+              aria-hidden="true"
+              className="grid size-9 place-items-center rounded-full bg-navy-800 text-sm font-bold text-white"
+            >
               {user.name.slice(0, 1).toUpperCase()}
             </span>
-            <button type="button" onClick={() => void signOut()} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-surface hover:text-navy-800">
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-surface hover:text-navy-800"
+            >
               <LogOut className="size-4" aria-hidden="true" /> <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>

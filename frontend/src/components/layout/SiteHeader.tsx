@@ -13,11 +13,24 @@ const FALLBACK_NAV: MenuItem[] = [
   { label: 'Contact', url: '/contact', open_in_new_tab: false, children: [] },
 ]
 
-function NavItemLink({ item, className, onNavigate }: { item: MenuItem; className: (active: boolean) => string; onNavigate?: () => void }) {
+function NavItemLink({
+  item,
+  className,
+  onNavigate,
+}: {
+  item: MenuItem
+  className: (active: boolean) => string
+  onNavigate?: () => void
+}) {
   if (!item.url) return null
   if (/^https?:/.test(item.url)) {
     return (
-      <a href={item.url} target={item.open_in_new_tab ? '_blank' : undefined} rel={item.open_in_new_tab ? 'noopener noreferrer' : undefined} className={className(false)}>
+      <a
+        href={item.url}
+        target={item.open_in_new_tab ? '_blank' : undefined}
+        rel={item.open_in_new_tab ? 'noopener noreferrer' : undefined}
+        className={className(false)}
+      >
         {item.label}
       </a>
     )
@@ -69,10 +82,15 @@ export function SiteHeader() {
   return (
     <header
       className={`sticky top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        solid ? 'border-b border-white/10 bg-navy-950/80 backdrop-blur-xl' : 'border-b border-transparent bg-transparent'
+        solid
+          ? 'border-b border-white/10 bg-navy-950/80 backdrop-blur-xl'
+          : 'border-b border-transparent bg-transparent'
       }`}
     >
-      <a href="#main" className="sr-only rounded-md bg-[#0f2236] px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[70]">
+      <a
+        href="#main"
+        className="sr-only rounded-md bg-[#0f2236] px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[70]"
+      >
         Skip to content
       </a>
 
@@ -85,15 +103,24 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm font-medium text-white/75 backdrop-blur" onPointerLeave={() => setHovered(null)}>
+          <ul
+            className="flex gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm font-medium text-white/75 backdrop-blur"
+            onPointerLeave={() => setHovered(null)}
+          >
             {items.map((item, i) => (
               <li key={`${item.label}-${i}`} className="relative" onPointerEnter={() => setHovered(i)}>
                 {hovered === i && (
-                  <motion.span layoutId="nav-hover" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />
+                  <motion.span
+                    layoutId="nav-hover"
+                    className="absolute inset-0 rounded-full bg-white/10"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                  />
                 )}
                 <NavItemLink
                   item={item}
-                  className={(active) => `relative block rounded-full px-4 py-2 transition-colors hover:text-white ${active ? 'text-white' : ''}`}
+                  className={(active) =>
+                    `relative block rounded-full px-4 py-2 transition-colors hover:text-white ${active ? 'text-white' : ''}`
+                  }
                 />
               </li>
             ))}
@@ -101,18 +128,32 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Link to="/search" aria-label="Search" className="grid size-11 place-items-center rounded-full text-white/75 transition hover:bg-white/10 hover:text-white">
+          <Link
+            to="/search"
+            aria-label="Search"
+            className="grid size-11 place-items-center rounded-full text-white/75 transition hover:bg-white/10 hover:text-white"
+          >
             <Search className="size-5" />
           </Link>
           <Magnetic strength={0.2}>
-            <Link to="/request-a-quote" className="group relative inline-flex items-center overflow-hidden rounded-full bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500">
-              <span aria-hidden="true" className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+            <Link
+              to="/request-a-quote"
+              className="group relative inline-flex items-center overflow-hidden rounded-full bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+              />
               <span className="relative">Book a demo</span>
             </Link>
           </Magnetic>
         </div>
 
-        <Link to="/search" aria-label="Search" className="ml-auto mr-1 grid size-11 place-items-center rounded-lg text-white transition hover:bg-white/10 lg:hidden">
+        <Link
+          to="/search"
+          aria-label="Search"
+          className="ml-auto mr-1 grid size-11 place-items-center rounded-lg text-white transition hover:bg-white/10 lg:hidden"
+        >
           <Search className="size-5" />
         </Link>
         <button
@@ -142,16 +183,26 @@ export function SiteHeader() {
           >
             <ul className="space-y-1">
               {items.map((item, i) => (
-                <motion.li key={`${item.label}-${i}`} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
+                <motion.li
+                  key={`${item.label}-${i}`}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.04 * i }}
+                >
                   <NavItemLink
                     item={item}
                     onNavigate={() => setOpen(false)}
-                    className={(active) => `block rounded-xl px-4 py-4 font-display text-xl font-semibold transition ${active ? 'bg-white/10 text-teal-300' : 'text-white hover:bg-white/5'}`}
+                    className={(active) =>
+                      `block rounded-xl px-4 py-4 font-display text-xl font-semibold transition ${active ? 'bg-white/10 text-teal-300' : 'text-white hover:bg-white/5'}`
+                    }
                   />
                 </motion.li>
               ))}
             </ul>
-            <Link to="/request-a-quote" className="mt-6 block rounded-full bg-teal-600 px-6 py-4 text-center font-semibold text-white">
+            <Link
+              to="/request-a-quote"
+              className="mt-6 block rounded-full bg-teal-600 px-6 py-4 text-center font-semibold text-white"
+            >
               Book a demo
             </Link>
           </motion.nav>

@@ -16,6 +16,7 @@ import { PageEditor, PagesList } from './pages/PageEditor'
 import { ActivityPage } from './site/ActivityPage'
 import { MenusPage } from './site/MenusPage'
 import { SettingsPage } from './site/SettingsPage'
+import { SiteTextsPage } from './site/SiteTextsPage'
 import { UsersPage } from './site/UsersPage'
 import { AdminLayout } from './layout/AdminLayout'
 import { Card } from './ui/AdminUi'
@@ -47,7 +48,12 @@ export function AdminRoot() {
   const qc = useQueryClient()
   const location = useLocation()
 
-  if (isPending) return <div className="text-ink [color-scheme:light]"><Loading /></div>
+  if (isPending)
+    return (
+      <div className="text-ink [color-scheme:light]">
+        <Loading />
+      </div>
+    )
 
   return (
     // The admin panel keeps a light theme for long working sessions.
@@ -79,6 +85,7 @@ export function AdminRoot() {
             <Route path="pages/:id" element={<PageEditor user={user} />} />
             <Route path="menus" element={<MenusPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="texts" element={<SiteTextsPage />} />
             <Route path="users" element={<UsersPage user={user} />} />
             <Route path="activity" element={<ActivityPage />} />
             <Route path="login" element={<Navigate to="/admin" replace />} />

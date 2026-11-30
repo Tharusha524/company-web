@@ -1,0 +1,368 @@
+import { useCallback } from 'react'
+import { useSettings } from './queries'
+
+/**
+ * Every piece of website wording that does not belong to a product, service, page or
+ * setting. The default is shown until an admin changes it in Admin → Website texts.
+ * `{name}` is replaced with the product/service/industry name where it is used.
+ */
+interface TextDef {
+  group: string
+  label: string
+  default: string
+  long?: boolean
+}
+
+const t = (group: string, label: string, value: string, long = false): TextDef => ({
+  group,
+  label,
+  default: value,
+  long,
+})
+
+const HOME = 'Home page'
+const PRODUCTS = 'Products page'
+const PRODUCT = 'Each product page'
+const SERVICES = 'Services page'
+const SERVICE = 'Each service page'
+const INDUSTRIES = 'Industries page'
+const INDUSTRY = 'Each industry page'
+const PROJECTS = 'Projects (case studies)'
+const INSIGHTS = 'Insights (articles)'
+const CAREERS = 'Careers'
+const CONTACT = 'Contact page'
+const QUOTE = 'Request a quote page'
+const SHARED = 'Shared parts (footer, call-to-action, messages)'
+
+export const TEXTS = {
+  'home.process.hint': t(HOME, 'Hint under “How we work” (large screens)', 'Scroll to continue'),
+
+  'products.seo.title': t(PRODUCTS, 'Browser tab / Google title', 'Products'),
+  'products.seo.description': t(
+    PRODUCTS,
+    'Google description',
+    'ERP, POS, payroll, gym management and daily KPI software by DIO Solutions.',
+    true,
+  ),
+  'products.hero.eyebrow': t(PRODUCTS, 'Top label', 'Product suite'),
+  'products.hero.title': t(PRODUCTS, 'Main heading', 'Software that runs your daily operations'),
+  'products.hero.text': t(
+    PRODUCTS,
+    'Intro text',
+    'Choose the system you need today and connect more as your business grows.',
+    true,
+  ),
+  'products.list.eyebrow': t(PRODUCTS, 'Product list label', 'All products'),
+  'products.list.title': t(PRODUCTS, 'Product list heading', 'Find the right system for your business'),
+  'products.empty.title': t(PRODUCTS, 'When there are no products: heading', 'Our product pages are coming soon'),
+  'products.empty.text': t(
+    PRODUCTS,
+    'When there are no products: text',
+    'Contact us to learn about our software today.',
+  ),
+  'products.cta.title': t(PRODUCTS, 'Bottom band heading', 'Not sure which system you need?'),
+  'products.cta.text': t(
+    PRODUCTS,
+    'Bottom band text',
+    'Tell us how your business works and we will recommend the right setup.',
+    true,
+  ),
+  'products.cta.button': t(PRODUCTS, 'Bottom band button', 'Request a quote'),
+
+  'product.hero.badge': t(PRODUCT, 'Top label when no category is set', 'DIO product'),
+  'product.hero.primary': t(PRODUCT, 'Main button', 'Request a demo'),
+  'product.hero.secondary': t(PRODUCT, 'Second button', 'Talk to our team'),
+  'product.tour.eyebrow': t(PRODUCT, 'Screenshots label', 'Inside the system'),
+  'product.tour.title': t(PRODUCT, 'Screenshots heading', 'See {name} in action'),
+  'product.mobile.eyebrow': t(PRODUCT, 'Phone screenshots label', 'Mobile app'),
+  'product.mobile.title': t(PRODUCT, 'Phone screenshots heading', 'Your business in your pocket'),
+  'product.overview.eyebrow': t(PRODUCT, 'Overview label', 'Overview'),
+  'product.overview.title': t(PRODUCT, 'Overview heading', 'About {name}'),
+  'product.features.eyebrow': t(PRODUCT, 'Features label', 'Features'),
+  'product.features.title': t(PRODUCT, 'Features heading', 'What you can do'),
+  'product.benefits.eyebrow': t(PRODUCT, 'Benefits label', 'Benefits'),
+  'product.benefits.title': t(PRODUCT, 'Benefits heading', 'Why businesses choose {name}'),
+  'product.industries.eyebrow': t(PRODUCT, 'Industries label', 'Industries'),
+  'product.industries.title': t(PRODUCT, 'Industries heading', 'Where it fits best'),
+  'product.process.eyebrow': t(PRODUCT, 'Delivery steps label', 'How we deliver it'),
+  'product.process.title': t(PRODUCT, 'Delivery steps heading', 'From first visit to go-live'),
+  'product.faq.eyebrow': t(PRODUCT, 'FAQ label', 'FAQ'),
+  'product.faq.title': t(PRODUCT, 'FAQ heading', 'Common questions'),
+  'product.related.eyebrow': t(PRODUCT, 'Other products label', 'More from DIO'),
+  'product.related.title': t(PRODUCT, 'Other products heading', 'Systems that work together'),
+  'product.cta.title': t(PRODUCT, 'Bottom band heading', 'See {name} for your business'),
+  'product.cta.text': t(
+    PRODUCT,
+    'Bottom band text',
+    'Book a free demo and our team will show you how it works with your products, branches and staff.',
+    true,
+  ),
+
+  'services.seo.title': t(SERVICES, 'Browser tab / Google title', 'Services'),
+  'services.seo.description': t(
+    SERVICES,
+    'Google description',
+    'On-site requirement analysis, development and customization, staff training and after-sales support from DIO Solutions.',
+    true,
+  ),
+  'services.hero.eyebrow': t(SERVICES, 'Top label', 'Services'),
+  'services.hero.title': t(SERVICES, 'Main heading', 'One team from first visit to long-term support'),
+  'services.hero.text': t(
+    SERVICES,
+    'Intro text',
+    'We visit your business, build the system around how you work, train your team and stay with you after go-live.',
+    true,
+  ),
+  'services.list.eyebrow': t(SERVICES, 'Service list label', 'What we do'),
+  'services.list.title': t(SERVICES, 'Service list heading', 'Services included with every DIO system'),
+  'services.empty.title': t(SERVICES, 'When there are no services', 'Service details are coming soon'),
+  'services.process.eyebrow': t(SERVICES, 'Steps label', 'The process'),
+  'services.process.title': t(SERVICES, 'Steps heading', 'How a project runs, step by step'),
+  'services.cta.title': t(SERVICES, 'Bottom band heading', 'Ready to start?'),
+  'services.cta.text': t(
+    SERVICES,
+    'Bottom band text',
+    'Tell us about your business and we will arrange a visit.',
+    true,
+  ),
+  'services.cta.button': t(SERVICES, 'Bottom band button', 'Request a visit'),
+
+  'service.hero.badge': t(SERVICE, 'Top label when not a numbered step', 'Service'),
+  'service.overview.eyebrow': t(SERVICE, 'Overview label', 'Overview'),
+  'service.overview.title': t(SERVICE, 'Overview heading', 'About {name}'),
+  'service.problems.eyebrow': t(SERVICE, 'Problems label', 'Challenges'),
+  'service.problems.title': t(SERVICE, 'Problems heading', 'Problems we solve'),
+  'service.deliverables.eyebrow': t(SERVICE, 'Deliverables label', 'Deliverables'),
+  'service.deliverables.title': t(SERVICE, 'Deliverables heading', 'What you receive'),
+  'service.products.eyebrow': t(SERVICE, 'Products label', 'Products'),
+  'service.products.title': t(SERVICE, 'Products heading', 'Included with these systems'),
+  'service.faq.eyebrow': t(SERVICE, 'FAQ label', 'FAQ'),
+  'service.faq.title': t(SERVICE, 'FAQ heading', 'Common questions'),
+  'service.others.eyebrow': t(SERVICE, 'Other services label', 'Also included'),
+  'service.others.title': t(SERVICE, 'Other services heading', 'Our other services'),
+
+  'industries.seo.title': t(INDUSTRIES, 'Browser tab / Google title', 'Industries'),
+  'industries.seo.description': t(
+    INDUSTRIES,
+    'Google description',
+    'DIO Solutions software for supermarkets, retail shops, gyms and growing companies.',
+    true,
+  ),
+  'industries.hero.eyebrow': t(INDUSTRIES, 'Top label', 'Industries'),
+  'industries.hero.title': t(INDUSTRIES, 'Main heading', 'Made for counters, floors and offices'),
+  'industries.hero.text': t(
+    INDUSTRIES,
+    'Intro text',
+    'Every industry runs differently. Our systems are configured around the way your business really works.',
+    true,
+  ),
+  'industries.empty.title': t(INDUSTRIES, 'When there are no industries', 'Industry pages are coming soon'),
+
+  'industry.hero.badge': t(INDUSTRY, 'Top label', 'Industry'),
+  'industry.challenges.eyebrow': t(INDUSTRY, 'Challenges label', 'Challenges'),
+  'industry.challenges.title': t(INDUSTRY, 'Challenges heading', 'What slows this industry down'),
+  'industry.products.eyebrow': t(INDUSTRY, 'Products label', 'Recommended products'),
+  'industry.products.title': t(INDUSTRY, 'Products heading', 'Software for {name}'),
+  'industry.process.eyebrow': t(INDUSTRY, 'Steps label', 'How we work'),
+  'industry.process.title': t(INDUSTRY, 'Steps heading', 'From first visit to go-live'),
+
+  'projects.seo.title': t(PROJECTS, 'Browser tab / Google title', 'Projects'),
+  'projects.seo.description': t(
+    PROJECTS,
+    'Google description',
+    'Case studies of DIO Solutions systems in real businesses.',
+    true,
+  ),
+  'projects.hero.eyebrow': t(PROJECTS, 'Top label', 'Case studies'),
+  'projects.hero.title': t(PROJECTS, 'Main heading', 'Our work in real businesses'),
+  'projects.hero.text': t(
+    PROJECTS,
+    'Intro text',
+    'See how our systems help businesses run their daily operations.',
+    true,
+  ),
+  'projects.empty.title': t(PROJECTS, 'When there are no case studies: heading', 'Case studies are coming soon'),
+  'projects.empty.text': t(
+    PROJECTS,
+    'When there are no case studies: text',
+    'Ask us for references from businesses like yours.',
+  ),
+  'project.hero.badge': t(PROJECTS, 'Case study top label when no category', 'Case study'),
+  'project.products.eyebrow': t(PROJECTS, 'Case study: products label', 'Products used'),
+  'project.products.title': t(PROJECTS, 'Case study: products heading', 'Systems in this project'),
+  'project.cta.title': t(PROJECTS, 'Case study: bottom band heading', 'Want results like this?'),
+
+  'insights.seo.title': t(INSIGHTS, 'Browser tab / Google title', 'Insights'),
+  'insights.seo.description': t(
+    INSIGHTS,
+    'Google description',
+    'Articles and guides from DIO Solutions about digitalizing business operations.',
+    true,
+  ),
+  'insights.hero.eyebrow': t(INSIGHTS, 'Top label', 'Insights'),
+  'insights.hero.title': t(INSIGHTS, 'Main heading', 'Ideas for running a smarter business'),
+  'insights.hero.text': t(
+    INSIGHTS,
+    'Intro text',
+    'Practical articles about POS, ERP, payroll and using daily KPIs to grow.',
+    true,
+  ),
+  'insights.empty.title': t(INSIGHTS, 'When there are no articles', 'Articles are coming soon'),
+  'insight.hero.badge': t(INSIGHTS, 'Article top label when no category', 'Article'),
+  'insight.related.eyebrow': t(INSIGHTS, 'Article: related label', 'Keep reading'),
+  'insight.related.title': t(INSIGHTS, 'Article: related heading', 'Related articles'),
+
+  'careers.seo.title': t(CAREERS, 'Browser tab / Google title', 'Careers'),
+  'careers.seo.description': t(
+    CAREERS,
+    'Google description',
+    'Join the DIO Solutions team. See open positions and apply online.',
+    true,
+  ),
+  'careers.hero.eyebrow': t(CAREERS, 'Top label', 'Careers'),
+  'careers.hero.title': t(CAREERS, 'Main heading', 'Build software that runs real businesses'),
+  'careers.hero.text': t(
+    CAREERS,
+    'Intro text',
+    'Work with a team that visits customers, builds their systems and sees the difference it makes.',
+    true,
+  ),
+  'careers.list.eyebrow': t(CAREERS, 'Job list label', 'Open positions'),
+  'careers.list.title': t(CAREERS, 'Job list heading', 'Current openings'),
+  'job.hero.badge': t(CAREERS, 'Job: top label when no department', 'Open position'),
+  'job.about.title': t(CAREERS, 'Job: description heading', 'About the role'),
+  'job.requirements.title': t(CAREERS, 'Job: requirements heading', 'What we are looking for'),
+  'job.apply.title': t(CAREERS, 'Job: application form heading', 'Apply for this role'),
+
+  'contact.seo.title': t(CONTACT, 'Browser tab / Google title', 'Contact'),
+  'contact.seo.description': t(
+    CONTACT,
+    'Google description',
+    'Contact DIO Solutions about ERP, POS, payroll, gym management and BizOS software.',
+    true,
+  ),
+  'contact.hero.eyebrow': t(CONTACT, 'Top label', 'Contact'),
+  'contact.hero.title': t(CONTACT, 'Main heading', 'Let’s talk about your business'),
+  'contact.hero.text': t(
+    CONTACT,
+    'Intro text',
+    'Send us a message and our team will get back to you. Prefer to talk? Call us directly.',
+    true,
+  ),
+  'contact.details.title': t(CONTACT, 'Contact details heading', 'Contact details'),
+  'contact.details.text': t(
+    CONTACT,
+    'Contact details text',
+    'We are happy to visit your business to understand your needs.',
+    true,
+  ),
+  'contact.form.title': t(CONTACT, 'Form heading', 'Send us a message'),
+  'contact.form.text': t(CONTACT, 'Form note', 'Fields marked * are required.'),
+  'contact.globe.eyebrow': t(CONTACT, 'Globe section label', 'Where we are'),
+  'contact.globe.title': t(
+    CONTACT,
+    'Globe section heading',
+    'Based in Sri Lanka, working with businesses across the island',
+  ),
+  'contact.globe.text': t(
+    CONTACT,
+    'Globe section text',
+    'Our team visits your business to understand how you work, then builds, trains and supports you on site.',
+    true,
+  ),
+
+  'quote.seo.title': t(QUOTE, 'Browser tab / Google title', 'Request a quote'),
+  'quote.seo.description': t(
+    QUOTE,
+    'Google description',
+    'Request a quote or free demo for DIO Solutions software.',
+    true,
+  ),
+  'quote.hero.eyebrow': t(QUOTE, 'Top label', 'Free demo & quote'),
+  'quote.hero.title': t(QUOTE, 'Main heading', 'Get a quote for your business'),
+  'quote.hero.text': t(
+    QUOTE,
+    'Intro text',
+    'Tell us a little about your business. We will contact you to arrange a demo or an on-site visit.',
+    true,
+  ),
+  'quote.step1.title': t(QUOTE, 'Step 1 heading', 'Tell us about your business'),
+  'quote.step1.text': t(QUOTE, 'Step 1 text', 'Share what you need. It takes about two minutes.'),
+  'quote.step2.title': t(QUOTE, 'Step 2 heading', 'We arrange a visit or call'),
+  'quote.step2.text': t(QUOTE, 'Step 2 text', 'Our team contacts you to understand your requirements.'),
+  'quote.step3.title': t(QUOTE, 'Step 3 heading', 'Receive your proposal'),
+  'quote.step3.text': t(QUOTE, 'Step 3 text', 'A clear quote for the system, setup and training.'),
+  'quote.form.title': t(QUOTE, 'Form heading', 'Your details'),
+  'quote.form.text': t(QUOTE, 'Form note', 'Fields marked * are required.'),
+
+  'cta.default.title': t(SHARED, 'Bottom band heading (used where no other is set)', 'Let’s talk about your business'),
+  'cta.default.text': t(
+    SHARED,
+    'Bottom band text (used where no other is set)',
+    'Our team will visit you, understand your needs and recommend the right system.',
+    true,
+  ),
+  'cta.default.button': t(SHARED, 'Bottom band button (used where no other is set)', 'Book a free demo'),
+  'footer.about': t(
+    SHARED,
+    'Footer: short company description',
+    'Business software for supermarkets, retail shops, gyms and growing companies.',
+    true,
+  ),
+  'footer.products': t(SHARED, 'Footer: products column heading', 'Products'),
+  'footer.company': t(SHARED, 'Footer: company column heading', 'Company'),
+  'footer.contact': t(SHARED, 'Footer: contact column heading', 'Contact'),
+  'forms.success.title': t(SHARED, 'Form sent: heading', 'Thank you!'),
+  'pages.eyebrow.about': t(SHARED, 'About page top label', 'About us'),
+  'pages.eyebrow.faq': t(SHARED, 'FAQ page top label', 'Help'),
+  'pages.eyebrow.legal': t(SHARED, 'Privacy / terms / cookies top label', 'Legal'),
+  'pages.eyebrow.default': t(SHARED, 'Other pages top label', 'DIO Solutions'),
+  'search.hero.title': t(SHARED, 'Search page heading', 'Search the website'),
+  'search.empty.title': t(SHARED, 'Search: nothing found heading', 'Nothing found'),
+  'search.empty.text': t(
+    SHARED,
+    'Search: nothing found text',
+    'Try a different word, or contact our team and we will help.',
+  ),
+  'notfound.title': t(SHARED, 'Page not found: heading', 'This page has moved or does not exist'),
+  'notfound.text': t(SHARED, 'Page not found: text', 'Let’s get you back on track.'),
+  'error.title': t(SHARED, 'Error page: heading', 'Something went wrong'),
+  'error.text': t(
+    SHARED,
+    'Error page: text',
+    'Please refresh the page. If the problem continues, contact us and we will help you.',
+    true,
+  ),
+} satisfies Record<string, TextDef>
+
+export type TextKey = keyof typeof TEXTS
+
+/** Groups in display order, for the admin editor. */
+export function textGroups(): { group: string; keys: TextKey[] }[] {
+  const groups = new Map<string, TextKey[]>()
+  for (const key of Object.keys(TEXTS) as TextKey[]) {
+    const g = TEXTS[key].group
+    groups.set(g, [...(groups.get(g) ?? []), key])
+  }
+  return [...groups].map(([group, keys]) => ({ group, keys }))
+}
+
+/** Fill `{name}`-style placeholders. */
+export function fillText(text: string, vars?: Record<string, string>): string {
+  return vars ? text.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m) : text
+}
+
+/** Website wording: the admin's version when set, otherwise the built-in default. */
+export function useText() {
+  const { data: settings } = useSettings()
+  const raw = settings?.['site.texts']
+  const overrides = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : undefined
+
+  return useCallback(
+    (key: TextKey, vars?: Record<string, string>) => {
+      const custom = overrides?.[key]
+      return fillText(typeof custom === 'string' && custom.trim() !== '' ? custom : TEXTS[key].default, vars)
+    },
+    [overrides],
+  )
+}

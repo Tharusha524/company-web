@@ -7,27 +7,29 @@ import { Seo } from '@/components/seo/Seo'
 import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/states/States'
 import { ProcessTimeline } from '@/features/home/HomeSections'
 import { useServices } from '@/lib/queries'
+import { useText } from '@/lib/siteTexts'
 
 export function ServicesPage() {
+  const t = useText()
   const { data: services, isPending, isError, refetch } = useServices()
 
   return (
     <>
-      <Seo title="Services" description="On-site requirement analysis, development and customization, staff training and after-sales support from DIO Solutions." />
+      <Seo title={t('services.seo.title')} description={t('services.seo.description')} />
       <PageHero
         crumbs={[{ label: 'Services' }]}
-        eyebrow={<HeroBadge>Services</HeroBadge>}
-        title="One team from first visit to long-term support"
-        text="We visit your business, build the system around how you work, train your team and stay with you after go-live."
+        eyebrow={<HeroBadge>{t('services.hero.eyebrow')}</HeroBadge>}
+        title={t('services.hero.title')}
+        text={t('services.hero.text')}
       />
 
       <section className="py-24">
         <div className="mx-auto max-w-(--container-content) px-6">
-          <SectionIntro eyebrow="What we do" title="Services included with every DIO system" />
+          <SectionIntro eyebrow={t('services.list.eyebrow')} title={t('services.list.title')} />
           <div className="mt-14">
             {isPending && <CardGridSkeleton count={4} />}
             {isError && <ErrorState onRetry={() => void refetch()} />}
-            {services && services.length === 0 && <EmptyState title="Service details are coming soon" />}
+            {services && services.length === 0 && <EmptyState title={t('services.empty.title')} />}
             {services && services.length > 0 && (
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
                 {services.map((s, i) => (
@@ -41,9 +43,19 @@ export function ServicesPage() {
         </div>
       </section>
 
-      {services && services.length > 0 && <ProcessTimeline eyebrow="The process" title="How a project runs, step by step" services={services} />}
+      {services && services.length > 0 && (
+        <ProcessTimeline
+          eyebrow={t('services.process.eyebrow')}
+          title={t('services.process.title')}
+          services={services}
+        />
+      )}
 
-      <CtaBand title="Ready to start?" text="Tell us about your business and we will arrange a visit." button={{ label: 'Request a visit', url: '/request-a-quote' }} />
+      <CtaBand
+        title={t('services.cta.title')}
+        text={t('services.cta.text')}
+        button={{ label: t('services.cta.button'), url: '/request-a-quote' }}
+      />
     </>
   )
 }

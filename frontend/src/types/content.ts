@@ -95,6 +95,8 @@ export interface ProductDetail extends ProductSummary {
   demo_url: string | null
   video_url: string | null
   docs_url: string | null
+  has_brochure?: boolean
+  plans?: { name: string; price: string | null; period: 'one_time' | 'month' | 'year' | null; is_highlighted: boolean }[]
   gallery: GalleryImage[]
   services: ServiceSummary[]
   industries: IndustrySummary[]
@@ -223,6 +225,6 @@ export interface SearchResult {
 }
 
 export interface SearchResponse {
-  data: Record<'products' | 'services' | 'industries' | 'projects' | 'insights' | 'pages', SearchResult[]>
+  data: Record<'products' | 'services' | 'industries' | 'projects' | 'insights' | 'help' | 'pages', SearchResult[]>
   meta: { query: string; total: number }
 }

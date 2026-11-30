@@ -356,7 +356,7 @@ class ContentController extends Controller
             $out[$relation] = $model->{$relation}()->pluck($model->{$relation}()->getRelated()->getQualifiedKeyName())->all();
         }
         // Preview URLs for attached images, so the editor can show thumbnails.
-        $mediaFields = array_values(array_filter(array_keys($ct->rules), fn ($f) => in_array($f, ['logo_id', 'image_id', 'cover_image_id', 'og_image_id'], true)));
+        $mediaFields = array_values(array_filter(array_keys($ct->rules), fn ($f) => in_array($f, ['logo_id', 'image_id', 'cover_image_id', 'og_image_id', 'brochure_id'], true)));
         $ids = array_filter(array_map(fn ($f) => $model->getAttribute($f), $mediaFields));
         $media = $ids ? Media::whereIn('id', $ids)->get()->keyBy('id') : collect();
         foreach ($mediaFields as $f) {

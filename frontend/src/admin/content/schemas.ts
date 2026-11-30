@@ -33,11 +33,11 @@ export interface FieldDef {
   options?: { value: string; label: string }[]
   relation?: ContentKey
   /** For pick/pickMany: an admin collection (categories, clients, tags). */
-  collection?: 'product-categories' | 'service-categories' | 'project-categories' | 'post-categories' | 'clients' | 'tags'
+  collection?: 'products' | 'product-categories' | 'service-categories' | 'project-categories' | 'post-categories' | 'clients' | 'tags'
   rows?: number
 }
 
-export type ContentKey = 'products' | 'services' | 'industries' | 'projects' | 'posts' | 'jobs'
+export type ContentKey = 'products' | 'services' | 'industries' | 'projects' | 'posts' | 'jobs' | 'help'
 
 export interface ContentSchema {
   key: ContentKey
@@ -78,7 +78,7 @@ export const SCHEMAS: Record<ContentKey, ContentSchema> = {
       { name: 'video_url', label: 'Video link', kind: 'url' },
       { name: 'docs_url', label: 'Documentation link', kind: 'url' },
     ],
-    side: [{ name: 'product_category_id', label: 'Category', kind: 'pick', collection: 'product-categories' }, icon, media('logo_id', 'Product logo'), media('image_id', 'Main image'), featured],
+    side: [{ name: 'product_category_id', label: 'Category', kind: 'pick', collection: 'product-categories' }, icon, media('logo_id', 'Product logo'), media('image_id', 'Main image'), { ...media('brochure_id', 'Brochure (PDF)'), help: 'Visitors leave their details to download it. Upload the PDF in the Media library first.' }, featured],
     relations: [rel('services', 'Related services'), rel('industries', 'Industries'), rel('projects', 'Projects')],
   },
   services: {
@@ -134,6 +134,21 @@ export const SCHEMAS: Record<ContentKey, ContentSchema> = {
       featured,
     ],
     relations: [rel('products', 'Products used'), rel('services', 'Services'), rel('industries', 'Industries')],
+  },
+  help: {
+    key: 'help',
+    label: 'Help articles',
+    singular: 'help article',
+    titleField: 'title',
+    publicPath: '/help',
+    main: [
+      t('title', 'Title', { required: true, max: 191, help: 'Write it as the customer would ask, e.g. “How to print the daily sales report”.' }),
+      area('summary', 'Summary', 500, { help: 'One or two sentences shown in the help centre list.' }),
+      rich('body', 'Step-by-step guide'),
+      { name: 'video_url', label: 'Video link (YouTube or Vimeo)', kind: 'url' },
+    ],
+    side: [{ name: 'product_id', label: 'Product', kind: 'pick', collection: 'products' }, featured],
+    relations: [],
   },
   posts: {
     key: 'posts',

@@ -52,7 +52,10 @@ class PublicContentController extends Controller
             $locale = app()->getLocale();
 
             $settings = SiteSetting::where('is_public', true)->orderBy('key')->get()
-                ->mapWithKeys(fn (SiteSetting $s) => [$s->key => $this->localize($s->value, $locale)]);
+                ->mapWithKeys(fn (SiteSetting $s) => [$s->key => $s->key === 'site.texts'
+                    // Website texts: English changes, then this language's own — each text falls back separately.
+                    ? (object) array_merge((array) ($s->value['en'] ?? []), $locale === 'en' ? [] : (array) ($s->value[$locale] ?? []))
+                    : $this->localize($s->value, $locale)]);
 
             return ['data' => $settings];
         });
@@ -98,7 +101,7 @@ class PublicContentController extends Controller
     {
         return $this->cached($request, function () use ($slug) {
             $product = Product::published()->where('slug', $slug)->with([
-                'category', 'logo', 'image', 'ogImage',
+                'category', 'logo', 'image', 'ogImage', 'plans',
                 'images' => fn ($q) => $q->with('media'),
                 'services' => $this->publishedWith(['image']),
                 'industries' => $this->publishedWith(['image']),

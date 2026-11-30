@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\HelpArticle;
 use App\Models\Industry;
 use App\Models\Page;
 use App\Models\Post;
@@ -37,6 +38,7 @@ class SearchController extends Controller
                 'industries' => [Industry::class, 'name', 'summary', fn (Model $m) => "/industries/{$m->slug}"],
                 'projects' => [Project::class, 'title', 'summary', fn (Model $m) => "/projects/{$m->slug}"],
                 'insights' => [Post::class, 'title', 'excerpt', fn (Model $m) => "/insights/{$m->slug}"],
+                'help' => [HelpArticle::class, 'title', 'summary', fn (Model $m) => "/help/{$m->slug}"],
                 'pages' => [Page::class, 'title', 'excerpt', fn (Model $m) => '/'.$m->slug],
             ];
 

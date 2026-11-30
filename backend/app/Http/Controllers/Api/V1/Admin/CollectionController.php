@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Client;
 use App\Models\Media;
+use App\Models\Plan;
 use App\Models\PostCategory;
 use App\Models\ProductCategory;
 use App\Models\ProjectCategory;
@@ -93,6 +94,21 @@ class CollectionController extends Controller
                     'photo_id' => $media,
                     'client_id' => ['nullable', 'integer', 'exists:clients,id'],
                     'consent_obtained' => ['boolean'],
+                    'is_visible' => ['boolean'],
+                    'sort_order' => ['nullable', 'integer', 'min:0'],
+                ],
+            ],
+            'plans' => [
+                'model' => Plan::class, 'permission' => 'products.manage', 'label' => 'Pricing plan', 'title' => 'name', 'order' => 'sort_order',
+                'translatable' => ['name', 'price_label', 'description', 'features'],
+                'rules' => fn () => [
+                    'product_id' => ['required', 'integer', 'exists:products,id'],
+                    'name.en' => ['required', 'string', 'max:80'],
+                    'price_label.en' => ['nullable', 'string', 'max:60'],
+                    'period' => ['nullable', Rule::in(['one_time', 'month', 'year'])],
+                    'description.en' => ['nullable', 'string', 'max:300'],
+                    'features.en' => ['nullable', 'string', 'max:2000'],
+                    'is_highlighted' => ['boolean'],
                     'is_visible' => ['boolean'],
                     'sort_order' => ['nullable', 'integer', 'min:0'],
                 ],

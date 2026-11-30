@@ -171,7 +171,14 @@ export function MediaField({ value, preview, onChange, label }: { value: number 
     <div>
       {value && preview ? (
         <div className="group relative overflow-hidden rounded-xl bg-surface ring-1 ring-line">
-          <img src={preview} alt="" className="aspect-video w-full object-cover" />
+          {/\.pdf($|\?)/i.test(preview) ? (
+            <div className="flex aspect-video w-full flex-col items-center justify-center gap-1 text-sm font-semibold text-navy-800">
+              <span className="rounded-md bg-danger/10 px-2 py-1 text-xs font-bold text-danger">PDF</span>
+              <span className="max-w-full truncate px-3 text-xs font-medium text-muted">{decodeURIComponent(preview.split('/').pop() ?? '')}</span>
+            </div>
+          ) : (
+            <img src={preview} alt="" className="aspect-video w-full object-cover" />
+          )}
           <div className="absolute inset-x-0 bottom-0 flex gap-2 bg-navy-950/70 p-2">
             <button type="button" onClick={() => setOpen(true)} className="flex-1 rounded-md bg-white/90 px-2 py-1.5 text-xs font-semibold text-navy-800">Change</button>
             <button type="button" onClick={() => onChange(null, null)} className="rounded-md bg-white/90 px-2 py-1.5 text-xs font-semibold text-danger">Remove</button>
@@ -236,7 +243,11 @@ const rowName = (r: CollectionRow) => (typeof r.name === 'string' ? r.name : (r.
 function useCollection(collection: string) {
   return useQuery({
     queryKey: ['admin', 'collections', collection],
-    queryFn: () => api.get<{ data: CollectionRow[] }>(`/admin/collections/${collection}`).then((r) => r.data),
+    // "products" is content, not a simple list: read it from the content API.
+    queryFn: () =>
+      collection === 'products'
+        ? api.get<{ data: { id: number; title: string }[] }>('/admin/content/products?per_page=100').then((r) => r.data.map((p) => ({ id: p.id, name: p.title }) as CollectionRow))
+        : api.get<{ data: CollectionRow[] }>(`/admin/collections/${collection}`).then((r) => r.data),
     staleTime: 60_000,
   })
 }

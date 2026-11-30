@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DIO Solutions Website: System Report</title>
+<style>
+  :root {
+    --navy: #1A3857; --navy-d: #0f2236; --teal: #28A2A2; --teal-l: #e3f4f4; --teal-d: #1d7c7c;
+    --ink: #1c2733; --muted: #5b6875; --line: #dbe2e8; --soft: #f4f7f9; --amber: #b7791f; --amber-l: #fdf3e1;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.45; background: #fff; }
+  .page { width: 210mm; height: 297mm; padding: 15mm 16mm 14mm; position: relative; page-break-after: always; overflow: hidden; }
+  .page:last-child { page-break-after: auto; }
+  .foot { position: absolute; left: 16mm; right: 16mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2.5mm; }
+  h1 { font-size: 26pt; line-height: 1.1; margin: 0 0 3mm; color: var(--navy); }
+  h2 { font-size: 17pt; margin: 0 0 1.5mm; color: var(--navy); }
+  h3 { font-size: 11.5pt; margin: 0 0 1.5mm; color: var(--navy); }
+  .kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--teal-d); margin-bottom: 1.5mm; }
+  .lead { color: var(--muted); margin: 0 0 5mm; font-size: 10.5pt; }
+  p { margin: 0 0 2mm; }
+  .num { display: inline-grid; place-items: center; width: 6mm; height: 6mm; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700; font-size: 8.5pt; flex: none; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+  .card { border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm 4mm; background: #fff; }
+  .card.soft { background: var(--soft); border-color: transparent; }
+  .card h3 { display: flex; align-items: center; gap: 2mm; }
+  ul.tight { margin: 0; padding-left: 4.5mm; }
+  ul.tight li { margin: 0 0 .8mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th { text-align: left; background: var(--navy); color: #fff; font-weight: 600; padding: 2mm 2.5mm; }
+  td { padding: 1.8mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafcfd; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background: var(--soft); padding: .2mm 1.2mm; border-radius: 1mm; color: var(--navy); }
+  .tag { display: inline-block; font-size: 7.8pt; font-weight: 700; padding: .5mm 2mm; border-radius: 10mm; background: var(--teal-l); color: var(--teal-d); }
+  .tag.amber { background: var(--amber-l); color: var(--amber); }
+  .shot { width: 100%; border-radius: 2.5mm; border: 1px solid var(--line); display: block; }
+  .note { border-left: 1.2mm solid var(--teal); background: var(--teal-l); padding: 2.5mm 4mm; border-radius: 0 2mm 2mm 0; font-size: 9.5pt; }
+  .note.amber { border-color: var(--amber); background: var(--amber-l); }
+  table.compact td { padding: 1.05mm 2.5mm; font-size: 9pt; }
+  table.compact th { padding: 1.5mm 2.5mm; }
+
+  @page land { size: 297mm 210mm; margin: 0; }
+  .page.land { page: land; width: 297mm; height: 210mm; padding: 10mm 12mm 12mm; }
+  .page.land .foot { left: 12mm; right: 12mm; bottom: 5mm; }
+  .page.land h2 { font-size: 15pt; }
+  .page.land .lead { font-size: 9.5pt; }
+  /* navigation map */
+  .navmock { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2.2mm; background: #0f2236; border-radius: 3mm; padding: 2mm; }
+  .nm-cell { display: flex; align-items: center; justify-content: center; gap: 1.5mm; color: #fff; font-weight: 700; font-size: 9pt; padding: 1.6mm 1mm; border-radius: 2mm; background: rgba(255,255,255,.07); white-space: nowrap; }
+  .nm-cell .num { width: 4.6mm; height: 4.6mm; font-size: 7.5pt; }
+  .nm-logo img { height: 4.6mm; background: #fff; border-radius: 1mm; padding: .3mm; }
+  .nm-cta { background: var(--teal); }
+  .nm-links { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2.2mm; height: 3mm; padding: 0 2mm; }
+  .nm-links i { display: block; width: 0; margin: 0 auto; border-left: 1.4px solid var(--teal); }
+  .mapcols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2.2mm; align-items: start; }
+  .mc { border: 1px solid var(--line); border-top: 1mm solid var(--teal); border-radius: 2mm; padding: 1.6mm; font-size: 7.1pt; line-height: 1.3; background: #fff; }
+  .mc-h b { display: block; font-size: 9pt; color: var(--navy); }
+  .mc-h code { font-size: 6.6pt; padding: 0 .8mm; }
+  .mc img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 1.2mm; display: block; margin: 1.2mm 0; border: 1px solid var(--line); }
+  .mc ol { margin: 0; padding-left: 3.6mm; }
+  .mc li { margin-bottom: .5mm; }
+  .sub { margin-top: 1.5mm; background: var(--soft); border-radius: 1.5mm; padding: 1.3mm; }
+  .sub-h { font-weight: 700; color: var(--teal-d); font-size: 7.4pt; }
+  .sub img { aspect-ratio: 16 / 9; }
+  .flow { margin-top: 1.3mm; background: var(--teal-l); color: var(--teal-d); font-weight: 600; border-radius: 1.2mm; padding: 1mm 1.3mm; }
+  .mc-edit { margin-top: 1.4mm; padding-top: 1.2mm; border-top: 1px dashed var(--line); color: var(--navy); font-weight: 700; font-size: 6.9pt; }
+  .mapfoot { display: grid; grid-template-columns: 1.2fr 1.3fr 1fr; gap: 2.2mm; margin-top: 2.2mm; font-size: 7.6pt; }
+  .mapfoot > div { background: var(--soft); border-radius: 2mm; padding: 1.6mm 2.2mm; }
+  /* page-by-page rows */
+  .row { display: grid; grid-template-columns: 60mm 1fr; gap: 5mm; padding: 3.5mm 0; border-bottom: 1px solid var(--line); }
+  .row-img { position: relative; }
+  .row-img .shot { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .row-img .shot.mini { width: 70%; margin: -9mm 0 0 auto; position: relative; box-shadow: 0 1.5mm 4mm rgba(15,34,54,.25); }
+  .sub-badge { display: inline-block; margin-top: 1.5mm; font-size: 7.5pt; font-weight: 700; color: var(--teal-d); }
+  .row-h { display: flex; align-items: center; gap: 2mm; font-size: 12pt; color: var(--navy); margin-bottom: 1mm; }
+  .row-h .num { width: auto; min-width: 6mm; padding: 0 1.2mm; border-radius: 3mm; }
+  .row-p { color: var(--muted); font-size: 9.5pt; margin-bottom: 1.5mm; }
+  .row-cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 4mm; font-size: 9pt; line-height: 1.35; }
+  .row-cols ol, .row-cols ul { margin: 0 0 1.5mm; padding-left: 4.2mm; }
+  .row-cols li { margin-bottom: .5mm; }
+  .lbl { font-size: 7.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teal-d); margin-bottom: .8mm; }
+  /* admin map */
+  .adm { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; align-items: start; }
+  .adm-g { background: var(--navy); color: #fff; font-weight: 700; font-size: 10pt; border-radius: 2mm; padding: 1.8mm 2.5mm; display: flex; justify-content: space-between; margin-bottom: 1.8mm; }
+  .adm-g span { background: var(--teal); border-radius: 3mm; padding: 0 2mm; font-size: 8.5pt; }
+  .adm-i { border: 1px solid var(--line); border-left: 1mm solid var(--teal); border-radius: 1.5mm; padding: 1.6mm 2.2mm; margin-bottom: 1.8mm; font-size: 8.4pt; line-height: 1.35; color: var(--muted); }
+  .adm-i b { display: block; color: var(--navy); font-size: 9.4pt; }
+  .adm-note { background: var(--teal-l); color: var(--teal-d); border-radius: 1.5mm; padding: 1.6mm 2.2mm; font-size: 8.2pt; font-weight: 600; }
+  .adm-chart { margin-top: 3mm; background: var(--soft); border-radius: 2mm; padding: 2mm; }
+  svg text { font-family: "Segoe UI", Inter, Arial, sans-serif; }
+
+  /* cover */
+  .cover { background: linear-gradient(160deg, #0f2236 0%, #1A3857 60%, #1d5c66 100%); color: #fff; }
+  .cover h1 { color: #fff; font-size: 34pt; margin-top: 8mm; }
+  .cover .lead { color: #c9d8e4; font-size: 12.5pt; }
+  .cover .foot { color: #9fb4c6; border-color: rgba(255,255,255,.15); }
+  .logo { background: #fff; border-radius: 4mm; padding: 2.5mm 4mm; display: inline-flex; align-items: center; gap: 3mm; }
+  .logo img { height: 12mm; }
+  .logo b { color: var(--navy); font-size: 13pt; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 10mm; }
+  .stat { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 3mm; padding: 4mm; }
+  .stat b { display: block; font-size: 24pt; line-height: 1; color: #5fd3cf; }
+  .stat span { font-size: 9.5pt; color: #d7e3ec; }
+  .cover .glance { margin-top: 9mm; background: rgba(255,255,255,.06); border-radius: 3mm; padding: 5mm; border: 1px solid rgba(255,255,255,.12); }
+  .cover .glance h3 { color: #fff; }
+  .cover .glance li { color: #dbe6ee; }
+  .toc { columns: 2; font-size: 10pt; margin: 0; padding-left: 5mm; color: #dbe6ee; }
+  .toc li { margin-bottom: 1.2mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="page cover">
+  <div class="logo"><img src="dio-logo.png" alt=""><b>DIO Solutions</b></div>
+  <div class="kicker" style="color:#5fd3cf;margin-top:16mm">System report · 30 November 2026</div>
+  <h1>Company Website &amp; Admin Panel</h1>
+  <p class="lead">A simple overview of how the system is built (architecture) and everything it can do (features). It covers the public website at <b style="color:#fff">dio.lk</b> and the private admin panel used by staff to change it.</p>
+
+  <div class="stats">
+    <div class="stat"><b>22</b><span>public page types (home, products, services, contact…)</span></div>
+    <div class="stat"><b>22</b><span>admin panel sections for managing the site</span></div>
+    <div class="stat"><b>100%</b><span>of website wording and pictures editable by admin</span></div>
+    <div class="stat"><b>6</b><span>products shown, each with its own page</span></div>
+    <div class="stat"><b>6</b><span>staff roles with different access levels</span></div>
+    <div class="stat"><b>122</b><span>automated tests, all passing</span></div>
+  </div>
+
+  <div class="glance">
+    <h3>In one sentence</h3>
+    <p style="color:#dbe6ee">Visitors see a fast, modern, dark-themed website. Staff log in to a secure admin panel to change any text, picture, product, menu or setting, and to read messages, quote requests and job applications. Every change goes live without a programmer.</p>
+    <h3 style="margin-top:4mm">Contents</h3>
+    <ol class="toc">
+      <li>Architecture: how it is built</li>
+      <li>How it runs on the hosting</li>
+      <li>Navigation bar: the top menu</li>
+      <li>Website navigation map (all pages + features)</li>
+      <li>Every menu page in detail</li>
+      <li>Footer and other pages</li>
+      <li>Admin panel navigation map</li>
+      <li>Staff roles and access</li>
+      <li>Forms, security, quality and status</li>
+    </ol>
+  </div>
+  <div class="foot"><span>DIO Solutions · Digitalize Your Industry Operations</span><span>Page 1</span></div>
+</section>
+
+<!-- ============ 2. ARCHITECTURE ============ -->
+<section class="page">
+  <div class="kicker">Part 1</div>
+  <h2>Architecture: how the system is built</h2>
+  <p class="lead">The system has three layers. The <b>front end</b> is what people see, the <b>back end</b> holds the rules, and the <b>database</b> stores the content. The website and the admin panel share the same back end and data, so a change in the admin shows on the website right away.</p>
+
+  <svg viewBox="0 0 700 420" width="100%" style="display:block;margin-bottom:5mm">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6875"/></marker>
+    </defs>
+    <!-- layer labels -->
+    <text x="4" y="22" font-size="10" font-weight="700" fill="#1d7c7c" letter-spacing="1.5">USERS</text>
+    <text x="4" y="137" font-size="10" font-weight="700" fill="#1d7c7c" letter-spacing="1.5">FRONT END</text>
+    <text x="4" y="250" font-size="10" font-weight="700" fill="#1d7c7c" letter-spacing="1.5">BACK END</text>
+    <text x="4" y="355" font-size="10" font-weight="700" fill="#1d7c7c" letter-spacing="1.5">STORAGE</text>
+    <line x1="0" y1="95" x2="700" y2="95" stroke="#dbe2e8" stroke-dasharray="4 4"/>
+    <line x1="0" y1="205" x2="700" y2="205" stroke="#dbe2e8" stroke-dasharray="4 4"/>
+    <line x1="0" y1="312" x2="700" y2="312" stroke="#dbe2e8" stroke-dasharray="4 4"/>
+
+    <!-- users -->
+    <rect x="110" y="30" width="200" height="50" rx="10" fill="#f4f7f9" stroke="#dbe2e8"/>
+    <text x="210" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1A3857">Visitors / customers</text>
+    <text x="210" y="69" text-anchor="middle" font-size="10.5" fill="#5b6875">phone, tablet or computer</text>
+    <rect x="420" y="30" width="200" height="50" rx="10" fill="#f4f7f9" stroke="#dbe2e8"/>
+    <text x="520" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1A3857">DIO staff (admins)</text>
+    <text x="520" y="69" text-anchor="middle" font-size="10.5" fill="#5b6875">log in with password + 2FA code</text>
+
+    <!-- front end -->
+    <rect x="110" y="110" width="200" height="80" rx="10" fill="#1A3857"/>
+    <text x="210" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Public website</text>
+    <text x="210" y="157" text-anchor="middle" font-size="10.5" fill="#c9d8e4">dio.lk · React + TypeScript</text>
+    <text x="210" y="174" text-anchor="middle" font-size="10.5" fill="#c9d8e4">dark design, animations</text>
+    <rect x="420" y="110" width="200" height="80" rx="10" fill="#1A3857"/>
+    <text x="520" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Admin panel</text>
+    <text x="520" y="157" text-anchor="middle" font-size="10.5" fill="#c9d8e4">dio.lk/admin · React</text>
+    <text x="520" y="174" text-anchor="middle" font-size="10.5" fill="#c9d8e4">private, light design</text>
+
+    <!-- back end -->
+    <rect x="110" y="218" width="510" height="80" rx="10" fill="#28A2A2"/>
+    <text x="365" y="243" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Back end: Laravel 13 on PHP 8.4 (the "API")</text>
+    <text x="365" y="263" text-anchor="middle" font-size="10.5" fill="#eafafa">Public API: sends pages, products, menus, texts · receives forms</text>
+    <text x="365" y="280" text-anchor="middle" font-size="10.5" fill="#eafafa">Admin API: login + 2FA, permission checks, saves changes, activity log</text>
+
+    <!-- storage -->
+    <rect x="110" y="325" width="150" height="62" rx="10" fill="#fff" stroke="#1A3857" stroke-width="1.5"/>
+    <text x="185" y="351" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A3857">MySQL database</text>
+    <text x="185" y="369" text-anchor="middle" font-size="10" fill="#5b6875">all content, users, messages</text>
+    <rect x="290" y="325" width="150" height="62" rx="10" fill="#fff" stroke="#1A3857" stroke-width="1.5"/>
+    <text x="365" y="351" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A3857">File storage</text>
+    <text x="365" y="369" text-anchor="middle" font-size="10" fill="#5b6875">photos, screenshots, CVs</text>
+    <rect x="470" y="325" width="150" height="62" rx="10" fill="#fff" stroke="#1A3857" stroke-width="1.5"/>
+    <text x="545" y="351" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A3857">Email</text>
+    <text x="545" y="369" text-anchor="middle" font-size="10" fill="#5b6875">alerts to staff, replies</text>
+
+    <!-- arrows -->
+    <line x1="210" y1="81" x2="210" y2="107" stroke="#5b6875" stroke-width="1.6" marker-end="url(#ar)"/>
+    <line x1="520" y1="81" x2="520" y2="107" stroke="#5b6875" stroke-width="1.6" marker-end="url(#ar)"/>
+    <line x1="210" y1="191" x2="210" y2="215" stroke="#5b6875" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <line x1="520" y1="191" x2="520" y2="215" stroke="#5b6875" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <line x1="185" y1="299" x2="185" y2="322" stroke="#5b6875" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <line x1="365" y1="299" x2="365" y2="322" stroke="#5b6875" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <line x1="545" y1="299" x2="545" y2="322" stroke="#5b6875" stroke-width="1.6" marker-end="url(#ar)"/>
+    <text x="640" y="150" font-size="10" fill="#5b6875">read + edit</text>
+    <text x="640" y="40" font-size="10" fill="#5b6875"></text>
+    <text x="318" y="150" font-size="10" fill="#5b6875">read only</text>
+  </svg>
+
+  <div class="grid3">
+    <div class="card soft"><h3>Front end</h3><ul class="tight"><li>React 19 + TypeScript (Vite)</li><li>Tailwind CSS design system</li><li>Motion animations, 3D product cylinder, WebGL globe</li><li>Works on phone, tablet and desktop</li></ul></div>
+    <div class="card soft"><h3>Back end</h3><ul class="tight"><li>Laravel 13, PHP 8.4</li><li>Secure login (Fortify) with 2-step code</li><li>Roles &amp; permissions (Spatie)</li><li>Fast cache, queued emails, daily clean-up jobs</li></ul></div>
+    <div class="card soft"><h3>Data</h3><ul class="tight"><li>MySQL / MariaDB, 51 tables</li><li>Text stored ready for English, Sinhala and Tamil</li><li>Images resized automatically</li><li>Change history (revisions) kept</li></ul></div>
+  </div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 2</span></div>
+</section>
+
+<!-- ============ 3. HOSTING + PAGE FLOW ============ -->
+<section class="page">
+  <div class="kicker">Part 2</div>
+  <h2>How it runs on the hosting</h2>
+  <p class="lead">Everything runs on one CyberPanel server under one domain. No terminal or SSH is needed: files are uploaded with the File Manager, the database is imported with phpMyAdmin, and timed jobs are set in the Cron Jobs screen.</p>
+
+  <svg viewBox="0 0 700 215" width="100%" style="display:block;margin-bottom:6mm">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6875"/></marker></defs>
+    <rect x="0" y="70" width="120" height="70" rx="10" fill="#f4f7f9" stroke="#dbe2e8"/>
+    <text x="60" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1A3857">Browser</text>
+    <text x="60" y="118" text-anchor="middle" font-size="10" fill="#5b6875">types dio.lk</text>
+    <line x1="122" y1="105" x2="168" y2="105" stroke="#5b6875" stroke-width="1.6" marker-end="url(#ar2)"/>
+    <text x="145" y="96" text-anchor="middle" font-size="9" fill="#5b6875">HTTPS</text>
+    <rect x="172" y="6" width="528" height="200" rx="12" fill="none" stroke="#28A2A2" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="186" y="26" font-size="10.5" font-weight="700" fill="#1d7c7c">CyberPanel server (dio.lk, free SSL)</text>
+    <rect x="190" y="40" width="150" height="150" rx="10" fill="#1A3857"/>
+    <text x="265" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Web server</text>
+    <text x="265" y="84" text-anchor="middle" font-size="9.5" fill="#c9d8e4">sends each request</text>
+    <text x="265" y="98" text-anchor="middle" font-size="9.5" fill="#c9d8e4">to the right place</text>
+    <text x="265" y="128" text-anchor="middle" font-size="9.5" fill="#fff">dio.lk/…  → website</text>
+    <text x="265" y="146" text-anchor="middle" font-size="9.5" fill="#fff">dio.lk/admin → admin</text>
+    <text x="265" y="164" text-anchor="middle" font-size="9.5" fill="#fff">dio.lk/api → back end</text>
+    <line x1="342" y1="80" x2="388" y2="80" stroke="#5b6875" stroke-width="1.6" marker-end="url(#ar2)"/>
+    <line x1="342" y1="150" x2="388" y2="150" stroke="#5b6875" stroke-width="1.6" marker-end="url(#ar2)"/>
+    <rect x="392" y="40" width="140" height="70" rx="10" fill="#fff" stroke="#1A3857" stroke-width="1.5"/>
+    <text x="462" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#1A3857">Built website files</text>
+    <text x="462" y="86" text-anchor="middle" font-size="9.5" fill="#5b6875">website + admin screens</text>
+    <rect x="392" y="120" width="140" height="70" rx="10" fill="#28A2A2"/>
+    <text x="462" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Laravel back end</text>
+    <text x="462" y="166" text-anchor="middle" font-size="9.5" fill="#eafafa">rules, logins, forms</text>
+    <line x1="534" y1="155" x2="568" y2="155" stroke="#5b6875" stroke-width="1.6" marker-end="url(#ar2)"/>
+    <rect x="572" y="40" width="116" height="62" rx="10" fill="#fff" stroke="#1A3857" stroke-width="1.5"/>
+    <text x="630" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1A3857">Cron (every min)</text>
+    <text x="630" y="84" text-anchor="middle" font-size="9.5" fill="#5b6875">sends emails, cleans up</text>
+    <rect x="572" y="124" width="116" height="62" rx="10" fill="#fff" stroke="#1A3857" stroke-width="1.5"/>
+    <text x="630" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1A3857">MySQL database</text>
+    <text x="630" y="168" text-anchor="middle" font-size="9.5" fill="#5b6875">via phpMyAdmin</text>
+    <line x1="630" y1="104" x2="630" y2="121" stroke="#5b6875" stroke-width="1.6" marker-end="url(#ar2)"/>
+  </svg>
+
+  <h3>What happens when someone opens a page</h3>
+  <svg viewBox="0 0 700 92" width="100%" style="display:block;margin:2mm 0 6mm">
+    <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#28A2A2"/></marker></defs>
+    <g font-size="10.5">
+      <rect x="0" y="6" width="155" height="80" rx="10" fill="#e3f4f4"/><circle cx="20" cy="26" r="11" fill="#28A2A2"/><text x="20" y="30" text-anchor="middle" fill="#fff" font-weight="700">1</text>
+      <text x="38" y="30" font-weight="700" fill="#1A3857">Visitor opens page</text><text x="12" y="52" fill="#5b6875">e.g. dio.lk/products</text><text x="12" y="68" fill="#5b6875">screen loads instantly</text>
+      <line x1="158" y1="46" x2="178" y2="46" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar3)"/>
+      <rect x="181" y="6" width="155" height="80" rx="10" fill="#e3f4f4"/><circle cx="201" cy="26" r="11" fill="#28A2A2"/><text x="201" y="30" text-anchor="middle" fill="#fff" font-weight="700">2</text>
+      <text x="219" y="30" font-weight="700" fill="#1A3857">Page asks the API</text><text x="193" y="52" fill="#5b6875">"give me the products,</text><text x="193" y="68" fill="#5b6875">menu and texts"</text>
+      <line x1="339" y1="46" x2="359" y2="46" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar3)"/>
+      <rect x="362" y="6" width="155" height="80" rx="10" fill="#e3f4f4"/><circle cx="382" cy="26" r="11" fill="#28A2A2"/><text x="382" y="30" text-anchor="middle" fill="#fff" font-weight="700">3</text>
+      <text x="400" y="30" font-weight="700" fill="#1A3857">API reads the data</text><text x="374" y="52" fill="#5b6875">from cache (fast) or</text><text x="374" y="68" fill="#5b6875">from the database</text>
+      <line x1="520" y1="46" x2="540" y2="46" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar3)"/>
+      <rect x="543" y="6" width="157" height="80" rx="10" fill="#1A3857"/><circle cx="563" cy="26" r="11" fill="#28A2A2"/><text x="563" y="30" text-anchor="middle" fill="#fff" font-weight="700">4</text>
+      <text x="581" y="30" font-weight="700" fill="#fff">Page shows content</text><text x="555" y="52" fill="#c9d8e4">with the latest admin</text><text x="555" y="68" fill="#c9d8e4">changes and animations</text>
+    </g>
+  </svg>
+
+  <h3>What happens when an admin saves a change</h3>
+  <svg viewBox="0 0 700 92" width="100%" style="display:block;margin:2mm 0 6mm">
+    <g font-size="10.5">
+      <rect x="0" y="6" width="155" height="80" rx="10" fill="#f4f7f9"/><circle cx="20" cy="26" r="11" fill="#1A3857"/><text x="20" y="30" text-anchor="middle" fill="#fff" font-weight="700">1</text>
+      <text x="38" y="30" font-weight="700" fill="#1A3857">Admin edits</text><text x="12" y="52" fill="#5b6875">e.g. changes a product</text><text x="12" y="68" fill="#5b6875">photo, clicks Save</text>
+      <line x1="158" y1="46" x2="178" y2="46" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar3)"/>
+      <rect x="181" y="6" width="155" height="80" rx="10" fill="#f4f7f9"/><circle cx="201" cy="26" r="11" fill="#1A3857"/><text x="201" y="30" text-anchor="middle" fill="#fff" font-weight="700">2</text>
+      <text x="219" y="30" font-weight="700" fill="#1A3857">Checks</text><text x="193" y="52" fill="#5b6875">logged in? 2FA done?</text><text x="193" y="68" fill="#5b6875">allowed? input clean?</text>
+      <line x1="339" y1="46" x2="359" y2="46" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar3)"/>
+      <rect x="362" y="6" width="155" height="80" rx="10" fill="#f4f7f9"/><circle cx="382" cy="26" r="11" fill="#1A3857"/><text x="382" y="30" text-anchor="middle" fill="#fff" font-weight="700">3</text>
+      <text x="400" y="30" font-weight="700" fill="#1A3857">Saved + logged</text><text x="374" y="52" fill="#5b6875">database updated, old</text><text x="374" y="68" fill="#5b6875">version kept, log entry</text>
+      <line x1="520" y1="46" x2="540" y2="46" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar3)"/>
+      <rect x="543" y="6" width="157" height="80" rx="10" fill="#28A2A2"/><circle cx="563" cy="26" r="11" fill="#1A3857"/><text x="563" y="30" text-anchor="middle" fill="#fff" font-weight="700">4</text>
+      <text x="581" y="30" font-weight="700" fill="#fff">Live on website</text><text x="555" y="52" fill="#eafafa">cache cleared, visitors</text><text x="555" y="68" fill="#eafafa">see it on next load</text>
+    </g>
+  </svg>
+
+  <table>
+    <tr><th style="width:32%">Timed job (runs automatically)</th><th>What it does</th></tr>
+    <tr><td>Every minute</td><td>Sends waiting emails (new enquiry alerts, confirmations)</td></tr>
+    <tr><td>Every 15 minutes</td><td>Removes expired password-reset links</td></tr>
+    <tr><td>Daily at 02:30</td><td>Deletes old form messages after the keep period (privacy)</td></tr>
+    <tr><td>Daily</td><td>Cleans up failed email jobs older than 30 days</td></tr>
+  </table>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 3</span></div>
+</section>
+
+<!-- ============ 4. NAVIGATION BAR ============ -->
+<section class="page">
+  <div class="kicker">Part 3</div>
+  <h2>Navigation bar: the top menu</h2>
+  <p class="lead">The bar stays at the top of every page. It is the same on all pages and is <b>fully editable</b> in Admin → Menus (add, remove, rename, reorder or nest items; no code needed).</p>
+
+  <div style="position:relative;margin-bottom:9mm">
+    <img src="navbar.png" class="shot" alt="Navigation bar on desktop">
+    <!-- callout numbers placed under each element (image is 1440 wide) -->
+    <div style="position:absolute;left:0;right:0;top:100%;height:7mm">
+      <span class="num" style="position:absolute;left:calc(16% - 3mm);top:1.5mm">1</span>
+      <span class="num" style="position:absolute;left:calc(37.8% - 3mm);top:1.5mm">2</span>
+      <span class="num" style="position:absolute;left:calc(44.4% - 3mm);top:1.5mm">3</span>
+      <span class="num" style="position:absolute;left:calc(51.3% - 3mm);top:1.5mm">4</span>
+      <span class="num" style="position:absolute;left:calc(57.5% - 3mm);top:1.5mm">5</span>
+      <span class="num" style="position:absolute;left:calc(63.3% - 3mm);top:1.5mm">6</span>
+      <span class="num" style="position:absolute;left:calc(79.7% - 3mm);top:1.5mm">7</span>
+      <span class="num" style="position:absolute;left:calc(86.1% - 3mm);top:1.5mm">8</span>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 50mm;gap:5mm;align-items:start">
+    <table>
+      <tr><th style="width:8mm">#</th><th style="width:26mm">Item</th><th style="width:30mm">Goes to</th><th>What the visitor finds there</th></tr>
+      <tr><td><span class="num">1</span></td><td><b>Logo</b></td><td><code>/</code></td><td>Home page: hero, 3D product cylinder, industries, "How we work", reasons, call to action</td></tr>
+      <tr><td><span class="num">2</span></td><td><b>Products</b></td><td><code>/products</code></td><td>All 6 products. Each card opens a product page with screenshots and features</td></tr>
+      <tr><td><span class="num">3</span></td><td><b>Services</b></td><td><code>/services</code></td><td>The 4 services, each with its own detail page</td></tr>
+      <tr><td><span class="num">4</span></td><td><b>Industries</b></td><td><code>/industries</code></td><td>Business types served (supermarkets, retail, gyms…) and the right products for each</td></tr>
+      <tr><td><span class="num">5</span></td><td><b>About</b></td><td><code>/about</code></td><td>Company story, mission, vision, team</td></tr>
+      <tr><td><span class="num">6</span></td><td><b>Contact</b></td><td><code>/contact</code></td><td>Phone, email, address, contact form, 3D globe showing our location</td></tr>
+      <tr><td><span class="num">7</span></td><td><b>Search</b> (icon)</td><td><code>/search</code></td><td>Searches products, services, industries, projects and articles</td></tr>
+      <tr><td><span class="num">8</span></td><td><b>Book a demo</b></td><td><code>/request-a-quote</code></td><td>Demo / quote request form (main sales button)</td></tr>
+    </table>
+    <div>
+      <img src="mobile-menu.png" class="shot" alt="Mobile menu" style="width:50mm">
+      <p style="font-size:8.5pt;color:var(--muted);margin-top:1.5mm">On phones the menu folds into a ☰ button that opens this full-screen menu.</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:5mm">
+    <div class="note"><b>Ready to add later:</b> <span class="tag">Careers</span> <span class="tag">Projects</span> <span class="tag">Insights</span><br>These pages are already built. They are left out of the menu until there is content (for example, a job opening). Adding one takes about a minute in Admin → Menus.</div>
+    <div class="note amber"><b>Smart behaviour:</b> the current page is highlighted, items glow on hover, the bar turns solid when scrolling, and it works fully with keyboard and screen readers.</div>
+  </div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 4</span></div>
+</section>
+
+<!-- ============ NAVMAP ============ -->
+<section class="page land">
+  <div class="kicker">Part 4 · Website architecture</div>
+  <h2>Website navigation map: every menu item, its page and its features</h2>
+  <p class="lead" style="margin-bottom:3mm">Read it top to bottom. The top bar is the real menu. Each column shows the page that menu item opens, what is on that page (in order), the sub-pages under it, and where staff edit it in the admin panel.</p>
+
+  <div class="navmock">
+    <div class="nm-cell nm-logo"><span class="num">1</span><img src="dio-logo.png" alt=""> DIO Solutions</div>
+    <div class="nm-cell"><span class="num">2</span>Products</div>
+    <div class="nm-cell"><span class="num">3</span>Services</div>
+    <div class="nm-cell"><span class="num">4</span>Industries</div>
+    <div class="nm-cell"><span class="num">5</span>About</div>
+    <div class="nm-cell"><span class="num">6</span>Contact</div>
+    <div class="nm-cell"><span class="num">7</span>Search (icon)</div>
+    <div class="nm-cell nm-cta"><span class="num" style="background:#fff;color:var(--teal-d)">8</span>Book a demo</div>
+  </div>
+  <div class="nm-links"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div class="mapcols">
+    <div class="mc">
+      <div class="mc-h"><b>Home</b><code>/</code></div>
+      <img src="pg-home.jpg" alt="">
+      <ol>
+        <li>Animated headline + buttons</li>
+        <li>Live BizOS dashboard preview</li>
+        <li>3D product cylinder (click to open)</li>
+        <li>Industries we serve</li>
+        <li>"How we work" scroll story</li>
+        <li>Why choose DIO</li>
+        <li>Book-a-demo band</li>
+      </ol>
+      <div class="mc-edit">Admin: Pages → Home</div>
+    </div>
+
+    <div class="mc">
+      <div class="mc-h"><b>Products</b><code>/products</code></div>
+      <img src="pg-products.jpg" alt="">
+      <ol>
+        <li>Heading + intro</li>
+        <li>6 product cards with photos</li>
+        <li>Book-a-demo band</li>
+      </ol>
+      <div class="sub">
+        <div class="sub-h">↳ Product page ×6</div>
+        <img src="pg-product.jpg" alt="">
+        <ol>
+          <li>Hero + "Request a demo"</li>
+          <li>Zoom-in main screenshot</li>
+          <li>Sliding screenshot tour</li>
+          <li>Phone app screens</li>
+          <li>Overview, features, benefits</li>
+          <li>Suitable industries</li>
+          <li>Delivery steps, FAQ</li>
+          <li>Other products</li>
+        </ol>
+      </div>
+      <div class="mc-edit">Admin: Content → Products</div>
+    </div>
+
+    <div class="mc">
+      <div class="mc-h"><b>Services</b><code>/services</code></div>
+      <img src="pg-services.jpg" alt="">
+      <ol>
+        <li>Heading + intro</li>
+        <li>4 service cards</li>
+        <li>Our step-by-step process</li>
+        <li>Book-a-demo band</li>
+      </ol>
+      <div class="sub">
+        <div class="sub-h">↳ Service page ×4</div>
+        <img src="pg-service.jpg" alt="">
+        <ol>
+          <li>"Step 1 of 4" + buttons</li>
+          <li>Overview</li>
+          <li>Problems it solves</li>
+          <li>What you get</li>
+          <li>Products included</li>
+          <li>FAQ, other services</li>
+        </ol>
+      </div>
+      <div class="mc-edit">Admin: Content → Services</div>
+    </div>
+
+    <div class="mc">
+      <div class="mc-h"><b>Industries</b><code>/industries</code></div>
+      <img src="pg-industries.jpg" alt="">
+      <ol>
+        <li>Heading + intro</li>
+        <li>4 industry cards: Supermarkets, Retail shops, Gyms &amp; fitness, Growing companies</li>
+        <li>Book-a-demo band</li>
+      </ol>
+      <div class="sub">
+        <div class="sub-h">↳ Industry page ×4</div>
+        <img src="pg-industry.jpg" alt="">
+        <ol>
+          <li>Hero + "Talk about your business"</li>
+          <li>Common challenges</li>
+          <li>Recommended products</li>
+          <li>How we deliver (steps)</li>
+        </ol>
+      </div>
+      <div class="mc-edit">Admin: Content → Industries</div>
+    </div>
+
+    <div class="mc">
+      <div class="mc-h"><b>About</b><code>/about</code></div>
+      <img src="pg-about.jpg" alt="">
+      <ol>
+        <li>Who we are (company story)</li>
+        <li>Mission and vision</li>
+        <li>What you can expect (4 promises)</li>
+        <li>Leadership team</li>
+      </ol>
+      <div class="mc-edit">Admin: Pages → About, Content → Team</div>
+    </div>
+
+    <div class="mc">
+      <div class="mc-h"><b>Contact</b><code>/contact</code></div>
+      <img src="pg-contact.jpg" alt="">
+      <ol>
+        <li>Phone, email, address, hours</li>
+        <li>Message form: name, email, phone, company, subject, message</li>
+        <li>3D globe "Where we are"</li>
+      </ol>
+      <div class="flow">Message → Admin Inbox → Enquiries + email alert</div>
+      <div class="mc-edit">Admin: Settings (details)</div>
+    </div>
+
+    <div class="mc">
+      <div class="mc-h"><b>Search</b><code>/search</code></div>
+      <img src="pg-search.jpg" alt="">
+      <ol>
+        <li>Search box</li>
+        <li>Results from products, services, industries, projects and articles</li>
+        <li>Click a result to open it</li>
+      </ol>
+      <div class="mc-edit">Automatic, nothing to edit</div>
+    </div>
+
+    <div class="mc">
+      <div class="mc-h"><b>Book a demo</b><code>/request-a-quote</code></div>
+      <img src="pg-quote.jpg" alt="">
+      <ol>
+        <li>3 steps: tell us → visit / call → proposal</li>
+        <li>Quote form: product, name, email, phone, company, needs, budget, timeline, file</li>
+        <li>Thank-you message</li>
+      </ol>
+      <div class="flow">Request → Admin Inbox → Quote requests + email alert</div>
+      <div class="mc-edit">Admin: Website texts</div>
+    </div>
+  </div>
+
+  <div class="mapfoot">
+    <div><b>Footer (every page):</b> products list (automatic) · Company links · Contact details · Privacy, Terms, Cookies</div>
+    <div><b style="color:var(--amber)">Built, add to menu when ready:</b> Careers (jobs → apply with CV) · Projects (case studies) · Insights (articles)</div>
+    <div><b>Other pages:</b> FAQ · Page not found · Admin panel <code>/admin</code></div>
+  </div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 5</span></div>
+</section>
+
+<!-- ============ PAGES A ============ -->
+<section class="page">
+  <div class="kicker">Part 5 · Page by page</div>
+  <h2>Menu pages in detail (1 of 3)</h2>
+  <p class="lead">Each menu item with a picture of its page, its sections from top to bottom, what visitors can do there, and where it is edited.</p>
+
+  <div class="row">
+    <div class="row-img"><img src="pg-home.jpg" class="shot" alt=""></div>
+    <div>
+      <div class="row-h"><span class="num">1</span><b>Logo → Home page</b><code>/</code></div>
+      <p class="row-p">The first page visitors see. Shows who DIO is and leads them to products and a demo.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections (top to bottom)</div><ol>
+          <li>Animated headline "Digitalize your industry operations" with moving particle background</li>
+          <li>Live-style BizOS dashboard preview with sample numbers</li>
+          <li>3D rotating product cylinder: drag to spin, click the front card to open that product</li>
+          <li>Industries we serve</li>
+          <li>"How we work" story that moves as you scroll</li>
+          <li>Why choose DIO, then the Book-a-demo band</li>
+        </ol></div>
+        <div><div class="lbl">Visitors can</div><ul><li>Explore products</li><li>Talk to the team</li><li>Book a demo</li></ul>
+          <div class="lbl">Edited in admin</div><ul><li>Pages → Home</li><li>Content → Products (cards)</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-img"><img src="pg-products.jpg" class="shot" alt=""></div>
+    <div>
+      <div class="row-h"><span class="num">2</span><b>Products</b><code>/products</code></div>
+      <p class="row-p">All six products in one place, each as a card with a real photo.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections (top to bottom)</div><ol>
+          <li>Page heading and intro</li>
+          <li>Product cards: ERP System, Supermarket POS, Retail POS + Mobile App, BizOS, Payroll System, Gym Management</li>
+          <li>Book-a-demo band</li>
+        </ol></div>
+        <div><div class="lbl">Visitors can</div><ul><li>Click "Explore" to open a product page</li></ul>
+          <div class="lbl">Edited in admin</div><ul><li>Content → Products</li><li>Website texts</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="border-bottom:0">
+    <div class="row-img"><img src="pg-product.jpg" class="shot" alt=""><span class="sub-badge">sub-page of Products</span></div>
+    <div>
+      <div class="row-h"><span class="num" style="background:var(--navy)">2a</span><b>Product page (one per product)</b><code>/products/erp</code></div>
+      <p class="row-p">The full story of one product. This is the only place the real system screenshots are shown.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections (top to bottom)</div><ol>
+          <li>Product name, summary, "Request a demo" button</li>
+          <li>Main screenshot that zooms in as you scroll</li>
+          <li>Screenshot tour that slides sideways; phone app screens</li>
+          <li>Overview, key features, benefits</li>
+          <li>Industries it suits, delivery steps</li>
+          <li>FAQ, other products, Book-a-demo band</li>
+        </ol></div>
+        <div><div class="lbl">Visitors can</div><ul><li>Click a screenshot to see it large</li><li>Request a demo of that product</li></ul>
+          <div class="lbl">Edited in admin</div><ul><li>Content → Products → Screenshots (order and captions)</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 6</span></div>
+</section>
+
+<!-- ============ PAGES B ============ -->
+<section class="page">
+  <div class="kicker">Part 5 · Page by page</div>
+  <h2>Menu pages in detail (2 of 3)</h2>
+
+  <div class="row">
+    <div class="row-img"><img src="pg-services.jpg" class="shot" alt=""><img src="pg-service.jpg" class="shot mini" alt=""></div>
+    <div>
+      <div class="row-h"><span class="num">3</span><b>Services</b><code>/services</code></div>
+      <p class="row-p">How DIO works with a customer, from the first visit to support after go-live.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections (top to bottom)</div><ol>
+          <li>Page heading and intro</li>
+          <li>4 service cards: On-site Requirement Analysis, Development &amp; Customization, Staff Training &amp; Handover, After-sales Support</li>
+          <li>Step-by-step process, Book-a-demo band</li>
+        </ol>
+        <div class="lbl">↳ Each service page (×4)</div><ol>
+          <li>"Step 1 of 4" label, "Request a visit" button</li>
+          <li>Overview, problems it solves, what you get</li>
+          <li>Products included, FAQ, other services</li>
+        </ol></div>
+        <div><div class="lbl">Visitors can</div><ul><li>Open each service</li><li>Request a visit</li><li>Ask a question</li></ul>
+          <div class="lbl">Edited in admin</div><ul><li>Content → Services</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-img"><img src="pg-industries.jpg" class="shot" alt=""><img src="pg-industry.jpg" class="shot mini" alt=""></div>
+    <div>
+      <div class="row-h"><span class="num">4</span><b>Industries</b><code>/industries</code></div>
+      <p class="row-p">Shows each business type which DIO products fit it.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections (top to bottom)</div><ol>
+          <li>Page heading and intro</li>
+          <li>4 industry cards: Supermarkets, Retail shops, Gyms &amp; fitness, Growing companies (with product tags)</li>
+          <li>Book-a-demo band</li>
+        </ol>
+        <div class="lbl">↳ Each industry page (×4)</div><ol>
+          <li>Industry name, "Talk about your business" button</li>
+          <li>Common challenges, recommended products</li>
+          <li>How we deliver (steps)</li>
+        </ol></div>
+        <div><div class="lbl">Visitors can</div><ul><li>Find software for their type of business</li><li>Jump to the right products</li></ul>
+          <div class="lbl">Edited in admin</div><ul><li>Content → Industries</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="border-bottom:0">
+    <div class="row-img"><img src="pg-about.jpg" class="shot" alt=""></div>
+    <div>
+      <div class="row-h"><span class="num">5</span><b>About</b><code>/about</code></div>
+      <p class="row-p">Who DIO Solutions is and the people behind it.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections (top to bottom)</div><ol>
+          <li>Who we are (company story)</li>
+          <li>Mission and vision</li>
+          <li>What you can expect: we come to you, built to fit, trained team, ongoing support</li>
+          <li>Leadership team</li>
+        </ol></div>
+        <div><div class="lbl">Visitors can</div><ul><li>Learn about the company</li><li>Meet the team</li></ul>
+          <div class="lbl">Edited in admin</div><ul><li>Pages → About</li><li>Content → Team</li></ul></div>
+      </div>
+      <div class="note amber" style="margin-top:2mm;font-size:8.5pt">Story, mission and vision text must come from the company before publishing.</div>
+    </div>
+  </div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 7</span></div>
+</section>
+
+<!-- ============ PAGES C ============ -->
+<section class="page">
+  <div class="kicker">Part 5 · Page by page</div>
+  <h2>Menu pages in detail (3 of 3)</h2>
+
+  <div class="row">
+    <div class="row-img"><img src="pg-contact.jpg" class="shot" alt=""></div>
+    <div>
+      <div class="row-h"><span class="num">6</span><b>Contact</b><code>/contact</code></div>
+      <p class="row-p">All the ways to reach DIO, plus a message form.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections (top to bottom)</div><ol>
+          <li>Phone, email, address and business hours</li>
+          <li>Message form: full name, email, phone, company, subject, message</li>
+          <li>"Where we are": interactive 3D globe pointing to Sri Lanka</li>
+        </ol></div>
+        <div><div class="lbl">Visitors can</div><ul><li>Call or email in one click</li><li>Send a message</li></ul>
+          <div class="lbl">Goes to / edited in</div><ul><li>Inbox → Enquiries</li><li>Settings (contact details)</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-img"><img src="pg-search.jpg" class="shot" alt=""></div>
+    <div>
+      <div class="row-h"><span class="num">7</span><b>Search (magnifier icon)</b><code>/search</code></div>
+      <p class="row-p">Find anything on the website by typing a word.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections</div><ol>
+          <li>Search box (type at least 2 letters)</li>
+          <li>Results grouped by products, services, industries, projects and articles</li>
+        </ol></div>
+        <div><div class="lbl">Edited in admin</div><ul><li>Nothing to edit; it searches published content automatically</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-img"><img src="pg-quote.jpg" class="shot" alt=""></div>
+    <div>
+      <div class="row-h"><span class="num">8</span><b>Book a demo (main button)</b><code>/request-a-quote</code></div>
+      <p class="row-p">The main sales page. Visitors ask for a demo or a price.</p>
+      <div class="row-cols">
+        <div><div class="lbl">Sections (top to bottom)</div><ol>
+          <li>3 steps: tell us about your business → we arrange a visit or call → receive your proposal</li>
+          <li>Form: product, name, email, phone, company, needs, budget, timeline, attachment</li>
+          <li>Thank-you message after sending</li>
+        </ol></div>
+        <div><div class="lbl">Goes to</div><ul><li>Inbox → Quote requests</li><li>Email alert to the team</li></ul>
+          <div class="lbl">Edited in admin</div><ul><li>Website texts</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:1mm">Built and ready: add to the menu when there is content</h3>
+  <div class="grid3">
+    <div class="card" style="border-color:#ecd3a5;background:var(--amber-l)"><h3>Careers <code>/careers</code></h3><ul class="tight" style="font-size:9pt"><li>List of open jobs</li><li>Job page: description, requirements</li><li>Apply form: name, email, phone, LinkedIn, CV, cover letter</li><li>→ Inbox → Job applications</li></ul></div>
+    <div class="card" style="border-color:#ecd3a5;background:var(--amber-l)"><h3>Projects <code>/projects</code></h3><ul class="tight" style="font-size:9pt"><li>Case study list</li><li>Case study page: client, work done, results, products used</li><li>Edited in Content → Projects</li></ul></div>
+    <div class="card" style="border-color:#ecd3a5;background:var(--amber-l)"><h3>Insights <code>/insights</code></h3><ul class="tight" style="font-size:9pt"><li>Articles / news list</li><li>Article page with related articles</li><li>Edited in Content → Insights</li></ul></div>
+  </div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 8</span></div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<section class="page">
+  <div class="kicker">Part 6</div>
+  <h2>Footer and other pages</h2>
+  <p class="lead">The footer at the bottom of every page has four columns. The "Company" and "Legal" links are editable menus; the product list updates by itself.</p>
+
+  <table style="margin-bottom:6mm">
+    <tr><th style="width:22%">Footer column</th><th style="width:22%">Managed by</th><th>Links</th></tr>
+    <tr><td><b>About DIO</b></td><td>Website texts</td><td>Logo, short company description, tagline</td></tr>
+    <tr><td><b>Products</b></td><td>Automatic</td><td>ERP System · Supermarket POS · Retail POS + Mobile App · BizOS · Payroll System · Gym Management</td></tr>
+    <tr><td><b>Company</b></td><td>Admin → Menus</td><td>About · Services · Industries · Contact · Request a quote</td></tr>
+    <tr><td><b>Contact</b></td><td>Admin → Settings</td><td>+94 77 791 2897 · diosolutionssl@gmail.com · D/123, Katuwangolla, Minuwangamuwa, Hettimulla</td></tr>
+    <tr><td><b>Bottom line</b></td><td>Admin → Menus</td><td>Privacy · Terms · Cookies · copyright</td></tr>
+  </table>
+
+  <h3>Other pages (not in the top menu)</h3>
+  <table style="margin-bottom:6mm">
+    <tr><th style="width:26%">Page</th><th style="width:24%">Address</th><th>What it is</th></tr>
+    <tr><td>FAQ</td><td><code>/faq</code></td><td>6 common questions and answers (visits, customization, training, support, products, pricing)</td></tr>
+    <tr><td>Privacy policy</td><td><code>/privacy-policy</code></td><td>How personal data is used (text needed from the company)</td></tr>
+    <tr><td>Terms of use</td><td><code>/terms</code></td><td>Website terms (text needed from the company)</td></tr>
+    <tr><td>Cookie policy</td><td><code>/cookie-policy</code></td><td>How cookies are used (text needed from the company)</td></tr>
+    <tr><td>Page not found</td><td>any wrong address</td><td>Friendly message with links back; old links can be redirected</td></tr>
+    <tr><td>Admin panel</td><td><code>/admin</code></td><td>Private staff area (next pages)</td></tr>
+  </table>
+
+  <h3>How the parts connect</h3>
+  <svg viewBox="0 0 700 120" width="100%" style="display:block">
+    <defs><marker id="ar9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#28A2A2"/></marker></defs>
+    <g font-size="11">
+      <rect x="0" y="10" width="200" height="100" rx="10" fill="#1A3857"/>
+      <text x="100" y="38" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">Website (visitors)</text>
+      <text x="100" y="60" text-anchor="middle" fill="#c9d8e4">8 menu items, 22 page types</text>
+      <text x="100" y="78" text-anchor="middle" fill="#c9d8e4">3 forms: contact, quote,</text>
+      <text x="100" y="94" text-anchor="middle" fill="#c9d8e4">job application</text>
+      <line x1="202" y1="45" x2="248" y2="45" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar9)"/>
+      <text x="225" y="37" text-anchor="middle" fill="#5b6875" font-size="9.5">forms</text>
+      <line x1="248" y1="78" x2="202" y2="78" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar9)"/>
+      <text x="225" y="94" text-anchor="middle" fill="#5b6875" font-size="9.5">content</text>
+      <rect x="250" y="10" width="200" height="100" rx="10" fill="#28A2A2"/>
+      <text x="350" y="38" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">Back end + database</text>
+      <text x="350" y="60" text-anchor="middle" fill="#eafafa">one source of truth</text>
+      <text x="350" y="78" text-anchor="middle" fill="#eafafa">for all content and</text>
+      <text x="350" y="94" text-anchor="middle" fill="#eafafa">all messages</text>
+      <line x1="452" y1="45" x2="498" y2="45" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar9)"/>
+      <text x="475" y="37" text-anchor="middle" fill="#5b6875" font-size="9.5">inbox</text>
+      <line x1="498" y1="78" x2="452" y2="78" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar9)"/>
+      <text x="475" y="94" text-anchor="middle" fill="#5b6875" font-size="9.5">edits</text>
+      <rect x="500" y="10" width="200" height="100" rx="10" fill="#f4f7f9" stroke="#dbe2e8"/>
+      <text x="600" y="38" text-anchor="middle" fill="#1A3857" font-weight="700" font-size="13">Admin panel (staff)</text>
+      <text x="600" y="60" text-anchor="middle" fill="#5b6875">22 sections in 5 groups</text>
+      <text x="600" y="78" text-anchor="middle" fill="#5b6875">reads messages,</text>
+      <text x="600" y="94" text-anchor="middle" fill="#5b6875">edits every page</text>
+    </g>
+  </svg>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 9</span></div>
+</section>
+
+<!-- ============ ADMINMAP ============ -->
+<section class="page land">
+  <div class="kicker">Part 7 · Admin architecture</div>
+  <h2>Admin panel navigation map: every sidebar item and its features</h2>
+  <p class="lead" style="margin-bottom:3mm">Address <b>dio.lk/admin</b>. Sign in with email, password and a 6-digit code from an authenticator app. The left sidebar has <b>22 sections in 5 groups</b>; each person only sees the sections their role allows (see next page).</p>
+
+  <div class="adm">
+    <div class="adm-col">
+      <div class="adm-g">Overview <span>1</span></div>
+      <div class="adm-i"><b>Dashboard</b>New messages, quotes and applications at a glance, with charts</div>
+      <div class="adm-g" style="margin-top:3mm">Administration <span>2</span></div>
+      <div class="adm-i"><b>Users &amp; roles</b>Invite staff, choose their role, deactivate (never deleted, to keep history)</div>
+      <div class="adm-i"><b>Activity log</b>Who changed what, and when</div>
+      <div class="adm-chart">
+        <div class="lbl" style="margin-bottom:1mm">Sections per group</div>
+        <svg viewBox="0 0 220 112" width="100%" role="img" aria-label="Overview 1, Inbox 3, Content 11, Website 5, Administration 2">
+          <g font-size="9.5">
+            <text x="66" y="13" text-anchor="end" fill="#1c2733">Overview</text><rect x="72" y="3" width="11" height="13" rx="2" fill="#28A2A2"/><text x="88" y="13" fill="#1c2733" font-weight="700">1</text>
+            <text x="66" y="35" text-anchor="end" fill="#1c2733">Inbox</text><rect x="72" y="25" width="35" height="13" rx="2" fill="#28A2A2"/><text x="112" y="35" fill="#1c2733" font-weight="700">3</text>
+            <text x="66" y="57" text-anchor="end" fill="#1c2733">Content</text><rect x="72" y="47" width="126" height="13" rx="2" fill="#28A2A2"/><text x="203" y="57" fill="#1c2733" font-weight="700">11</text>
+            <text x="66" y="79" text-anchor="end" fill="#1c2733">Website</text><rect x="72" y="69" width="57" height="13" rx="2" fill="#28A2A2"/><text x="134" y="79" fill="#1c2733" font-weight="700">5</text>
+            <text x="66" y="101" text-anchor="end" fill="#1c2733">Administration</text><rect x="72" y="91" width="23" height="13" rx="2" fill="#28A2A2"/><text x="100" y="101" fill="#1c2733" font-weight="700">2</text>
+            <line x1="72" y1="0" x2="72" y2="108" stroke="#9fb0bf"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="adm-col">
+      <div class="adm-g">Inbox <span>3</span></div>
+      <div class="adm-i"><b>Enquiries</b>Contact form messages: read, set status, assign to staff, add notes, export</div>
+      <div class="adm-i"><b>Quote requests</b>Demo / quote requests with budget, timeline and attachment</div>
+      <div class="adm-i"><b>Job applications</b>Applicants, download CV, set status and notes</div>
+      <div class="adm-note">Every new message also sends an email alert to the team.</div>
+    </div>
+    <div class="adm-col">
+      <div class="adm-g">Content <span>11</span></div>
+      <div class="adm-i"><b>Products</b>Details, card photo, features, FAQ, screenshots (order + captions)</div>
+      <div class="adm-i"><b>Services</b>The 4 services and their pages</div>
+      <div class="adm-i"><b>Industries</b>Industries and the products linked to them</div>
+      <div class="adm-i"><b>Projects</b>Case studies: client, results, photos</div>
+      <div class="adm-i"><b>Insights</b>Articles with a rich text editor</div>
+      <div class="adm-i"><b>Job positions</b>Open and close vacancies</div>
+    </div>
+    <div class="adm-col">
+      <div class="adm-g">Content <span>cont.</span></div>
+      <div class="adm-i"><b>Team</b>People shown on the About page</div>
+      <div class="adm-i"><b>Testimonials</b>Customer quotes; need approval and consent</div>
+      <div class="adm-i"><b>Clients</b>Client logos (only with permission)</div>
+      <div class="adm-i"><b>Categories</b>Groups and tags for products and articles</div>
+      <div class="adm-i"><b>Media library</b>Upload images and files, auto resizing, set photo focus point</div>
+      <div class="adm-note">All content: Draft / Published, SEO fields, older versions can be restored.</div>
+    </div>
+    <div class="adm-col">
+      <div class="adm-g">Website <span>5</span></div>
+      <div class="adm-i"><b>Pages</b>Home, About, FAQ and legal pages, section by section</div>
+      <div class="adm-i"><b>Website texts</b>Every heading, intro, button and message (about 170)</div>
+      <div class="adm-i"><b>Menus</b>Top navigation, footer and legal links</div>
+      <div class="adm-i"><b>Redirects</b>Send old links to new pages (keeps Google ranking)</div>
+      <div class="adm-i"><b>Settings</b>Company name, phone, email, address, social links, SEO</div>
+    </div>
+  </div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 10</span></div>
+</section>
+<!-- ============ 8. ROLES ============ -->
+<section class="page">
+  <div class="kicker">Part 8</div>
+  <h2>Staff roles and access</h2>
+  <p class="lead">There are 6 roles. A role decides which admin sections a person can open. Nobody can sign up on their own; only an admin can invite staff.</p>
+
+  <style>
+    .matrix td, .matrix th { text-align: center; padding: 1.05mm 1mm; font-size: 8.6pt; }
+    .matrix td:first-child, .matrix th:first-child { text-align: left; padding-left: 2.5mm; }
+    .y { display:inline-grid;place-items:center;width:5mm;height:5mm;border-radius:1.2mm;background:#28A2A2;color:#fff;font-weight:700;font-size:8.5pt; }
+    .n { color:#c3ccd4; }
+  </style>
+  <table class="matrix" style="margin-bottom:5mm">
+    <tr><th style="width:24%">Area</th><th>Super admin</th><th>Administrator</th><th>Content manager</th><th>Project manager</th><th>HR manager</th><th>Marketing manager</th></tr>
+    <tr><td>Dashboard</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+    <tr><td>Enquiries &amp; quotes</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td><span class="y">✓</span></td></tr>
+    <tr><td>Job applications</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td><span class="y">✓</span></td><td class="n">–</td></tr>
+    <tr><td>Products, services, industries</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>Projects &amp; clients</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>Insights (articles)</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td><span class="y">✓</span></td></tr>
+    <tr><td>Job positions</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td><span class="y">✓</span></td><td class="n">–</td></tr>
+    <tr><td>Team</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>Testimonials</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td><span class="y">✓</span></td></tr>
+    <tr><td>Media library</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td><span class="y">✓</span></td></tr>
+    <tr><td>Pages &amp; website texts</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>Menus</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>Redirects &amp; SEO</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td><span class="y">✓</span></td></tr>
+    <tr><td>Publish / unpublish</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td><span class="y">✓</span></td></tr>
+    <tr><td>Settings</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>Users</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>Change role permissions</td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>Activity log</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>
+  </table>
+
+  <div class="grid3">
+    <div class="card soft"><h3>Super admin</h3><p style="font-size:9.5pt">Owner of the system. Can do everything, including changing what each role is allowed to do.</p></div>
+    <div class="card soft"><h3>Administrator</h3><p style="font-size:9.5pt">Runs the site day to day. Everything except changing role permissions.</p></div>
+    <div class="card soft"><h3>Specialist roles</h3><p style="font-size:9.5pt">Content, Project, HR and Marketing managers only see the sections for their job.</p></div>
+  </div>
+  <div class="note" style="margin-top:4mm">Admins and super admins <b>must</b> use 2-step verification (password + authenticator code). People cannot give themselves more access than they already have.</div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 11</span></div>
+</section>
+
+<!-- ============ 9. FORMS, SECURITY, QUALITY, STATUS ============ -->
+<section class="page">
+  <div class="kicker">Part 9</div>
+  <h2>Forms, security, quality and status</h2>
+
+  <h3 style="margin-top:3mm">How a visitor message reaches the team</h3>
+  <svg viewBox="0 0 700 86" width="100%" style="display:block;margin:1mm 0 5mm">
+    <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#28A2A2"/></marker></defs>
+    <g font-size="10.5">
+      <rect x="0" y="4" width="150" height="76" rx="10" fill="#1A3857"/><text x="75" y="28" text-anchor="middle" fill="#fff" font-weight="700">Visitor sends form</text><text x="75" y="47" text-anchor="middle" fill="#c9d8e4">Contact · Quote</text><text x="75" y="63" text-anchor="middle" fill="#c9d8e4">Job application + CV</text>
+      <line x1="152" y1="42" x2="178" y2="42" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar4)"/>
+      <rect x="182" y="4" width="160" height="76" rx="10" fill="#e3f4f4"/><text x="262" y="28" text-anchor="middle" fill="#1A3857" font-weight="700">Spam &amp; safety checks</text><text x="262" y="47" text-anchor="middle" fill="#5b6875">bot trap, speed limit,</text><text x="262" y="63" text-anchor="middle" fill="#5b6875">file type and size check</text>
+      <line x1="344" y1="42" x2="370" y2="42" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar4)"/>
+      <rect x="374" y="4" width="150" height="76" rx="10" fill="#e3f4f4"/><text x="449" y="28" text-anchor="middle" fill="#1A3857" font-weight="700">Saved to inbox</text><text x="449" y="47" text-anchor="middle" fill="#5b6875">shows in admin</text><text x="449" y="63" text-anchor="middle" fill="#5b6875">dashboard + inbox</text>
+      <line x1="526" y1="42" x2="552" y2="42" stroke="#28A2A2" stroke-width="2" marker-end="url(#ar4)"/>
+      <rect x="556" y="4" width="144" height="76" rx="10" fill="#28A2A2"/><text x="628" y="28" text-anchor="middle" fill="#fff" font-weight="700">Email alert</text><text x="628" y="47" text-anchor="middle" fill="#eafafa">to the team, then</text><text x="628" y="63" text-anchor="middle" fill="#eafafa">follow-up by staff</text>
+    </g>
+  </svg>
+
+  <div class="grid2" style="margin-bottom:5mm">
+    <div class="card"><h3>Security</h3><ul class="tight">
+      <li>HTTPS (SSL) on the whole site</li>
+      <li>2-step login for admins; login attempt limits</li>
+      <li>No public sign-up; no default passwords</li>
+      <li>Role-based access on every admin action</li>
+      <li>Rich text cleaned to block harmful code</li>
+      <li>Rate limits on forms, uploads and exports</li>
+      <li>Every admin change recorded in the activity log</li>
+      <li>Old personal data deleted automatically (privacy)</li>
+    </ul></div>
+    <div class="card"><h3>Quality checks (all passing)</h3>
+      <svg viewBox="0 0 300 96" width="100%" role="img" aria-label="Automated tests: 102 back end, 17 browser, 3 front end unit">
+        <g font-size="10.5">
+          <text x="92" y="18" text-anchor="end" fill="#1c2733">Back end tests</text><rect x="100" y="6" width="170" height="16" rx="2" fill="#28A2A2"/><text x="276" y="18" fill="#1c2733" font-weight="700">102</text>
+          <text x="92" y="46" text-anchor="end" fill="#1c2733">Browser tests</text><rect x="100" y="34" width="28" height="16" rx="2" fill="#28A2A2"/><text x="134" y="46" fill="#1c2733" font-weight="700">17</text>
+          <text x="92" y="74" text-anchor="end" fill="#1c2733">Unit tests</text><rect x="100" y="62" width="5" height="16" rx="2" fill="#28A2A2"/><text x="111" y="74" fill="#1c2733" font-weight="700">3</text>
+          <line x1="100" y1="2" x2="100" y2="84" stroke="#9fb0bf"/>
+        </g>
+      </svg>
+      <p style="font-size:9pt;color:var(--muted);margin:0">Plus 6 full admin walk-through scripts (login, content, menus, screenshots, focus points, job applications), type checks and code-style checks.</p>
+    </div>
+  </div>
+
+  <h3>Project status</h3>
+  <table>
+    <tr><th style="width:8%">Phase</th><th style="width:44%">Work</th><th style="width:16%">Status</th><th>Notes</th></tr>
+    <tr><td>1–2</td><td>Planning, design concept ("Orbit"), brand</td><td><span class="tag">Done</span></td><td>Dark premium design chosen</td></tr>
+    <tr><td>3</td><td>Back end, database (51 tables), API, security</td><td><span class="tag">Done</span></td><td></td></tr>
+    <tr><td>4</td><td>All public pages + animations</td><td><span class="tag">Done</span></td><td>3D cylinder, globe, scroll effects</td></tr>
+    <tr><td>5</td><td>Full admin panel, everything editable</td><td><span class="tag">Done</span></td><td>22 sections</td></tr>
+    <tr><td>6–7</td><td>Final review and testing (speed, accessibility, security)</td><td><span class="tag amber">Next</span></td><td></td></tr>
+    <tr><td>8</td><td>Go live on CyberPanel (dio.lk)</td><td><span class="tag amber">Next</span></td><td>Step-by-step guide will be provided</td></tr>
+  </table>
+
+  <div class="note amber" style="margin-top:4mm"><b>Needed from the company before launch:</b> Privacy, Terms and Cookie policy text; mission, vision and company story for the About page; optionally the Managing Director's photo. The system blocks publishing these pages while they still contain placeholder text.</div>
+  <div class="foot"><span>DIO Solutions · System report</span><span>Page 12</span></div>
+</section>
+
+</body>
+</html>

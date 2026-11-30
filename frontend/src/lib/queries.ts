@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { currentLocale } from '@/lib/locale'
 import type {
   Category,
   IndustryDetail,
@@ -26,7 +27,13 @@ interface Wrapped<T> {
   data: T
 }
 
-const get = <T>(path: string) => api.get<Wrapped<T>>(path).then((r) => r.data)
+/** Adds the visitor's language (?lang=si / ta) to a public API address. */
+export function withLang(path: string): string {
+  const lang = currentLocale()
+  return lang === 'en' ? path : `${path}${path.includes('?') ? '&' : '?'}lang=${lang}`
+}
+
+const get = <T>(path: string) => api.get<Wrapped<T>>(withLang(path)).then((r) => r.data)
 
 /** Content changes rarely; keep it fresh for 5 minutes in the browser. */
 const contentOptions = { staleTime: 5 * 60_000 }
@@ -101,7 +108,8 @@ export const useInsight = (slug: string) =>
 export const useInsightCategories = () =>
   useQuery({ queryKey: ['insight-categories'], queryFn: () => get<Category[]>('/insights/categories'), ...contentOptions })
 
-export const useCareers = () => useQuery({ queryKey: ['careers'], queryFn: () => get<JobSummary[]>('/careers'), ...contentOptions })
+export const useCareers = (options: { enabled?: boolean } = {}) =>
+  useQuery({ queryKey: ['careers'], queryFn: () => get<JobSummary[]>('/careers'), ...contentOptions, enabled: options.enabled ?? true })
 
 export const useCareer = (slug: string) =>
   useQuery({ queryKey: ['career', slug], queryFn: () => get<JobDetail>(`/careers/${slug}`), ...contentOptions })
@@ -116,3 +124,10 @@ export const useSearch = (q: string) =>
     placeholderData: keepPreviousData,
     staleTime: 60_000,
   })
+
+/** "Book a demo" goes to the calendar when online booking is on, otherwise to the quote form. */
+export function useDemoHref(product?: string): string {
+  const { data: settings } = useSettings()
+  const base = settings?.['booking.enabled'] === false ? '/request-a-quote' : '/book-a-demo'
+  return product ? `${base}?product=${product}` : base
+}

@@ -35,4 +35,29 @@ return [
         ],
     ],
 
+    // SMS alerts to staff (Admin → Settings → SMS alerts). SMS_DRIVER=log writes to the log instead.
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+        'notifylk' => [
+            'user_id' => env('NOTIFYLK_USER_ID'),
+            'api_key' => env('NOTIFYLK_API_KEY'),
+            'sender_id' => env('NOTIFYLK_SENDER_ID'),
+        ],
+    ],
+
+    // Online payments (PayHere, Sri Lanka). Sandbox until PAYHERE_SANDBOX=false.
+    'payhere' => [
+        'merchant_id' => env('PAYHERE_MERCHANT_ID'),
+        'merchant_secret' => env('PAYHERE_MERCHANT_SECRET'),
+        'sandbox' => env('PAYHERE_SANDBOX', true),
+        'currency' => env('PAYHERE_CURRENCY', 'LKR'),
+    ],
+
+    // AI chat assistant and admin writing help (Claude API).
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+        'admin_model' => env('ANTHROPIC_ADMIN_MODEL', 'claude-sonnet-5-5'),
+    ],
+
 ];

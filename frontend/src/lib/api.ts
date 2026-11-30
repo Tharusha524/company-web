@@ -79,3 +79,23 @@ export const api = {
   patch: <T>(path: string, body?: unknown) => apiRequest<T>('PATCH', path, body),
   delete: <T>(path: string) => apiRequest<T>('DELETE', path),
 }
+
+/** POST that returns a file (backups). Saves it in the browser with the server's file name. */
+export async function apiDownload(path: string, body: unknown): Promise<void> {
+  await ensureCsrf()
+  const headers = new Headers({ Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' })
+  const xsrf = readCookie('XSRF-TOKEN')
+  if (xsrf) headers.set('X-XSRF-TOKEN', xsrf)
+  const res = await fetch(`${API_BASE}${path}`, { method: 'POST', headers, credentials: 'include', body: JSON.stringify(body) })
+  if (!res.ok) {
+    const data: unknown = await res.json().catch(() => ({ message: res.statusText }))
+    throw new ApiError(res.status, data as ApiErrorBody)
+  }
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'backup'
+  const url = URL.createObjectURL(await res.blob())
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}

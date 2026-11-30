@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { api, ApiError } from '@/lib/api'
 import { TEXTS, textGroups, type TextKey } from '@/lib/siteTexts'
-import { Alert, Button, Card, CardHeader, ConfirmDialog, PageTitle } from '../ui/AdminUi'
+import { Alert, Button, Card, CardHeader, ConfirmDialog, PageTitle, Tabs } from '../ui/AdminUi'
 import { inputCls } from '../ui/styles'
 
 type Texts = Partial<Record<TextKey, string>>
@@ -15,14 +15,22 @@ type Texts = Partial<Record<TextKey, string>>
  */
 export function SiteTextsPage() {
   const qc = useQueryClient()
+  const [locale, setLocale] = useState<'en' | 'si' | 'ta'>('en')
   const {
     data: server,
     isPending,
     isError,
   } = useQuery({
-    queryKey: ['admin', 'site-texts'],
-    queryFn: () => api.get<{ data: Texts }>('/admin/site-texts').then((r) => r.data),
+    queryKey: ['admin', 'site-texts', locale],
+    queryFn: () => api.get<{ data: Texts }>(`/admin/site-texts?locale=${locale}`).then((r) => r.data),
   })
+  // English wording (admin's version or the built-in default) shown as the hint for Sinhala/Tamil.
+  const { data: english } = useQuery({
+    queryKey: ['admin', 'site-texts', 'en'],
+    queryFn: () => api.get<{ data: Texts }>('/admin/site-texts?locale=en').then((r) => r.data),
+    enabled: locale !== 'en',
+  })
+  const source = (k: TextKey) => (locale === 'en' ? TEXTS[k].default : (english?.[k] ?? TEXTS[k].default))
   const [edits, setEdits] = useState<Texts>({})
   const [filter, setFilter] = useState('')
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
@@ -49,12 +57,12 @@ export function SiteTextsPage() {
       const texts: Record<string, string> = {}
       for (const k of Object.keys(TEXTS) as TextKey[]) {
         const v = value(k).trim()
-        if (v !== '' && v !== TEXTS[k].default) texts[k] = v
+        if (v !== '' && v !== source(k)) texts[k] = v
       }
-      return api.put<{ data: Texts }>('/admin/site-texts', { texts }).then((r) => r.data)
+      return api.put<{ data: Texts }>('/admin/site-texts', { texts, locale }).then((r) => r.data)
     },
     onSuccess: (data) => {
-      qc.setQueryData(['admin', 'site-texts'], data)
+      qc.setQueryData(['admin', 'site-texts', locale], data)
       setEdits({})
       setMessage({ tone: 'success', text: 'Saved — the website is updated.' })
       void qc.invalidateQueries({ queryKey: ['settings'] })
@@ -106,6 +114,21 @@ export function SiteTextsPage() {
         </Alert>
       </div>
 
+      <div className="mb-4">
+        <Tabs
+          label="Language"
+          value={locale}
+          onChange={(v) => {
+            if (dirty && !window.confirm('Discard unsaved changes?')) return
+            setEdits({})
+            setMessage(null)
+            setLocale(v)
+          }}
+          items={[{ value: 'en', label: 'English' }, { value: 'si', label: 'සිංහල Sinhala' }, { value: 'ta', label: 'தமிழ் Tamil' }]}
+        />
+        {locale !== 'en' && <p className="mt-2 text-sm text-muted">The grey text in each box is the English wording. Leave a box empty to show English.</p>}
+      </div>
+
       <label className="relative mb-6 block max-w-md">
         <span className="sr-only">Find a text</span>
         <Search
@@ -138,11 +161,12 @@ export function SiteTextsPage() {
                   const def = TEXTS[k]
                   const id = `text-${k.replace(/\./g, '-')}`
                   const v = value(k)
-                  const custom = v.trim() !== '' && v.trim() !== def.default
+                  const custom = v.trim() !== '' && v.trim() !== source(k)
                   const props = {
                     id,
                     value: v,
-                    placeholder: def.default,
+                    lang: locale,
+                    placeholder: source(k),
                     maxLength: 1000,
                     onChange: (e: { target: { value: string } }) => set(k, e.target.value),
                     className: inputCls,

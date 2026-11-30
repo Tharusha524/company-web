@@ -2,6 +2,7 @@
 
 export type CollectionKey =
   | 'team'
+  | 'plans'
   | 'clients'
   | 'testimonials'
   | 'product-categories'
@@ -14,13 +15,15 @@ export type CollectionKey =
 export interface CField {
   name: string
   label: string
-  kind: 'text' | 'textarea' | 'media' | 'checkbox' | 'number' | 'url' | 'links' | 'slug' | 'select'
+  kind: 'text' | 'textarea' | 'media' | 'checkbox' | 'number' | 'url' | 'links' | 'slug' | 'select' | 'product'
   translatable?: boolean
   required?: boolean
   max?: number
   help?: string
   options?: { value: string; label: string }[]
   slugFrom?: string
+  /** Value for a new item. */
+  default?: unknown
 }
 
 export interface CollectionSchema {
@@ -48,6 +51,35 @@ const category = (key: CollectionKey, title: string, singular: string): Collecti
 })
 
 export const COLLECTIONS: Record<CollectionKey, CollectionSchema> = {
+  plans: {
+    key: 'plans',
+    title: 'Pricing plans',
+    singular: 'pricing plan',
+    subtitle: 'Packages shown on the Pricing page and on each product page. Leave the price empty to show “Contact us”.',
+    titleField: 'name',
+    translatableTitle: true,
+    fields: [
+      { name: 'product_id', label: 'Product', kind: 'product', required: true },
+      { name: 'name', label: 'Plan name', kind: 'text', translatable: true, required: true, max: 80, help: 'e.g. Starter, Business, Enterprise' },
+      { name: 'price_label', label: 'Price', kind: 'text', translatable: true, max: 60, help: 'Written as it should appear, e.g. “LKR 25,000” or “From LKR 4,500”.' },
+      {
+        name: 'period',
+        label: 'Paid',
+        kind: 'select',
+        options: [
+          { value: '', label: '(not shown)' },
+          { value: 'one_time', label: 'One-time' },
+          { value: 'month', label: 'Per month' },
+          { value: 'year', label: 'Per year' },
+        ],
+      },
+      { name: 'description', label: 'Short description', kind: 'textarea', translatable: true, max: 300 },
+      { name: 'features', label: 'What is included', kind: 'textarea', translatable: true, max: 2000, help: 'One item per line.' },
+      { name: 'is_highlighted', label: 'Highlight as “Most popular”', kind: 'checkbox' },
+      { name: 'is_visible', label: 'Show on the website', kind: 'checkbox', default: true },
+      { name: 'sort_order', label: 'Order', kind: 'number' },
+    ],
+  },
   team: {
     key: 'team',
     title: 'Team',

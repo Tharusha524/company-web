@@ -15,6 +15,7 @@ const GROUP_LABELS: Record<keyof SearchResponse['data'], string> = {
   industries: 'Industries',
   projects: 'Projects',
   insights: 'Articles',
+  help: 'Help guides',
   pages: 'Pages',
 }
 
@@ -35,7 +36,7 @@ export function SearchPage() {
   }, [draft, q, setParams])
 
   const groups = data
-    ? (Object.keys(GROUP_LABELS) as (keyof SearchResponse['data'])[]).filter((g) => data.data[g].length > 0)
+    ? (Object.keys(GROUP_LABELS) as (keyof SearchResponse['data'])[]).filter((g) => (data.data[g] ?? []).length > 0)
     : []
 
   return (

@@ -38,6 +38,11 @@ final class Permissions
             'roles.manage' => 'Manage roles and permissions',
             'activity.view' => 'View the activity log',
             'privacy.manage' => 'Export or delete personal data on request',
+            'analytics.view' => 'View website visitor statistics',
+            'backups.manage' => 'Download full backups of all data and files',
+            'customers.manage' => 'Manage customer portal accounts, systems, documents and invoices',
+            'support.manage' => 'Answer customer support tickets',
+            'help.manage' => 'Manage help centre articles',
         ];
     }
 
@@ -48,10 +53,14 @@ final class Permissions
 
         return [
             'super_admin' => $all,
-            'administrator' => array_values(array_diff($all, ['roles.manage'])),
+            // Backups contain every piece of personal data, so only the super admin can take them.
+            'administrator' => array_values(array_diff($all, ['roles.manage', 'backups.manage'])),
             'content_manager' => [
                 'dashboard.view', 'content.publish', 'pages.manage', 'services.manage', 'products.manage',
-                'industries.manage', 'posts.manage', 'team.manage', 'media.manage', 'menus.manage',
+                'industries.manage', 'posts.manage', 'team.manage', 'media.manage', 'menus.manage', 'help.manage',
+            ],
+            'support_manager' => [
+                'dashboard.view', 'support.manage', 'customers.manage', 'help.manage', 'content.publish', 'media.manage',
             ],
             'project_manager' => [
                 'dashboard.view', 'content.publish', 'projects.manage', 'clients.manage', 'media.manage',
@@ -61,7 +70,7 @@ final class Permissions
             ],
             'marketing_manager' => [
                 'dashboard.view', 'content.publish', 'posts.manage', 'testimonials.manage', 'seo.manage',
-                'enquiries.view', 'enquiries.manage', 'media.manage',
+                'enquiries.view', 'enquiries.manage', 'media.manage', 'analytics.view',
             ],
         ];
     }

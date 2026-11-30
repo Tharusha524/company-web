@@ -7,18 +7,37 @@ const base = 'http://127.0.0.1:5173'
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
 
-await page.goto(`${base}/`, { waitUntil: 'networkidle' })
-await page.waitForTimeout(1500)
+const open = async (path) => {
+  await page.goto(`${base}${path}`, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(1200)
+}
+
+await open('/')
 await page.screenshot({ path: `${out}/home.jpg`, type: 'jpeg', quality: 80 })
 await page.screenshot({ path: `${out}/navbar.png`, clip: { x: 0, y: 0, width: 1440, height: 84 } })
 
-await page.goto(`${base}/products/erp`, { waitUntil: 'networkidle' })
-await page.waitForTimeout(1500)
-await page.screenshot({ path: `${out}/product.jpg`, type: 'jpeg', quality: 80 })
+// One thumbnail per page for the navigation map (top of the page, below the menu bar).
+const pages = {
+  'pg-home': '/',
+  'pg-products': '/products',
+  'pg-product': '/products/erp',
+  'pg-services': '/services',
+  'pg-service': '/services/requirement-analysis',
+  'pg-industries': '/industries',
+  'pg-industry': '/industries/supermarkets',
+  'pg-about': '/about',
+  'pg-contact': '/contact',
+  'pg-quote': '/request-a-quote',
+  'pg-search': '/search',
+  'pg-careers': '/careers',
+}
+for (const [name, path] of Object.entries(pages)) {
+  await open(path)
+  await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 72, clip: { x: 0, y: 0, width: 1440, height: 900 } })
+}
 
-await page.goto(`${base}/admin/login`, { waitUntil: 'networkidle' })
-await page.waitForTimeout(800)
-await page.screenshot({ path: `${out}/admin-login.jpg`, type: 'jpeg', quality: 80 })
+await open('/products/erp')
+await page.screenshot({ path: `${out}/product.jpg`, type: 'jpeg', quality: 80 })
 
 const m = await browser.newPage({ viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' })
 await m.goto(`${base}/`, { waitUntil: 'networkidle' })

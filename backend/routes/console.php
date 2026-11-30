@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -13,9 +14,17 @@ Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
     ->everyMinute()
     ->withoutOverlapping(5);
 
+// Sales: morning email listing customers due for a follow-up call.
+Schedule::command('app:send-follow-up-reminders')->dailyAt('07:30');
+
 // Privacy retention: delete expired enquiries, applications and their files.
 Schedule::command('app:prune-submissions')->dailyAt('02:30');
 
 // Housekeeping.
 Schedule::command('queue:prune-failed --hours=720')->daily();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();
+
+// Visitor statistics: the anonymous same-day visitor hashes are only needed for one day.
+Schedule::call(fn () => DB::table('analytics_visitors')
+    ->where('date', '<', now(config('app.timezone'))->subDays(2)->toDateString())
+    ->delete())->name('prune-analytics-visitors')->dailyAt('03:00');

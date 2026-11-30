@@ -28,6 +28,7 @@ class Product extends Model
         'icon',
         'logo_id',
         'image_id',
+        'brochure_id',
         'demo_url',
         'video_url',
         'docs_url',
@@ -76,6 +77,21 @@ class Product extends Model
     public function image(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'image_id');
+    }
+
+    public function brochure(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'brochure_id');
+    }
+
+    public function helpArticles(): HasMany
+    {
+        return $this->hasMany(HelpArticle::class);
+    }
+
+    public function plans(): HasMany
+    {
+        return $this->hasMany(Plan::class)->where('is_visible', true)->orderBy('sort_order')->orderBy('id');
     }
 
     public function images(): HasMany

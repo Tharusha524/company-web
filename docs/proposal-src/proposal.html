@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DIO Website Proposal</title>
+<style>
+  :root { --navy:#1A3857; --teal:#28A2A2; --teal-d:#1d7c7c; --teal-l:#e3f4f4; --ink:#1c2733; --muted:#5b6875; --line:#dbe2e8; --soft:#f4f7f9; --amber:#b7791f; --amber-l:#fdf3e1; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font-family:"Segoe UI", Inter, Arial, sans-serif; font-size:11pt; line-height:1.5; }
+  .page { width:210mm; height:297mm; padding:18mm 18mm 16mm; position:relative; page-break-after:always; overflow:hidden; }
+  .page:last-child { page-break-after:auto; }
+  .foot { position:absolute; left:18mm; right:18mm; bottom:9mm; display:flex; justify-content:space-between; font-size:8.5pt; color:var(--muted); border-top:1px solid var(--line); padding-top:2.5mm; }
+  h1 { font-size:30pt; line-height:1.12; margin:0 0 4mm; }
+  h2 { font-size:19pt; color:var(--navy); margin:0 0 2mm; }
+  h3 { font-size:12.5pt; color:var(--navy); margin:0 0 1.5mm; }
+  .sec { font-size:9pt; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--teal-d); margin-bottom:1.5mm; }
+  .lead { color:var(--muted); margin:0 0 7mm; }
+  p { margin:0 0 2.5mm; }
+  ul { margin:0; padding-left:5mm; }
+  li { margin-bottom:1mm; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:4mm; }
+  .card { border:1px solid var(--line); border-radius:3mm; padding:5mm; }
+  .card.soft { background:var(--soft); border-color:transparent; }
+  .icon { width:9mm; height:9mm; border-radius:2.5mm; background:var(--teal-l); color:var(--teal-d); display:grid; place-items:center; font-weight:800; margin-bottom:2.5mm; font-size:11pt; }
+  table { width:100%; border-collapse:collapse; }
+  th { background:var(--navy); color:#fff; text-align:left; padding:2.6mm 3.5mm; font-size:10.5pt; }
+  td { padding:2.8mm 3.5mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { font-weight:700; color:var(--navy); white-space:nowrap; }
+  td ul { padding-left:4.5mm; }
+  td li { margin-bottom:.4mm; }
+  .note { border-left:1.3mm solid var(--teal); background:var(--teal-l); border-radius:0 2mm 2mm 0; padding:3mm 4.5mm; }
+  .note.amber { border-color:var(--amber); background:var(--amber-l); }
+  .tight3 .card { padding: 3.5mm 4.5mm; }
+  .tight3 .icon { width:7.5mm; height:7.5mm; margin-bottom:1.5mm; }
+  svg text { font-family:"Segoe UI", Inter, Arial, sans-serif; }
+  /* cover */
+  .cover { background:linear-gradient(160deg,#0f2236 0%,#1A3857 62%,#1d5c66 100%); color:#fff; }
+  .cover .foot { color:#9fb4c6; border-color:rgba(255,255,255,.15); }
+  .logo { background:#fff; border-radius:4mm; padding:2.5mm 4mm; display:inline-flex; align-items:center; gap:3mm; }
+  .logo img { height:12mm; }
+  .logo b { color:var(--navy); font-size:13pt; }
+  .meta { display:grid; grid-template-columns:auto 1fr; gap:1.5mm 6mm; font-size:10.5pt; color:#d7e3ec; margin-top:8mm; }
+  .meta b { color:#fff; }
+  .cover img.shot { width:100%; border-radius:3mm; margin-top:9mm; border:1px solid rgba(255,255,255,.18); }
+</style>
+</head>
+<body>
+
+<!-- 1. COVER -->
+<section class="page cover">
+  <div class="logo"><img src="../report-src/dio-logo.png" alt=""><b>DIO Solutions</b></div>
+  <div class="sec" style="color:#5fd3cf;margin-top:18mm">Project proposal</div>
+  <h1>Company Website and<br>Admin Management System</h1>
+  <p style="color:#c9d8e4;font-size:12.5pt">A modern website that presents DIO Solutions' products and services, with a private admin panel so staff can update everything and handle customer requests without a programmer.</p>
+  <div class="meta">
+    <span>Client</span><b>DIO Solutions (dio.lk)</b>
+    <span>Tagline</span><b>Digitalize Your Industry Operations</b>
+    <span>Date</span><b>30 November 2026</b>
+    <span>Contents</span><b>1 Overview · 2 How features are organized · 3 Website features · 4 Admin features · 5 Other features</b>
+  </div>
+  <img class="shot" src="../report-src/home.jpg" alt="Home page">
+  <div class="foot"><span>DIO Solutions · Website proposal</span><span>1</span></div>
+</section>
+
+<!-- 2. OVERVIEW -->
+<section class="page">
+  <div class="sec">Section 1</div>
+  <h2>Overview</h2>
+  <p class="lead">The system has two parts that work together.</p>
+
+  <div class="grid2" style="margin-bottom:6mm">
+    <div class="card" style="border-top:1.5mm solid var(--teal)">
+      <h3>Part A: Public website</h3>
+      <p style="color:var(--muted)">For customers and visitors</p>
+      <ul>
+        <li>Shows the 6 products and 4 services</li>
+        <li>Shows which industries we serve</li>
+        <li>Lets visitors contact us and book a demo</li>
+        <li>Modern, animated design that works on phones</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:1.5mm solid var(--navy)">
+      <h3>Part B: Admin panel</h3>
+      <p style="color:var(--muted)">For DIO staff only (private login)</p>
+      <ul>
+        <li>Read messages and demo requests</li>
+        <li>Change any text, photo, product or menu</li>
+        <li>Add new products, services and pages</li>
+        <li>Control which staff can do what</li>
+      </ul>
+    </div>
+  </div>
+
+  <svg viewBox="0 0 640 92" width="100%" style="display:block;margin-bottom:8mm">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#28A2A2"/></marker></defs>
+    <rect x="0" y="16" width="190" height="60" rx="10" fill="#28A2A2"/>
+    <text x="95" y="52" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Public website</text>
+    <rect x="450" y="16" width="190" height="60" rx="10" fill="#1A3857"/>
+    <text x="545" y="52" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Admin panel</text>
+    <line x1="196" y1="36" x2="444" y2="36" stroke="#28A2A2" stroke-width="2.5" marker-end="url(#a)"/>
+    <text x="320" y="28" text-anchor="middle" fill="#1c2733" font-size="12">customer messages and demo requests</text>
+    <line x1="444" y1="58" x2="196" y2="58" stroke="#28A2A2" stroke-width="2.5" marker-end="url(#a)"/>
+    <text x="320" y="78" text-anchor="middle" fill="#1c2733" font-size="12">updated content goes live right away</text>
+  </svg>
+
+  <h3>Main goals</h3>
+  <div class="grid2">
+    <div class="card soft"><div class="icon">1</div><b>Look professional</b><p style="color:var(--muted);margin:1mm 0 0">Present DIO's products with real photos and screenshots.</p></div>
+    <div class="card soft"><div class="icon">2</div><b>Get more customers</b><p style="color:var(--muted);margin:1mm 0 0">Make it easy to call, message or book a demo from any page.</p></div>
+    <div class="card soft"><div class="icon">3</div><b>Easy to update</b><p style="color:var(--muted);margin:1mm 0 0">Staff change the website themselves, without coding.</p></div>
+    <div class="card soft"><div class="icon">4</div><b>Safe and reliable</b><p style="color:var(--muted);margin:1mm 0 0">Secure staff login and protection against spam.</p></div>
+  </div>
+  <div class="foot"><span>DIO Solutions · Website proposal</span><span>2</span></div>
+</section>
+
+<!-- 3. ORGANIZATION -->
+<section class="page">
+  <div class="sec">Section 2</div>
+  <h2>How the features are organized</h2>
+  <p class="lead">The website is organized by its <b>top menu</b>. The admin panel is organized by its <b>side menu</b>, in groups.</p>
+
+  <svg viewBox="0 0 640 560" width="100%" style="display:block">
+    <g font-size="12.5">
+      <!-- root -->
+      <rect x="220" y="0" width="200" height="44" rx="10" fill="#0f2236"/>
+      <text x="320" y="28" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">DIO Website System</text>
+      <line x1="320" y1="44" x2="320" y2="62" stroke="#9fb0bf" stroke-width="2"/>
+      <line x1="150" y1="62" x2="490" y2="62" stroke="#9fb0bf" stroke-width="2"/>
+      <line x1="150" y1="62" x2="150" y2="80" stroke="#9fb0bf" stroke-width="2"/>
+      <line x1="490" y1="62" x2="490" y2="80" stroke="#9fb0bf" stroke-width="2"/>
+
+      <!-- website branch -->
+      <rect x="50" y="80" width="200" height="44" rx="10" fill="#28A2A2"/>
+      <text x="150" y="102" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">Public website</text>
+      <text x="150" y="117" text-anchor="middle" fill="#eafafa" font-size="10.5">top menu</text>
+      <line x1="70" y1="124" x2="70" y2="528" stroke="#9fb0bf" stroke-width="1.6"/>
+      <g>
+        <line x1="70" y1="160" x2="90" y2="160" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="143" width="190" height="34" rx="8" fill="#e3f4f4"/><text x="104" y="165" fill="#1A3857" font-weight="700">Home</text>
+        <line x1="70" y1="206" x2="90" y2="206" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="189" width="190" height="34" rx="8" fill="#e3f4f4"/><text x="104" y="211" fill="#1A3857" font-weight="700">Products <tspan font-weight="400" fill="#5b6875">(6 product pages)</tspan></text>
+        <line x1="70" y1="252" x2="90" y2="252" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="235" width="190" height="34" rx="8" fill="#e3f4f4"/><text x="104" y="257" fill="#1A3857" font-weight="700">Services <tspan font-weight="400" fill="#5b6875">(4 service pages)</tspan></text>
+        <line x1="70" y1="298" x2="90" y2="298" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="281" width="190" height="34" rx="8" fill="#e3f4f4"/><text x="104" y="303" fill="#1A3857" font-weight="700">Industries <tspan font-weight="400" fill="#5b6875">(4 pages)</tspan></text>
+        <line x1="70" y1="344" x2="90" y2="344" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="327" width="190" height="34" rx="8" fill="#e3f4f4"/><text x="104" y="349" fill="#1A3857" font-weight="700">About</text>
+        <line x1="70" y1="390" x2="90" y2="390" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="373" width="190" height="34" rx="8" fill="#e3f4f4"/><text x="104" y="395" fill="#1A3857" font-weight="700">Contact</text>
+        <line x1="70" y1="436" x2="90" y2="436" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="419" width="190" height="34" rx="8" fill="#e3f4f4"/><text x="104" y="441" fill="#1A3857" font-weight="700">Search</text>
+        <line x1="70" y1="482" x2="90" y2="482" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="465" width="190" height="34" rx="8" fill="#28A2A2"/><text x="104" y="487" fill="#fff" font-weight="700">Book a demo <tspan font-weight="400" fill="#eafafa">(main button)</tspan></text>
+        <line x1="70" y1="528" x2="90" y2="528" stroke="#9fb0bf" stroke-width="1.6"/><rect x="90" y="511" width="190" height="34" rx="8" fill="#fdf3e1"/><text x="104" y="533" fill="#1A3857" font-weight="700">Footer <tspan font-weight="400" fill="#5b6875">(on every page)</tspan></text>
+      </g>
+
+      <!-- admin branch -->
+      <rect x="390" y="80" width="200" height="44" rx="10" fill="#1A3857"/>
+      <text x="490" y="102" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">Admin panel</text>
+      <text x="490" y="117" text-anchor="middle" fill="#c9d8e4" font-size="10.5">side menu, 5 groups</text>
+      <line x1="410" y1="124" x2="410" y2="482" stroke="#9fb0bf" stroke-width="1.6"/>
+      <g>
+        <line x1="410" y1="166" x2="430" y2="166" stroke="#9fb0bf" stroke-width="1.6"/><rect x="430" y="143" width="210" height="46" rx="8" fill="#f4f7f9" stroke="#dbe2e8"/><text x="444" y="162" fill="#1A3857" font-weight="700">Overview</text><text x="444" y="179" fill="#5b6875" font-size="10.5">Dashboard</text>
+        <line x1="410" y1="226" x2="430" y2="226" stroke="#9fb0bf" stroke-width="1.6"/><rect x="430" y="203" width="210" height="46" rx="8" fill="#f4f7f9" stroke="#dbe2e8"/><text x="444" y="222" fill="#1A3857" font-weight="700">Inbox</text><text x="444" y="239" fill="#5b6875" font-size="10.5">Messages, demo requests, job CVs</text>
+        <line x1="410" y1="298" x2="430" y2="298" stroke="#9fb0bf" stroke-width="1.6"/><rect x="430" y="263" width="210" height="70" rx="8" fill="#f4f7f9" stroke="#dbe2e8"/><text x="444" y="282" fill="#1A3857" font-weight="700">Content</text><text x="444" y="299" fill="#5b6875" font-size="10.5">Products, services, industries,</text><text x="444" y="314" fill="#5b6875" font-size="10.5">projects, articles, jobs, team,</text><text x="444" y="327" fill="#5b6875" font-size="10.5">testimonials, clients, photos</text>
+        <line x1="410" y1="370" x2="430" y2="370" stroke="#9fb0bf" stroke-width="1.6"/><rect x="430" y="347" width="210" height="46" rx="8" fill="#f4f7f9" stroke="#dbe2e8"/><text x="444" y="366" fill="#1A3857" font-weight="700">Website</text><text x="444" y="383" fill="#5b6875" font-size="10.5">Pages, texts, menus, settings</text>
+        <line x1="410" y1="430" x2="430" y2="430" stroke="#9fb0bf" stroke-width="1.6"/><rect x="430" y="407" width="210" height="46" rx="8" fill="#f4f7f9" stroke="#dbe2e8"/><text x="444" y="426" fill="#1A3857" font-weight="700">Administration</text><text x="444" y="443" fill="#5b6875" font-size="10.5">Staff users, activity history</text>
+        <line x1="410" y1="482" x2="430" y2="482" stroke="#9fb0bf" stroke-width="1.6"/><rect x="430" y="467" width="210" height="30" rx="8" fill="#fff" stroke="#dbe2e8" stroke-dasharray="4 3"/><text x="444" y="487" fill="#5b6875" font-size="10.5">Secure login with 2-step code</text>
+      </g>
+    </g>
+  </svg>
+  <div class="foot"><span>DIO Solutions · Website proposal</span><span>3</span></div>
+</section>
+
+<!-- 4. WEBSITE FEATURES -->
+<section class="page">
+  <div class="sec">Section 3</div>
+  <h2>Website features (by menu)</h2>
+  <p class="lead">What visitors find under each item of the top menu.</p>
+  <table>
+    <tr><th style="width:30%">Menu item</th><th>Features</th></tr>
+    <tr><td>Home</td><td><ul><li>Animated main heading with the company tagline</li><li>Rotating 3D display of all products</li><li>Industries served, how we work, why choose DIO</li></ul></td></tr>
+    <tr><td>Products</td><td><ul><li>6 products: ERP, Supermarket POS, Retail POS + Mobile App, BizOS, Payroll, Gym Management</li><li>Each product has its own page with screenshots, features, benefits and FAQ</li><li>Click a screenshot to see it large</li></ul></td></tr>
+    <tr><td>Services</td><td><ul><li>4 services: Requirement Analysis, Development &amp; Customization, Training &amp; Handover, After-sales Support</li><li>Each service has its own page</li></ul></td></tr>
+    <tr><td>Industries</td><td><ul><li>Supermarkets, Retail shops, Gyms &amp; fitness, Growing companies</li><li>Shows the right products for each industry</li></ul></td></tr>
+    <tr><td>About</td><td><ul><li>Company story, mission and vision</li><li>Leadership team</li></ul></td></tr>
+    <tr><td>Contact</td><td><ul><li>Phone, email and address</li><li>Message form</li><li>Interactive globe showing our location</li></ul></td></tr>
+    <tr><td>Search</td><td><ul><li>Search all products, services and pages</li></ul></td></tr>
+    <tr><td>Book a demo</td><td><ul><li>Request form for a demo or price quote</li><li>Choose product, budget and timeline</li></ul></td></tr>
+    <tr><td>Footer</td><td><ul><li>Product links, company links, contact details</li><li>FAQ page (common questions and answers)</li><li>Privacy, terms and cookie pages</li></ul></td></tr>
+  </table>
+  <div class="foot"><span>DIO Solutions · Website proposal</span><span>4</span></div>
+</section>
+
+<!-- 5. ADMIN FEATURES -->
+<section class="page">
+  <div class="sec">Section 4</div>
+  <h2>Admin panel features (by group)</h2>
+  <p class="lead">What staff can do in each group of the side menu.</p>
+  <table>
+    <tr><th style="width:30%">Group</th><th>Features</th></tr>
+    <tr><td>Overview</td><td><ul><li>Dashboard with new messages and requests at a glance</li><li>Simple charts</li></ul></td></tr>
+    <tr><td>Inbox</td><td><ul><li>Contact messages</li><li>Demo / quote requests</li><li>Job applications with CV download</li><li>Mark status, assign to staff, add notes, export</li></ul></td></tr>
+    <tr><td>Content</td><td><ul><li>Add and edit products, services and industries</li><li>Upload product photos and screenshots</li><li>Projects, articles, job openings</li><li>Team members and client logos</li><li>Customer testimonials (shown only after approval and customer consent)</li><li>Categories and tags to group products and articles</li><li>Photo library with focus point (choose which part of a photo shows)</li><li>Save as draft or publish</li><li>Version history: restore an older version</li></ul></td></tr>
+    <tr><td>Website</td><td><ul><li>Edit page content (Home, About, FAQ, legal pages)</li><li>Edit any heading, text or button on the website</li><li>Change the top menu and footer links</li><li>Company details: phone, email, address, social links</li><li>Redirects: send old links to new pages (keeps Google ranking)</li></ul></td></tr>
+    <tr><td>Administration</td><td><ul><li>Add staff accounts and give each person a role</li><li>Activity history: who changed what, and when</li></ul></td></tr>
+  </table>
+  <div class="note" style="margin-top:6mm"><b>Staff roles:</b> Super Admin, Administrator, Content Manager, Project Manager, HR Manager and Marketing Manager. Each person only sees the parts they need.</div>
+  <div class="foot"><span>DIO Solutions · Website proposal</span><span>5</span></div>
+</section>
+
+<!-- 6. OTHER FEATURES -->
+<section class="page">
+  <div class="sec">Section 5</div>
+  <h2>Other features</h2>
+  <p class="lead">Features that apply to the whole system.</p>
+  <div class="grid3 tight3" style="margin-bottom:6mm">
+    <div class="card soft"><div class="icon">▣</div><b>Works on all devices</b><p style="color:var(--muted);margin:1mm 0 0">Phone, tablet and computer.</p></div>
+    <div class="card soft"><div class="icon">✦</div><b>Modern design</b><p style="color:var(--muted);margin:1mm 0 0">Dark premium look with smooth animations.</p></div>
+    <div class="card soft"><div class="icon">G</div><b>Google-friendly</b><p style="color:var(--muted);margin:1mm 0 0">Pages are easy to find on Google.</p></div>
+    <div class="card soft"><div class="icon">✉</div><b>Email alerts</b><p style="color:var(--muted);margin:1mm 0 0">Staff are notified of every new request.</p></div>
+    <div class="card soft"><div class="icon">⚿</div><b>Secure login</b><p style="color:var(--muted);margin:1mm 0 0">Password plus 2-step code for admins.</p></div>
+    <div class="card soft"><div class="icon">✓</div><b>Spam protection</b><p style="color:var(--muted);margin:1mm 0 0">Forms block bots and repeated sending.</p></div>
+    <div class="card soft"><div class="icon">↺</div><b>Version history</b><p style="color:var(--muted);margin:1mm 0 0">Undo mistakes by restoring an older version.</p></div>
+    <div class="card soft"><div class="icon">⌫</div><b>Privacy clean-up</b><p style="color:var(--muted);margin:1mm 0 0">Old form messages are deleted automatically.</p></div>
+    <div class="card soft"><div class="icon">⚡</div><b>Fast loading</b><p style="color:var(--muted);margin:1mm 0 0">Pages load quickly, even on mobile data.</p></div>
+  </div>
+
+  <h3>Ready for later (optional)</h3>
+  <p style="color:var(--muted)">Careers, Projects and Insights are already built and can be switched on when needed. Sinhala and Tamil are planned.</p>
+  <div class="grid2 tight3" style="margin-bottom:6mm">
+    <div class="card"><b>Careers page</b><p style="color:var(--muted);margin:1mm 0 0">Job openings with online applications and CV upload.</p></div>
+    <div class="card"><b>Projects page</b><p style="color:var(--muted);margin:1mm 0 0">Case studies of completed customer projects.</p></div>
+    <div class="card"><b>Insights page</b><p style="color:var(--muted);margin:1mm 0 0">News and articles.</p></div>
+    <div class="card" style="border-color:#ecd3a5;background:var(--amber-l)"><b>Planned: Sinhala and Tamil</b><p style="color:var(--muted);margin:1mm 0 0">Needs a language switch and translations.</p></div>
+  </div>
+
+  <div class="note amber"><b>Needed from the company:</b> company story, mission and vision, and the privacy, terms and cookie policy text.</div>
+  <div class="foot"><span>DIO Solutions · Website proposal</span><span>6</span></div>
+</section>
+
+</body>
+</html>

@@ -61,6 +61,11 @@ class QuoteRequest extends Model
         return $this->belongsTo(Service::class);
     }
 
+    public function lead(): BelongsTo
+    {
+        return $this->belongsTo(Lead::class);
+    }
+
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

@@ -29,11 +29,15 @@ class SubmissionConfirmation extends Mailable
 
     public function content(): Content
     {
-        $settings = SiteSetting::whereIn('key', ['contact.phone', 'contact.email'])->pluck('value', 'key');
+        $settings = SiteSetting::whereIn('key', ['contact.phone', 'contact.email', 'emails.reply_message', 'emails.reply_application'])->pluck('value', 'key');
+        $isApplication = $this->submission instanceof JobApplication;
+        // Wording set by staff in Admin → Settings → Customer emails (empty = built-in text).
+        $custom = trim((string) (($settings[$isApplication ? 'emails.reply_application' : 'emails.reply_message'] ?? [])['en'] ?? ''));
 
         return new Content(markdown: 'mail.submission-confirmation', with: [
             'name' => $this->submission->name,
-            'isApplication' => $this->submission instanceof JobApplication,
+            'isApplication' => $isApplication,
+            'custom' => $custom !== '' ? $custom : null,
             'phone' => $settings['contact.phone'] ?? null,
             'email' => $settings['contact.email'] ?? null,
         ]);

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Services\Payments\PayHere;
+use App\Services\Sms\SmsSender;
 use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,6 +49,36 @@ class SettingsController extends Controller
             'privacy.retention_months_enquiries' => ['required', 'integer', 'min:1', 'max:120'],
             'privacy.retention_months_applications' => ['required', 'integer', 'min:1', 'max:60'],
             'general.timezone' => ['required', 'timezone:all'],
+            'whatsapp.enabled' => ['required', 'boolean'],
+            'whatsapp.message' => ['nullable', 'array'],
+            'whatsapp.message.en' => ['nullable', 'string', 'max:300'],
+            'sms.enabled' => ['required', 'boolean'],
+            'sms.recipients' => ['nullable', 'array', 'max:5'],
+            'sms.recipients.*' => ['string', 'regex:/^\+?[0-9\s\-]{9,20}$/'],
+            'emails.reply_message' => ['nullable', 'array'],
+            'emails.reply_message.en' => ['nullable', 'string', 'max:1000'],
+            'emails.reply_application' => ['nullable', 'array'],
+            'emails.reply_application.en' => ['nullable', 'string', 'max:1000'],
+            'analytics.enabled' => ['required', 'boolean'],
+            'cookies.banner' => ['required', 'boolean'],
+            'menus.auto_careers' => ['required', 'boolean'],
+            'payments.bank_details' => ['nullable', 'array'],
+            'payments.bank_details.en' => ['nullable', 'string', 'max:1000'],
+            'notifications.support_recipients' => ['nullable', 'array', 'max:5'],
+            'notifications.support_recipients.*' => ['email', 'max:191'],
+            // Languages offered on the website (English is always on).
+            'general.locales' => ['required', 'array', 'min:1'],
+            'general.locales.*' => ['string', 'in:en,si,ta', 'distinct'],
+            'booking.enabled' => ['required', 'boolean'],
+            'booking.days' => ['required', 'array', 'min:1', 'max:7'],
+            'booking.days.*' => ['integer', 'between:1,7', 'distinct'],
+            'booking.start' => ['required', 'date_format:H:i'],
+            'booking.end' => ['required', 'date_format:H:i', 'after:booking.start'],
+            'booking.slot_minutes' => ['required', 'integer', 'in:15,30,45,60,90,120'],
+            'booking.min_notice_hours' => ['required', 'integer', 'min:0', 'max:336'],
+            'booking.max_days_ahead' => ['required', 'integer', 'min:1', 'max:90'],
+            'booking.blocked_dates' => ['nullable', 'array', 'max:100'],
+            'booking.blocked_dates.*' => ['date_format:Y-m-d'],
         ];
     }
 
@@ -56,7 +88,14 @@ class SettingsController extends Controller
 
         $keys = array_filter(array_keys($this->rules()), fn ($k) => ! str_contains($k, '.*') && substr_count($k, '.') === 1);
 
-        return response()->json(['data' => SiteSetting::whereIn('key', $keys)->pluck('value', 'key')]);
+        return response()->json([
+            'data' => SiteSetting::whereIn('key', $keys)->pluck('value', 'key'),
+            // Read-only: whether the SMS provider keys are present in .env.
+            'meta' => [
+                'sms_configured' => config('services.sms.driver') === 'notifylk' && SmsSender::isConfigured(),
+                'payments_configured' => PayHere::isConfigured(),
+            ],
+        ]);
     }
 
     public function update(Request $request): JsonResponse

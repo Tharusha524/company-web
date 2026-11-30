@@ -35,6 +35,11 @@ class PageResource extends PublicResource
     private function safeData(PageSection $section): array
     {
         $data = $section->data ?? [];
+        foreach ((array) (($section->translations ?? [])[app()->getLocale()] ?? []) as $path => $text) {
+            if (is_string($text) && $text !== '' && is_string(data_get($data, $path))) {
+                data_set($data, $path, $text);
+            }
+        }
 
         if ($section->type === 'rich_text' && isset($data['html']) && is_string($data['html'])) {
             $data['html'] = clean($data['html'], 'cms');

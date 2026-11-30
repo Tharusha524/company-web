@@ -37,6 +37,13 @@ class ProductResource extends PublicResource
             'demo_url' => $p->demo_url,
             'video_url' => $p->video_url,
             'docs_url' => $p->docs_url,
+            'has_brochure' => $p->brochure_id !== null,
+            'plans' => $p->relationLoaded('plans') ? $p->plans->map(fn ($plan) => [
+                'name' => $plan->name,
+                'price' => $plan->price_label,
+                'period' => $plan->period,
+                'is_highlighted' => $plan->is_highlighted,
+            ])->values() : [],
             'gallery' => $this->gallery($p->images),
             'services' => ServiceResource::collection($p->services),
             'industries' => IndustryResource::collection($p->industries),

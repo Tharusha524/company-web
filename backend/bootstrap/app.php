@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureCustomerIsActive;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SetLocaleFromRequest;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureUserIsActive::class,
             '2fa.required' => RequireTwoFactor::class,
             'locale' => SetLocaleFromRequest::class,
+            'customer.active' => EnsureCustomerIsActive::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

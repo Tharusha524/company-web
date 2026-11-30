@@ -8,6 +8,8 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { isPortrait } from '@/lib/media'
 import { IndustryCard, ProductCard } from '@/components/cards/ContentCards'
 import { CtaBand } from '@/components/layout/CtaBand'
+import { BrochureButton, ProductPrices, ProductVideo } from '@/features/products/ProductExtras'
+import { embedUrl } from '@/lib/sales'
 import { HeroBadge, PageHero } from '@/components/layout/PageHero'
 import { SectionIntro } from '@/components/layout/SectionIntro'
 import { GlowCard } from '@/components/motion/GlowCard'
@@ -22,7 +24,7 @@ import { DynamicIcon } from '@/components/ui/DynamicIcon'
 import { RichText } from '@/components/ui/RichText'
 import { ProcessTimeline } from '@/features/home/HomeSections'
 import { ApiError } from '@/lib/api'
-import { useProduct, useProducts, useServices } from '@/lib/queries'
+import { useProduct, useDemoHref, useProducts, useServices } from '@/lib/queries'
 import type { GalleryImage } from '@/types/content'
 import { NotFoundPage } from './NotFoundPage'
 import { useText } from '@/lib/siteTexts'
@@ -308,6 +310,7 @@ export function ProductDetailPage() {
   const { data: allServices = [] } = useServices()
   const { data: allProducts = [] } = useProducts()
   const [lightbox, setLightbox] = useState<number | null>(null)
+  const demoHref = useDemoHref(slug)
 
   if (isPending) return <DetailSkeleton />
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />
@@ -340,7 +343,7 @@ export function ProductDetailPage() {
         title={product.name}
         text={product.tagline ?? product.summary}
       >
-        <ButtonLink to={`/request-a-quote?product=${product.slug}`} arrow magnetic>
+        <ButtonLink to={demoHref} arrow magnetic>
           {t('product.hero.primary')}
         </ButtonLink>
         <ButtonLink to="/contact" variant="outline-dark">
@@ -393,6 +396,10 @@ export function ProductDetailPage() {
         </Block>
       )}
 
+      {product.video_url && embedUrl(product.video_url) && (
+        <ProductVideo url={product.video_url} name={product.name} poster={hero?.url} />
+      )}
+
       {product.benefits.length > 0 && (
         <Block>
           <div className="mx-auto grid max-w-(--container-content) gap-12 px-6 lg:grid-cols-2">
@@ -414,12 +421,15 @@ export function ProductDetailPage() {
         </Block>
       )}
 
-      {(product.demo_url || product.video_url || product.docs_url) && (
+      <ProductPrices plans={product.plans ?? []} name={product.name} slug={product.slug} />
+
+      {(product.demo_url || (product.video_url && !embedUrl(product.video_url)) || product.docs_url || product.has_brochure) && (
         <div className="mx-auto flex max-w-(--container-content) flex-wrap gap-3 px-6 pb-8">
+          {product.has_brochure && <BrochureButton slug={product.slug} name={product.name} />}
           {product.demo_url && (
             <ResourceLink href={product.demo_url} icon={<ExternalLink className="size-4" />} label="Open demo" />
           )}
-          {product.video_url && (
+          {product.video_url && !embedUrl(product.video_url) && (
             <ResourceLink href={product.video_url} icon={<PlayCircle className="size-4" />} label="Watch video" />
           )}
           {product.docs_url && (
@@ -476,7 +486,7 @@ export function ProductDetailPage() {
       <CtaBand
         title={t('product.cta.title', { name: product.name })}
         text={t('product.cta.text')}
-        button={{ label: 'Book a free demo', url: `/request-a-quote?product=${product.slug}` }}
+        button={{ label: 'Book a free demo', url: demoHref }}
       />
 
       <Lightbox images={gallery} index={lightbox} onClose={() => setLightbox(null)} onIndex={setLightbox} />

@@ -1,7 +1,9 @@
 <x-mail::message>
 # Thank you, {{ $name }}
 
-@if ($isApplication)
+@if ($custom)
+{!! nl2br(e($custom)) !!}
+@elseif ($isApplication)
 We have received your job application. Our team will review it carefully and contact you if your profile matches the role.
 @else
 We have received your message. Our team will review it and contact you soon.

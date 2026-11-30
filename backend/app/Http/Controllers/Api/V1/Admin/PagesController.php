@@ -89,9 +89,15 @@ class PagesController extends Controller
             ]);
 
             // Sections are written first so the placeholder guard (run when the page saves) checks the NEW content.
+            // Sinhala/Tamil wording is kept for sections that keep their type and position.
+            $old = $page->sections()->orderBy('sort_order')->get(['type', 'translations'])->values();
             $page->sections()->delete();
             foreach ($sections as $i => $section) {
-                $page->sections()->create($section + ['sort_order' => $i + 1]);
+                $previous = $old[$i] ?? null;
+                $page->sections()->create($section + [
+                    'sort_order' => $i + 1,
+                    'translations' => $previous && $previous->type === $section['type'] ? $previous->translations : null,
+                ]);
             }
 
             foreach (['title', 'excerpt', 'seo_title', 'seo_description'] as $field) {

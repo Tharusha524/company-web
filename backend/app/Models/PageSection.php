@@ -14,6 +14,7 @@ class PageSection extends Model
         'page_id',
         'type',
         'data',
+        'translations',
         'sort_order',
         'is_visible',
     ];
@@ -22,6 +23,7 @@ class PageSection extends Model
     {
         return [
             'data' => 'array',
+            'translations' => 'array',
             'is_visible' => 'boolean',
         ];
     }

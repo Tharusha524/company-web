@@ -37,6 +37,12 @@ export const router = createBrowserRouter([
       { path: 'insights/:slug', lazy: async () => ({ Component: (await import('@/pages/InsightDetailPage')).InsightDetailPage }) },
       { path: 'careers', lazy: async () => ({ Component: (await import('@/pages/CareersPage')).CareersPage }) },
       { path: 'careers/:slug', lazy: async () => ({ Component: (await import('@/pages/CareerDetailPage')).CareerDetailPage }) },
+      { path: 'book-a-demo', lazy: async () => ({ Component: (await import('@/pages/BookDemoPage')).BookDemoPage }) },
+      { path: 'booking/:token', lazy: async () => ({ Component: (await import('@/pages/BookingManagePage')).BookingManagePage }) },
+      { path: 'pricing', lazy: async () => ({ Component: (await import('@/pages/PricingPage')).PricingPage }) },
+      { path: 'find-your-system', lazy: async () => ({ Component: (await import('@/pages/FinderPage')).FinderPage }) },
+      { path: 'help', lazy: async () => ({ Component: (await import('@/pages/HelpPages')).HelpCentrePage }) },
+      { path: 'help/:slug', lazy: async () => ({ Component: (await import('@/pages/HelpPages')).HelpArticlePage }) },
       { path: 'search', lazy: async () => ({ Component: (await import('@/pages/SearchPage')).SearchPage }) },
       // CMS pages: the URL is the page slug; unpublished pages show the 404 page.
       ...['about', 'faq', 'privacy-policy', 'terms', 'cookie-policy'].map((path) => ({
@@ -47,6 +53,11 @@ export const router = createBrowserRouter([
     ],
   },
   ...designPreviewRoutes,
+  {
+    // Customer portal: its own chunk and layout (customers sign in with their own accounts).
+    path: '/portal/*',
+    lazy: async () => ({ Component: (await import('@/portal/PortalRoot')).PortalRoot }),
+  },
   {
     // Admin area: separate chunk, so public visitors never download admin code.
     path: '/admin/*',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\ContactRequest;
 use App\Http\Requests\Public\JobApplicationRequest;
 use App\Http\Requests\Public\QuoteRequestRequest;
+use App\Jobs\SendSmsAlert;
 use App\Jobs\SendSubmissionNotifications;
 use App\Models\ContactEnquiry;
 use App\Models\JobApplication;
@@ -14,6 +15,7 @@ use App\Models\Product;
 use App\Models\QuoteRequest;
 use App\Models\Service;
 use App\Models\SiteSetting;
+use App\Services\Sales\LeadService;
 use App\Services\Submissions\PrivateFileStore;
 use App\Services\Submissions\SpamGuard;
 use Illuminate\Database\Eloquent\Model;
@@ -139,9 +141,18 @@ class FormController extends Controller
 
     private function accepted(Model $submission, string $message): JsonResponse
     {
+        if (! $submission->is_spam && ! $submission instanceof JobApplication) {
+            LeadService::attach($submission, $submission instanceof QuoteRequest ? 'quote' : 'enquiry', $submission->product_id ?? null);
+        }
+
         if (! $submission->is_spam) {
             try {
                 SendSubmissionNotifications::dispatch($submission::class, $submission->getKey())->afterCommit();
+                SendSmsAlert::forLead(match (true) {
+                    $submission instanceof QuoteRequest => 'demo/quote request',
+                    $submission instanceof JobApplication => 'job application',
+                    default => 'message',
+                }, $submission->name, $submission->phone);
             } catch (\Throwable $e) {
                 // The submission is saved; a mail/queue problem must not turn into an error for the visitor.
                 report($e);

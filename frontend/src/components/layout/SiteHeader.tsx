@@ -3,7 +3,9 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { Magnetic } from '@/components/motion/Magnetic'
-import { useMenu } from '@/lib/queries'
+import { LanguageButtons, LanguageMenu } from './LanguageSwitcher'
+import { useCareers, useDemoHref, useMenu, useSettings } from '@/lib/queries'
+import { useText } from '@/lib/siteTexts'
 import type { MenuItem } from '@/types/content'
 
 /** Used only until the CMS menu has loaded (or if it fails), so navigation is never missing. */
@@ -42,9 +44,28 @@ function NavItemLink({
   )
 }
 
-export function SiteHeader() {
+/**
+ * Adds "Careers" (before Contact) while jobs are open, unless the admin already put it in
+ * the menu or switched this off in Settings. The page itself always exists.
+ */
+function useNavItems(): MenuItem[] {
+  const t = useText()
   const { data: menu } = useMenu('header')
+  const { data: settings } = useSettings()
+  const auto = settings?.['menus.auto_careers'] !== false
+  const { data: jobs } = useCareers({ enabled: auto })
   const items = menu && menu.length > 0 ? menu : FALLBACK_NAV
+  const hasCareers = items.some((i) => i.url?.startsWith('/careers'))
+  if (!auto || hasCareers || !jobs || jobs.length === 0) return items
+
+  const careers: MenuItem = { label: t('nav.careers'), url: '/careers', open_in_new_tab: false, children: [] }
+  const contact = items.findIndex((i) => i.url === '/contact')
+  return contact === -1 ? [...items, careers] : [...items.slice(0, contact), careers, ...items.slice(contact)]
+}
+
+export function SiteHeader() {
+  const items = useNavItems()
+  const demoHref = useDemoHref()
   const { scrollY } = useScroll()
   const [scrolled, setScrolled] = useState(false)
   const [hovered, setHovered] = useState<number | null>(null)
@@ -128,6 +149,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <LanguageMenu />
           <Link
             to="/search"
             aria-label="Search"
@@ -137,7 +159,7 @@ export function SiteHeader() {
           </Link>
           <Magnetic strength={0.2}>
             <Link
-              to="/request-a-quote"
+              to={demoHref}
               className="group relative inline-flex items-center overflow-hidden rounded-full bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500"
             >
               <span
@@ -199,8 +221,11 @@ export function SiteHeader() {
                 </motion.li>
               ))}
             </ul>
+            <div className="mt-6">
+              <LanguageButtons />
+            </div>
             <Link
-              to="/request-a-quote"
+              to={demoHref}
               className="mt-6 block rounded-full bg-teal-600 px-6 py-4 text-center font-semibold text-white"
             >
               Book a demo

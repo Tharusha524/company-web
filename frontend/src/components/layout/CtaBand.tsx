@@ -3,7 +3,7 @@ import { OrbitArcs } from '@/components/brand/OrbitArcs'
 import { Reveal } from '@/components/motion/Reveal'
 import { Spotlight } from '@/components/motion/Spotlight'
 import { ButtonLink } from '@/components/ui/ButtonLink'
-import { settingText, useSettings } from '@/lib/queries'
+import { settingText, useDemoHref, useSettings } from '@/lib/queries'
 import { useText } from '@/lib/siteTexts'
 
 /** Closing call-to-action with a rotating glow border. Used on every page. */
@@ -19,7 +19,8 @@ export function CtaBand({
   const t = useText()
   const title = titleProp ?? t('cta.default.title')
   const text = textProp ?? t('cta.default.text')
-  const button = buttonProp ?? { label: t('cta.default.button'), url: '/request-a-quote' }
+  const demoHref = useDemoHref()
+  const button = buttonProp ?? { label: t('cta.default.button'), url: demoHref }
   const { data: settings } = useSettings()
   const phone = settingText(settings, 'contact.phone')
 

@@ -1,5 +1,6 @@
 import { Globe, Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router'
+import { openConsentNotice } from '@/lib/consent'
 import { settingText, useMenu, useProducts, useSettings } from '@/lib/queries'
 import { useText } from '@/lib/siteTexts'
 
@@ -106,21 +107,32 @@ export function SiteFooter() {
           <p>
             © {currentYear} {name}. All rights reserved.
           </p>
-          {legalMenu && legalMenu.length > 0 && (
-            <nav aria-label="Legal">
-              <ul className="flex gap-5">
-                {legalMenu.map((item) =>
-                  item.url ? (
-                    <li key={item.label}>
-                      <Link to={item.url} className="transition hover:text-teal-400">
-                        {item.label}
-                      </Link>
-                    </li>
-                  ) : null,
-                )}
-              </ul>
-            </nav>
-          )}
+          <nav aria-label="Legal">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {(legalMenu ?? []).map((item) =>
+                item.url ? (
+                  <li key={item.label}>
+                    <Link to={item.url} className="transition hover:text-teal-400">
+                      {item.label}
+                    </Link>
+                  </li>
+                ) : null,
+              )}
+              <li>
+                <Link to="/help" className="transition hover:text-teal-400">Help centre</Link>
+              </li>
+              <li>
+                <Link to="/portal" className="transition hover:text-teal-400">Customer login</Link>
+              </li>
+              {settings?.['cookies.banner'] !== false && (
+                <li>
+                  <button type="button" onClick={openConsentNotice} className="transition hover:text-teal-400">
+                    {t('cookies.settings')}
+                  </button>
+                </li>
+              )}
+            </ul>
+          </nav>
         </div>
       </div>
     </footer>

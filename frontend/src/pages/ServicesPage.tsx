@@ -6,11 +6,12 @@ import { Reveal } from '@/components/motion/Reveal'
 import { Seo } from '@/components/seo/Seo'
 import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/states/States'
 import { ProcessTimeline } from '@/features/home/HomeSections'
-import { useServices } from '@/lib/queries'
+import { useServices, useDemoHref } from '@/lib/queries'
 import { useText } from '@/lib/siteTexts'
 
 export function ServicesPage() {
   const t = useText()
+  const demoHref = useDemoHref()
   const { data: services, isPending, isError, refetch } = useServices()
 
   return (
@@ -54,7 +55,7 @@ export function ServicesPage() {
       <CtaBand
         title={t('services.cta.title')}
         text={t('services.cta.text')}
-        button={{ label: t('services.cta.button'), url: '/request-a-quote' }}
+        button={{ label: t('services.cta.button'), url: demoHref }}
       />
     </>
   )

@@ -20,7 +20,8 @@ function Group({ title, subtitle, children }: { title: string; subtitle?: string
 /** Company details, contact, SEO defaults, notification emails and privacy retention. */
 export function SettingsPage() {
   const qc = useQueryClient()
-  const { data: server, isPending } = useQuery({ queryKey: ['admin', 'settings'], queryFn: () => api.get<{ data: Settings }>('/admin/settings').then((r) => r.data) })
+  const { data: response, isPending } = useQuery({ queryKey: ['admin', 'settings'], queryFn: () => api.get<{ data: Settings; meta?: { sms_configured?: boolean; payments_configured?: boolean } }>('/admin/settings') })
+  const server = response?.data
   const [edits, setEdits] = useState<Settings>({})
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const [message, setMessage] = useState<string | null>(null)
@@ -39,7 +40,7 @@ export function SettingsPage() {
         const [group, name] = k.split('.') as [string, string]
         body[group] = { ...(body[group] ?? {}), [name]: v === '' ? null : v }
       }
-      return api.put<{ data: Settings }>('/admin/settings', body).then((r) => r.data)
+      return api.put<{ data: Settings; meta?: { sms_configured?: boolean; payments_configured?: boolean } }>('/admin/settings', body)
     },
     onSuccess: (data) => {
       qc.setQueryData(['admin', 'settings'], data)
@@ -80,6 +81,36 @@ export function SettingsPage() {
       {err(k) && <p className="mt-1.5 text-sm text-danger">{err(k)}</p>}
     </div>
   )
+
+  const toggle = (k: string, label: string, help: string) => (
+    <label htmlFor={k} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-4 md:col-span-2">
+      <input id={k} type="checkbox" checked={s[k] === true} onChange={(e) => set(k, e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-teal-600" />
+      <span>
+        <span className="block text-sm font-semibold text-navy-800">{label}</span>
+        <span className="block text-sm text-muted">{help}</span>
+      </span>
+    </label>
+  )
+
+  const textarea = (k: string, label: string, help: string) => (
+    <div className="md:col-span-2">
+      <FieldLabel htmlFor={k} label={label} count={tr(k).length} max={1000} />
+      <textarea id={k} rows={3} value={tr(k)} onChange={(e) => set(k, { ...((s[k] as object) ?? {}), en: e.target.value })} aria-invalid={!!err(k)} className={inputCls} />
+      <Help text={help} />
+      {err(k) && <p className="mt-1.5 text-sm text-danger">{err(k)}</p>}
+    </div>
+  )
+
+  const phones = (k: string, label: string, help: string) => (
+    <div className="md:col-span-2">
+      <FieldLabel htmlFor={k} label={label} />
+      <input id={k} value={((s[k] as string[] | null) ?? []).join(', ')} onChange={(e) => set(k, e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} placeholder="+94 77 123 4567" className={inputCls} />
+      <Help text={help} />
+      {err(k) && <p className="mt-1.5 text-sm text-danger">{err(k)}</p>}
+    </div>
+  )
+
+  const smsReady = response?.meta?.sms_configured === true
 
   const social = ((s['social.links'] as { label: string; url: string }[] | null) ?? [])
 
@@ -128,6 +159,91 @@ export function SettingsPage() {
         <Group title="Email notifications" subtitle="Who receives website submissions.">
           {emails('notifications.enquiry_recipients', 'Enquiries and quote requests', 'Separate addresses with commas. Up to 5.')}
           {emails('notifications.application_recipients', 'Job applications', 'Usually HR only.')}
+        </Group>
+        <Group title="WhatsApp button" subtitle="The green chat button in the corner of every website page.">
+          {toggle('whatsapp.enabled', 'Show the WhatsApp button', 'Uses the WhatsApp number above, or the phone number when it is empty.')}
+          {textarea('whatsapp.message', 'Starting message', 'Typed in for the visitor when WhatsApp opens. They can change it before sending.')}
+        </Group>
+        <Group title="SMS alerts" subtitle="A text message to staff phones for every new message, demo request or job application.">
+          {!smsReady && (
+            <div className="md:col-span-2">
+              <Alert tone="info">SMS is not connected yet. Create an account at notify.lk, then add the keys (NOTIFYLK_USER_ID, NOTIFYLK_API_KEY, NOTIFYLK_SENDER_ID) and SMS_DRIVER=notifylk to the server’s .env file.</Alert>
+            </div>
+          )}
+          {toggle('sms.enabled', 'Send SMS alerts', 'Email alerts are always sent as well.')}
+          {phones('sms.recipients', 'Staff phone numbers', 'Separate numbers with commas. Up to 5.')}
+        </Group>
+        <Group title="Customer portal" subtitle="Payments and support for customers who sign in at dio.lk/portal.">
+          {response?.meta?.payments_configured ? (
+            <div className="md:col-span-2"><Alert tone="success">Online card payments (PayHere) are connected.</Alert></div>
+          ) : (
+            <div className="md:col-span-2"><Alert tone="info">Online card payments are not connected yet. Create a PayHere merchant account, then add PAYHERE_MERCHANT_ID and PAYHERE_MERCHANT_SECRET to the server’s .env file. Until then, customers see the bank details below.</Alert></div>
+          )}
+          {textarea('payments.bank_details', 'Bank transfer details (shown on invoices)', 'Bank, branch, account name and number. Customers see this in the portal.')}
+          {emails('notifications.support_recipients', 'Support ticket emails go to', 'Separate addresses with commas. Empty = the enquiry addresses above.')}
+        </Group>
+        <Group title="Customer emails" subtitle="The automatic “we received it” email sent to visitors. Leave empty to use the built-in wording.">
+          {textarea('emails.reply_message', 'Reply to messages and demo requests', 'Example: Thank you for contacting DIO Solutions. Our team will call you within one working day.')}
+          {textarea('emails.reply_application', 'Reply to job applications', 'Example: Thank you for applying. We will contact shortlisted candidates within two weeks.')}
+        </Group>
+        <Group title="Demo booking" subtitle="When customers can book a demo on the website calendar (Sri Lanka time).">
+          {toggle('booking.enabled', 'Let customers book a demo online', 'When off, “Book a demo” buttons open the quote form instead.')}
+          <fieldset className="md:col-span-2">
+            <legend className="mb-2 text-sm font-semibold text-navy-800">Working days</legend>
+            <div className="flex flex-wrap gap-2">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => {
+                const days = (s['booking.days'] as number[] | undefined) ?? []
+                const on = days.includes(i + 1)
+                return (
+                  <label key={d} className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-semibold ${on ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-line text-muted'}`}>
+                    <input type="checkbox" className="sr-only" checked={on} onChange={(e) => set('booking.days', e.target.checked ? [...days, i + 1].sort() : days.filter((x) => x !== i + 1))} />
+                    {d}
+                  </label>
+                )
+              })}
+            </div>
+            {err('booking.days') && <p className="mt-1.5 text-sm text-danger">{err('booking.days')}</p>}
+          </fieldset>
+          {input('booking.start', 'First demo starts at', { type: 'time' })}
+          {input('booking.end', 'Last demo ends by', { type: 'time' })}
+          <div>
+            <FieldLabel htmlFor="booking.slot_minutes" label="Demo length" />
+            <select id="booking.slot_minutes" value={String(s['booking.slot_minutes'] ?? 60)} onChange={(e) => set('booking.slot_minutes', Number(e.target.value))} className={inputCls}>
+              {[15, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} minutes</option>)}
+            </select>
+          </div>
+          {input('booking.min_notice_hours', 'Minimum notice (hours)', { type: 'number', help: 'e.g. 24 = customers cannot book for the next 24 hours.' })}
+          {input('booking.max_days_ahead', 'Book up to (days ahead)', { type: 'number' })}
+          <div className="md:col-span-2">
+            <FieldLabel htmlFor="booking.blocked_dates" label="Closed dates (holidays)" />
+            <input
+              id="booking.blocked_dates"
+              placeholder="2026-12-25, 2027-01-01"
+              value={((s['booking.blocked_dates'] as string[] | null) ?? []).join(', ')}
+              onChange={(e) => set('booking.blocked_dates', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))}
+              className={inputCls}
+            />
+            <Help text="Dates as YYYY-MM-DD, separated by commas. No demos are offered on these days." />
+            {err('booking.blocked_dates') && <p className="mt-1.5 text-sm text-danger">{err('booking.blocked_dates')}</p>}
+          </div>
+        </Group>
+        <Group title="Website features">
+          {toggle('analytics.enabled', 'Count visitors (Statistics page)', 'Anonymous and without cookies. Nothing that identifies a person is saved.')}
+          {toggle('cookies.banner', 'Show the cookie notice', 'Asks visitors whether videos and chat from other companies may set cookies.')}
+          {toggle('menus.auto_careers', 'Add “Careers” to the top menu automatically', 'Shown only while at least one job is open.')}
+          {(['si', 'ta'] as const).map((code) => {
+            const locales = (s['general.locales'] as string[] | undefined) ?? ['en']
+            const label = code === 'si' ? 'Sinhala (සිංහල)' : 'Tamil (தமிழ்)'
+            return (
+              <label key={code} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-4 md:col-span-2">
+                <input type="checkbox" checked={locales.includes(code)} onChange={(e) => set('general.locales', e.target.checked ? [...new Set(['en', ...locales, code])] : locales.filter((l) => l !== code))} className="mt-0.5 size-5 shrink-0 accent-teal-600" />
+                <span>
+                  <span className="block text-sm font-semibold text-navy-800">Offer the website in {label}</span>
+                  <span className="block text-sm text-muted">Adds a language button. Translate first in Translations and Website texts — anything not translated shows in English.</span>
+                </span>
+              </label>
+            )
+          })}
         </Group>
         <Group title="Privacy" subtitle="Old submissions are deleted automatically after these periods.">
           {input('privacy.retention_months_enquiries', 'Keep enquiries (months)', { type: 'number' })}

@@ -2,8 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Booking;
+use App\Models\BrochureRequest;
 use App\Models\ContactEnquiry;
 use App\Models\JobApplication;
+use App\Models\Lead;
 use App\Models\QuoteRequest;
 use App\Models\SiteSetting;
 use App\Services\Submissions\PrivateFileStore;
@@ -31,7 +34,22 @@ class PruneExpiredSubmissions extends Command
             'contact_enquiries' => $this->prune(ContactEnquiry::query(), $enquiryMonths),
             'quote_requests' => $this->prune(QuoteRequest::query(), $enquiryMonths, 'attachment_path'),
             'job_applications' => $this->prune(JobApplication::query(), $applicationMonths, 'cv_path'),
+            'brochure_requests' => BrochureRequest::where('created_at', '<', now()->subMonths($enquiryMonths))
+                ->orWhere(fn (Builder $q) => $q->where('is_spam', true)->where('created_at', '<', now()->subDays(30)))->delete(),
+            'bookings' => Booking::where('starts_at', '<', now()->subMonths($enquiryMonths))->delete(),
         ];
+        // A lead with no activity for the whole retention period is removed with its notes.
+        $staleLeads = Lead::where(fn (Builder $q) => $q->where('last_activity_at', '<', now()->subMonths($enquiryMonths))
+            ->orWhere(fn (Builder $w) => $w->whereNull('last_activity_at')->where('updated_at', '<', now()->subMonths($enquiryMonths))))
+            ->where('updated_at', '<', now()->subMonths($enquiryMonths));
+        $counts['leads'] = 0;
+        $staleLeads->chunkById(200, function ($leads) use (&$counts) {
+            foreach ($leads as $lead) {
+                $lead->notes()->delete();
+                $lead->delete();
+                $counts['leads']++;
+            }
+        });
 
         $total = array_sum($counts);
         if ($total > 0) {

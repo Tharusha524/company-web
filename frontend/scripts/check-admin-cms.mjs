@@ -80,7 +80,8 @@ try {
   // Inbox: status + note
   await page.goto(`${base}/admin/inbox/enquiries`)
   await page.getByRole('link', { name: /CMS Check Visitor/ }).click()
-  await page.getByLabel('Status').selectOption('in_progress')
+  await page.waitForURL(/\/admin\/inbox\/enquiries\/\d+/)
+  await page.getByRole('combobox', { name: 'Status' }).selectOption('in_progress')
   await page.getByText('In progress', { exact: false }).first().waitFor()
   await page.getByLabel('Add a note').fill('Called the customer — visit booked.')
   await page.getByRole('button', { name: 'Add note' }).click()

@@ -46,7 +46,7 @@ export function useSubmission<T extends FieldValues>(path: string, setError: Use
       setFormError(null)
       const tokenValue = token.data ?? (await token.refetch()).data
       if (!tokenValue) throw new Error('token')
-      return api.post<{ message: string }>(path, toFormData({ ...values, form_token: tokenValue }))
+      return api.post<{ message: string; data?: unknown }>(path, toFormData({ ...values, form_token: tokenValue }))
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['form-token'] }),
     onError: (error) => {
@@ -68,5 +68,5 @@ export function useSubmission<T extends FieldValues>(path: string, setError: Use
     },
   })
 
-  return { submit: mutation.mutateAsync, isPending: mutation.isPending, success: mutation.data?.message ?? null, formError, tokenReady: !!token.data }
+  return { submit: mutation.mutateAsync, isPending: mutation.isPending, success: mutation.data?.message ?? null, result: mutation.data?.data, formError, tokenReady: !!token.data }
 }

@@ -22,12 +22,26 @@ function initial(schema: CollectionSchema, row?: Row): Record<string, unknown> {
   for (const f of schema.fields) {
     const raw = row?.[f.name]
     if (f.translatable) v[f.name] = { en: (raw as { en?: string } | undefined)?.en ?? '' }
-    else if (f.kind === 'checkbox') v[f.name] = raw ?? (f.name === 'is_active')
+    else if (f.kind === 'checkbox') v[f.name] = raw ?? f.default ?? (f.name === 'is_active')
     else if (f.kind === 'links') v[f.name] = raw ?? []
     else if (f.kind === 'select') v[f.name] = String(raw ?? f.options?.[0]?.value ?? '')
     else v[f.name] = raw ?? (f.kind === 'number' ? 0 : f.kind === 'media' ? null : '')
   }
   return v
+}
+
+/** Choose one product (for pricing plans). */
+function ProductSelect({ id, value, onChange }: { id: string; value: number | ''; onChange: (v: unknown) => void }) {
+  const { data = [] } = useQuery({
+    queryKey: ['admin', 'content', 'products', 'options'],
+    queryFn: () => api.get<{ data: { id: number; title: string }[] }>('/admin/content/products?per_page=100').then((r) => r.data),
+  })
+  return (
+    <select id={id} value={String(value ?? '')} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : '')} className={inputCls}>
+      <option value="">Choose a product…</option>
+      {data.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+    </select>
+  )
 }
 
 function FieldControl({ field, value, onChange, preview, onPreview, error }: { field: CField; value: unknown; onChange: (v: unknown) => void; preview?: string | null; onPreview: (u: string | null) => void; error?: string }) {
@@ -54,6 +68,9 @@ function FieldControl({ field, value, onChange, preview, onPreview, error }: { f
       break
     case 'number':
       control = <input id={id} type="number" min={0} value={String(value ?? 0)} onChange={(e) => onChange(Number(e.target.value))} className={inputCls} />
+      break
+    case 'product':
+      control = <ProductSelect id={id} value={value as number | ''} onChange={onChange} />
       break
     case 'select':
       control = (

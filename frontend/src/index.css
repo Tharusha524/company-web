@@ -161,3 +161,19 @@
   background-clip: text;
   color: transparent;
 }
+
+/* Sinhala and Tamil: system fonts that have these scripts (Windows, Android, iPhone),
+   and a little more line height because the letters are taller. */
+html:lang(si) {
+  --font-sans: 'Inter Variable', 'Nirmala UI', 'Iskoola Pota', 'Noto Sans Sinhala', 'Sinhala Sangam MN', system-ui, sans-serif;
+  --font-display: 'Manrope Variable', 'Nirmala UI', 'Iskoola Pota', 'Noto Sans Sinhala', 'Sinhala Sangam MN', system-ui, sans-serif;
+}
+html:lang(ta) {
+  --font-sans: 'Inter Variable', 'Nirmala UI', 'Latha', 'Noto Sans Tamil', 'Tamil Sangam MN', system-ui, sans-serif;
+  --font-display: 'Manrope Variable', 'Nirmala UI', 'Latha', 'Noto Sans Tamil', 'Tamil Sangam MN', system-ui, sans-serif;
+}
+html:lang(si) :is(h1, h2, h3),
+html:lang(ta) :is(h1, h2, h3) {
+  line-height: 1.35;
+  letter-spacing: 0;
+}

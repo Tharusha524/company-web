@@ -2,6 +2,7 @@
 
 namespace App\Admin;
 
+use App\Models\HelpArticle;
 use App\Models\Industry;
 use App\Models\JobPosition;
 use App\Models\Post;
@@ -54,6 +55,8 @@ final class ContentTypes
                 titleField: 'name', publicPath: '/products',
                 rules: $publication + $seoPlain + [
                     'icon' => $icon, 'logo_id' => $media, 'image_id' => $media,
+                    // A PDF from the media library, downloadable after leaving contact details.
+                    'brochure_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where('mime_type', 'application/pdf')],
                     'product_category_id' => ['nullable', 'integer', 'exists:product_categories,id'],
                     'demo_url' => $url, 'video_url' => $url, 'docs_url' => $url,
                     'is_featured' => ['boolean'],
@@ -69,7 +72,7 @@ final class ContentTypes
                 ],
                 rich: ['body'],
                 relations: ['services' => Service::class, 'industries' => Industry::class, 'projects' => Project::class],
-                with: ['logo', 'image'],
+                with: ['logo', 'image', 'brochure'],
             ),
             'services' => new ContentType(
                 key: 'services', label: 'Services', model: Service::class, permission: 'services.manage',
@@ -127,6 +130,23 @@ final class ContentTypes
                 ],
                 relations: ['products' => Product::class, 'services' => Service::class, 'industries' => Industry::class],
                 with: ['coverImage'],
+            ),
+            'help' => new ContentType(
+                key: 'help', label: 'Help articles', model: HelpArticle::class, permission: 'help.manage',
+                titleField: 'title', publicPath: '/help',
+                rules: $publication + $seoPlain + [
+                    'product_id' => ['nullable', 'integer', 'exists:products,id'],
+                    'video_url' => $url,
+                    'is_featured' => ['boolean'],
+                ],
+                translatable: $seo + [
+                    'title' => ['required', 'string', 'max:191'],
+                    'summary' => $text(500),
+                    'body' => $text(200000),
+                ],
+                rich: ['body'],
+                relations: [],
+                with: ['product:id,name'],
             ),
             'posts' => new ContentType(
                 key: 'posts', label: 'Insights', model: Post::class, permission: 'posts.manage',

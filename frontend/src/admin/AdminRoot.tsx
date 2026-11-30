@@ -9,14 +9,23 @@ import { CategoriesPage, CollectionPage } from './collections/CollectionPage'
 import { ContentEditor } from './content/ContentEditor'
 import { ContentListPage } from './content/ContentList'
 import { DashboardPage } from './dashboard/DashboardPage'
+import { StatisticsPage } from './dashboard/StatisticsPage'
+import { CustomerDetailPage } from './portal/CustomerDetailPage'
+import { CustomersPage } from './portal/CustomersPage'
+import { SupportListPage, TicketPage } from './portal/SupportPages'
+import { BookingsPage } from './sales/BookingsPage'
+import { PipelinePage } from './sales/PipelinePage'
+import { QuizPage } from './sales/QuizPage'
 import { InboxDetail } from './inbox/InboxDetail'
 import { InboxList } from './inbox/InboxList'
 import { MediaLibraryPage } from './media/MediaLibrary'
 import { PageEditor, PagesList } from './pages/PageEditor'
 import { ActivityPage } from './site/ActivityPage'
+import { BackupsPage } from './site/BackupsPage'
 import { MenusPage } from './site/MenusPage'
 import { SettingsPage } from './site/SettingsPage'
 import { SiteTextsPage } from './site/SiteTextsPage'
+import { TranslationsPage } from './site/TranslationsPage'
 import { UsersPage } from './site/UsersPage'
 import { AdminLayout } from './layout/AdminLayout'
 import { Card } from './ui/AdminUi'
@@ -73,6 +82,15 @@ export function AdminRoot() {
         <AdminLayout user={user}>
           <Routes>
             <Route index element={<DashboardPage name={user.name} />} />
+            <Route path="statistics" element={<StatisticsPage />} />
+            <Route path="pipeline" element={<PipelinePage user={user} />} />
+            <Route path="bookings" element={<BookingsPage user={user} />} />
+            <Route path="quiz" element={<QuizPage />} />
+            <Route path="customers" element={<CustomersPage />} />
+            <Route path="customers/:id" element={<CustomerDetailPage />} />
+            <Route path="support" element={<SupportListPage />} />
+            <Route path="support/:id" element={<TicketPage user={user} />} />
+            <Route path="backups" element={<BackupsPage />} />
             <Route path="inbox/:type" element={<InboxList user={user} />} />
             <Route path="inbox/:type/:id" element={<InboxDetail user={user} />} />
             <Route path="content/:type" element={<ContentListPage />} />
@@ -86,6 +104,7 @@ export function AdminRoot() {
             <Route path="menus" element={<MenusPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="texts" element={<SiteTextsPage />} />
+            <Route path="translations" element={<TranslationsPage />} />
             <Route path="users" element={<UsersPage user={user} />} />
             <Route path="activity" element={<ActivityPage />} />
             <Route path="login" element={<Navigate to="/admin" replace />} />

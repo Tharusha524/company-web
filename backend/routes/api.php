@@ -1,23 +1,37 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\ActivityLogController;
+use App\Http\Controllers\Api\V1\Admin\AnalyticsController;
+use App\Http\Controllers\Api\V1\Admin\BackupController;
+use App\Http\Controllers\Api\V1\Admin\BookingsController;
 use App\Http\Controllers\Api\V1\Admin\CollectionController;
 use App\Http\Controllers\Api\V1\Admin\ContentController;
+use App\Http\Controllers\Api\V1\Admin\CustomersController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\InboxController;
+use App\Http\Controllers\Api\V1\Admin\LeadsController;
 use App\Http\Controllers\Api\V1\Admin\MeController;
 use App\Http\Controllers\Api\V1\Admin\MediaController;
 use App\Http\Controllers\Api\V1\Admin\MenusController;
 use App\Http\Controllers\Api\V1\Admin\PagesController;
 use App\Http\Controllers\Api\V1\Admin\ProductGalleryController;
+use App\Http\Controllers\Api\V1\Admin\QuizController;
 use App\Http\Controllers\Api\V1\Admin\SettingsController;
 use App\Http\Controllers\Api\V1\Admin\SiteTextsController;
+use App\Http\Controllers\Api\V1\Admin\TicketsController;
+use App\Http\Controllers\Api\V1\Admin\TranslationsController;
 use App\Http\Controllers\Api\V1\Admin\UsersController;
 use App\Http\Controllers\Api\V1\FormController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\HelpController;
+use App\Http\Controllers\Api\V1\PaymentNotifyController;
+use App\Http\Controllers\Api\V1\Portal\PortalAuthController;
+use App\Http\Controllers\Api\V1\Portal\PortalController;
 use App\Http\Controllers\Api\V1\PublicContentController as Content;
 use App\Http\Controllers\Api\V1\RedirectLookupController;
+use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\TrackController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -53,9 +67,51 @@ Route::middleware(['throttle:public-api', 'locale'])->group(function () {
     Route::get('/careers', [Content::class, 'careers']);
     Route::get('/careers/{slug}', [Content::class, 'career']);
 
+    Route::get('/plans', [SalesController::class, 'plans']);
+    Route::get('/help', [HelpController::class, 'index']);
+    Route::get('/help/{slug}', [HelpController::class, 'show']);
     Route::get('/search', SearchController::class);
     Route::get('/redirect', RedirectLookupController::class);
 });
+
+/* Demo booking calendar (not cached: free slots change). The token is the customer's private link. */
+Route::get('/booking/slots', [SalesController::class, 'slots'])->middleware('throttle:public-api');
+Route::get('/bookings/{token}', [SalesController::class, 'showBooking'])->middleware('throttle:30,1');
+Route::post('/bookings/{token}/cancel', [SalesController::class, 'cancelBooking'])->middleware('throttle:10,1');
+
+/* PayHere payment notification (server to server, signature checked). */
+Route::post('/payments/payhere/notify', PaymentNotifyController::class)->middleware('throttle:60,1');
+
+/* Customer portal — separate customer accounts (guard "customer"), session cookies like the admin. */
+Route::prefix('portal')->middleware('stateful')->group(function () {
+    Route::post('/login', [PortalAuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/forgot-password', [PortalAuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+    Route::post('/reset-password', [PortalAuthController::class, 'resetPassword'])->middleware('throttle:10,1');
+
+    Route::middleware(['auth:customer', 'customer.active'])->group(function () {
+        Route::get('/me', [PortalAuthController::class, 'me']);
+        Route::post('/logout', [PortalAuthController::class, 'logout']);
+        Route::post('/password', [PortalAuthController::class, 'changePassword'])->middleware('throttle:10,1');
+        Route::get('/dashboard', [PortalController::class, 'dashboard']);
+        Route::get('/systems', [PortalController::class, 'systems']);
+        Route::get('/documents', [PortalController::class, 'documents']);
+        Route::get('/documents/{id}/download', [PortalController::class, 'downloadDocument'])->whereNumber('id');
+        Route::get('/invoices', [PortalController::class, 'invoices']);
+        Route::post('/invoices/{id}/pay', [PortalController::class, 'pay'])->whereNumber('id');
+        Route::get('/tickets', [PortalController::class, 'tickets']);
+        Route::post('/tickets', [PortalController::class, 'createTicket'])->middleware('throttle:10,1');
+        Route::get('/tickets/{id}', [PortalController::class, 'showTicket'])->whereNumber('id');
+        Route::post('/tickets/{id}/reply', [PortalController::class, 'replyTicket'])->whereNumber('id')->middleware('throttle:20,1');
+        Route::post('/tickets/{id}/close', [PortalController::class, 'closeTicket'])->whereNumber('id');
+        Route::get('/tickets/{id}/messages/{messageId}/attachment', [PortalController::class, 'ticketAttachment'])->whereNumber(['id', 'messageId']);
+        Route::get('/trainings', [PortalController::class, 'trainings']);
+        Route::post('/trainings', [PortalController::class, 'bookTraining'])->middleware('throttle:10,1');
+        Route::post('/trainings/{id}/cancel', [PortalController::class, 'cancelTraining'])->whereNumber('id');
+    });
+});
+
+/* Anonymous page-view counter (no cookies). */
+Route::post('/track', TrackController::class)->middleware('throttle:120,1');
 
 /* Public forms — token first (time trap), then submit. Strict rate limits. */
 Route::get('/forms/token', [FormController::class, 'token'])->middleware('throttle:public-api');
@@ -63,6 +119,8 @@ Route::middleware(['stateful', 'throttle:forms'])->group(function () {
     Route::post('/contact', [FormController::class, 'contact']);
     Route::post('/quote-requests', [FormController::class, 'quote']);
     Route::post('/careers/{slug}/apply', [FormController::class, 'apply']);
+    Route::post('/bookings', [SalesController::class, 'book']);
+    Route::post('/products/{slug}/brochure', [SalesController::class, 'brochure']);
 });
 
 /* Admin API */
@@ -73,6 +131,8 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
     Route::middleware('2fa.required')->group(function () {
         Route::get('/activity-logs', [ActivityLogController::class, 'index']);
         Route::get('/dashboard', DashboardController::class);
+        Route::get('/analytics', AnalyticsController::class);
+        Route::post('/backups/{kind}', [BackupController::class, 'download'])->where('kind', 'database|files')->middleware('throttle:5,1');
         Route::get('/users/options', [DashboardController::class, 'userOptions']);
 
         // Generic content editing: products, services, industries, projects, posts, jobs
@@ -102,7 +162,7 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
         Route::post('/users/{id}/password-link', [UsersController::class, 'sendPasswordLink'])->whereNumber('id')->middleware('throttle:10,1');
 
         // Simple lists: team, testimonials, clients, categories, tags, redirects
-        Route::prefix('collections/{type}')->where(['type' => 'team|clients|testimonials|product-categories|service-categories|project-categories|post-categories|tags|redirects', 'id' => '[0-9]+'])->group(function () {
+        Route::prefix('collections/{type}')->where(['type' => 'team|clients|testimonials|plans|product-categories|service-categories|project-categories|post-categories|tags|redirects', 'id' => '[0-9]+'])->group(function () {
             Route::get('/', [CollectionController::class, 'index']);
             Route::post('/', [CollectionController::class, 'store']);
             Route::put('/{id}', [CollectionController::class, 'update']);
@@ -121,11 +181,43 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
             Route::delete('/{id}', [InboxController::class, 'destroy']);
         });
 
+        // Customer portal accounts and the support desk
+        Route::get('/customers', [CustomersController::class, 'index']);
+        Route::post('/customers', [CustomersController::class, 'store'])->middleware('throttle:30,1');
+        Route::get('/customers/{id}', [CustomersController::class, 'show'])->whereNumber('id');
+        Route::put('/customers/{id}', [CustomersController::class, 'update'])->whereNumber('id');
+        Route::post('/customers/{id}/invite', [CustomersController::class, 'invite'])->whereNumber('id')->middleware('throttle:10,1');
+        Route::post('/customers/{id}/systems', [CustomersController::class, 'saveSystem'])->whereNumber('id');
+        Route::put('/customers/{id}/systems/{systemId}', [CustomersController::class, 'saveSystem'])->whereNumber(['id', 'systemId']);
+        Route::delete('/customers/{id}/systems/{systemId}', [CustomersController::class, 'deleteSystem'])->whereNumber(['id', 'systemId']);
+        Route::post('/customers/{id}/documents', [CustomersController::class, 'uploadDocument'])->whereNumber('id')->middleware('throttle:30,1');
+        Route::get('/customers/{id}/documents/{docId}', [CustomersController::class, 'downloadDocument'])->whereNumber(['id', 'docId']);
+        Route::delete('/customers/{id}/documents/{docId}', [CustomersController::class, 'deleteDocument'])->whereNumber(['id', 'docId']);
+        Route::post('/customers/{id}/invoices', [CustomersController::class, 'createInvoice'])->whereNumber('id');
+        Route::patch('/customers/{id}/invoices/{invoiceId}', [CustomersController::class, 'updateInvoice'])->whereNumber(['id', 'invoiceId']);
+        Route::get('/tickets', [TicketsController::class, 'index']);
+        Route::get('/tickets/{id}', [TicketsController::class, 'show'])->whereNumber('id');
+        Route::post('/tickets/{id}/reply', [TicketsController::class, 'reply'])->whereNumber('id');
+        Route::patch('/tickets/{id}', [TicketsController::class, 'update'])->whereNumber('id');
+        Route::get('/tickets/{id}/messages/{messageId}/attachment', [TicketsController::class, 'attachment'])->whereNumber(['id', 'messageId']);
+
+        // Sales pipeline, bookings and the product finder quiz
+        Route::get('/leads', [LeadsController::class, 'index']);
+        Route::get('/leads/{id}', [LeadsController::class, 'show'])->whereNumber('id');
+        Route::patch('/leads/{id}', [LeadsController::class, 'update'])->whereNumber('id');
+        Route::post('/leads/{id}/notes', [LeadsController::class, 'addNote'])->whereNumber('id');
+        Route::get('/bookings', [BookingsController::class, 'index']);
+        Route::patch('/bookings/{id}', [BookingsController::class, 'update'])->whereNumber('id');
+        Route::get('/quiz', [QuizController::class, 'show']);
+        Route::put('/quiz', [QuizController::class, 'update']);
+
         // Product screenshots (product page gallery) and website wording
         Route::get('/products/{id}/gallery', [ProductGalleryController::class, 'show'])->whereNumber('id');
         Route::put('/products/{id}/gallery', [ProductGalleryController::class, 'update'])->whereNumber('id');
         Route::get('/site-texts', [SiteTextsController::class, 'index']);
         Route::put('/site-texts', [SiteTextsController::class, 'update']);
+        Route::get('/translations', [TranslationsController::class, 'index']);
+        Route::put('/translations', [TranslationsController::class, 'update']);
 
         Route::get('/media', [MediaController::class, 'index']);
         Route::post('/media', [MediaController::class, 'store'])->middleware('throttle:60,1');

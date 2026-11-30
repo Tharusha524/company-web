@@ -1,7 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query'
 import {
   Activity,
+  BarChart3,
   Briefcase,
+  LifeBuoy,
+  BookOpen,
+  Contact,
+  Languages,
+  CalendarDays,
+  CircleHelp,
+  KanbanSquare,
+  BadgeDollarSign,
+  DatabaseBackup,
   Building2,
   ExternalLink,
   FileStack,
@@ -43,7 +53,24 @@ interface NavItem {
 const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: 'Overview',
-    items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.view' }],
+    items: [
+      { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
+      { to: '/admin/statistics', label: 'Statistics', icon: BarChart3, permission: 'analytics.view' },
+    ],
+  },
+  {
+    group: 'Sales',
+    items: [
+      { to: '/admin/pipeline', label: 'Sales pipeline', icon: KanbanSquare, permission: 'enquiries.view' },
+      { to: '/admin/bookings', label: 'Bookings', icon: CalendarDays, permission: 'enquiries.view' },
+    ],
+  },
+  {
+    group: 'Customers',
+    items: [
+      { to: '/admin/customers', label: 'Customers', icon: Contact, permission: 'customers.manage' },
+      { to: '/admin/support', label: 'Support tickets', icon: LifeBuoy, permission: 'support.manage' },
+    ],
   },
   {
     group: 'Inbox',
@@ -62,9 +89,11 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { to: '/admin/content/projects', label: 'Projects', icon: FileText, permission: 'projects.manage' },
       { to: '/admin/content/posts', label: 'Insights', icon: Newspaper, permission: 'posts.manage' },
       { to: '/admin/content/jobs', label: 'Job positions', icon: Briefcase, permission: 'careers.manage' },
+      { to: '/admin/content/help', label: 'Help articles', icon: BookOpen, permission: 'help.manage' },
       { to: '/admin/lists/team', label: 'Team', icon: UserRound, permission: 'team.manage' },
       { to: '/admin/lists/testimonials', label: 'Testimonials', icon: Quote, permission: 'testimonials.manage' },
       { to: '/admin/lists/clients', label: 'Clients', icon: Handshake, permission: 'clients.manage' },
+      { to: '/admin/lists/plans', label: 'Pricing plans', icon: BadgeDollarSign, permission: 'products.manage' },
       { to: '/admin/categories', label: 'Categories', icon: Tags, permission: 'products.manage' },
       { to: '/admin/media', label: 'Media library', icon: Image, permission: 'media.manage' },
     ],
@@ -74,6 +103,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin/pages', label: 'Pages', icon: FileStack, permission: 'pages.manage' },
       { to: '/admin/texts', label: 'Website texts', icon: Type, permission: 'pages.manage' },
+      { to: '/admin/translations', label: 'Translations', icon: Languages, permission: 'pages.manage' },
+      { to: '/admin/quiz', label: 'Product finder', icon: CircleHelp, permission: 'products.manage' },
       { to: '/admin/menus', label: 'Menus', icon: ListTree, permission: 'menus.manage' },
       { to: '/admin/lists/redirects', label: 'Redirects', icon: Shuffle, permission: 'seo.manage' },
       { to: '/admin/settings', label: 'Settings', icon: Settings, permission: 'settings.manage' },
@@ -84,6 +115,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin/users', label: 'Users & roles', icon: Users, permission: 'users.manage' },
       { to: '/admin/activity', label: 'Activity log', icon: Activity, permission: 'activity.view' },
+      { to: '/admin/backups', label: 'Backups', icon: DatabaseBackup, permission: 'backups.manage' },
     ],
   },
 ]

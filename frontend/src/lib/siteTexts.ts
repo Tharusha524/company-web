@@ -33,6 +33,11 @@ const CAREERS = 'Careers'
 const CONTACT = 'Contact page'
 const QUOTE = 'Request a quote page'
 const SHARED = 'Shared parts (footer, call-to-action, messages)'
+const NOTICES = 'Buttons and notices (WhatsApp, cookies, menu)'
+const BOOKING = 'Book a demo (calendar)'
+const PRICING = 'Pricing page'
+const FINDER = 'Product finder quiz'
+const EXTRAS = 'Product page extras (video, brochure, prices)'
 
 export const TEXTS = {
   'home.process.hint': t(HOME, 'Hint under “How we work” (large screens)', 'Scroll to continue'),
@@ -333,6 +338,66 @@ export const TEXTS = {
     'Please refresh the page. If the problem continues, contact us and we will help you.',
     true,
   ),
+
+  'whatsapp.label': t(NOTICES, 'WhatsApp button label', 'Chat on WhatsApp'),
+  'nav.careers': t(NOTICES, 'Automatic “Careers” menu item', 'Careers'),
+  'cookies.title': t(NOTICES, 'Cookie notice: heading', 'Your privacy'),
+  'cookies.text': t(
+    NOTICES,
+    'Cookie notice: text',
+    'We count visits anonymously, without cookies. Videos and chat from other companies may set cookies — allow them?',
+    true,
+  ),
+  'cookies.accept': t(NOTICES, 'Cookie notice: allow button', 'Allow all'),
+  'cookies.necessary': t(NOTICES, 'Cookie notice: decline button', 'Only necessary'),
+  'cookies.policy': t(NOTICES, 'Cookie notice: policy link', 'Cookie policy'),
+  'cookies.settings': t(NOTICES, 'Footer: reopen cookie choice', 'Cookie settings'),
+
+  'booking.seo.title': t(BOOKING, 'Browser tab / Google title', 'Book a free demo'),
+  'booking.hero.eyebrow': t(BOOKING, 'Top label', 'Free demo'),
+  'booking.hero.title': t(BOOKING, 'Main heading', 'Pick a time for your free demo'),
+  'booking.hero.text': t(
+    BOOKING,
+    'Intro text',
+    'Choose a day and time that suits you. We will show you the system online, by phone, or at your business.',
+    true,
+  ),
+  'booking.step.day': t(BOOKING, 'Step 1 heading', 'Choose a day'),
+  'booking.step.time': t(BOOKING, 'Step 2 heading', 'Choose a time'),
+  'booking.step.details': t(BOOKING, 'Step 3 heading', 'Your details'),
+  'booking.none': t(BOOKING, 'When no times are free', 'No free times right now. Please send us a quote request and we will call you.', true),
+  'booking.done.title': t(BOOKING, 'Booked: heading', 'You are booked in!'),
+  'booking.done.text': t(BOOKING, 'Booked: text', 'We have emailed you the details and a calendar invitation.', true),
+  'booking.quote.link': t(BOOKING, 'Link to the quote form', 'Prefer to send your requirements instead? Request a quote'),
+
+  'pricing.seo.title': t(PRICING, 'Browser tab / Google title', 'Pricing'),
+  'pricing.hero.eyebrow': t(PRICING, 'Top label', 'Pricing'),
+  'pricing.hero.title': t(PRICING, 'Main heading', 'Simple packages for every size of business'),
+  'pricing.hero.text': t(PRICING, 'Intro text', 'Prices are a guide. Every business is different — we confirm the final price after a free visit.', true),
+  'pricing.popular': t(PRICING, 'Label on the highlighted plan', 'Most popular'),
+  'pricing.choose': t(PRICING, 'Plan button', 'Get started'),
+  'pricing.empty': t(PRICING, 'When no prices are published', 'Prices are prepared for each business. Book a free demo and we will send you a quote.', true),
+  'pricing.note': t(PRICING, 'Small print under the plans', 'All prices exclude taxes. Hardware, installation and training are quoted separately.', true),
+
+  'finder.seo.title': t(FINDER, 'Browser tab / Google title', 'Which system fits my business?'),
+  'finder.hero.eyebrow': t(FINDER, 'Top label', '1-minute quiz'),
+  'finder.hero.title': t(FINDER, 'Main heading', 'Find the right system for your business'),
+  'finder.hero.text': t(FINDER, 'Intro text', 'Answer a few quick questions and we will suggest the best fit.', true),
+  'finder.result.title': t(FINDER, 'Result heading', 'Our recommendation for you'),
+  'finder.result.text': t(FINDER, 'Result text', 'Based on your answers, these systems fit your business best.', true),
+  'finder.restart': t(FINDER, 'Start again button', 'Start again'),
+  'finder.cta': t(FINDER, 'Link on the Products page', 'Not sure which one? Take the 1-minute quiz'),
+
+  'product.video.eyebrow': t(EXTRAS, 'Video label', 'See it in action'),
+  'product.video.title': t(EXTRAS, 'Video heading', 'Watch {name} in a short video'),
+  'product.video.consent': t(EXTRAS, 'Video: before loading', 'This video is hosted by YouTube, which may set cookies.', true),
+  'product.video.play': t(EXTRAS, 'Video: play button', 'Play video'),
+  'product.brochure.button': t(EXTRAS, 'Brochure button', 'Download brochure'),
+  'product.brochure.title': t(EXTRAS, 'Brochure form heading', 'Get the {name} brochure'),
+  'product.brochure.text': t(EXTRAS, 'Brochure form text', 'Leave your details and the PDF downloads straight away.', true),
+  'product.prices.eyebrow': t(EXTRAS, 'Prices label', 'Pricing'),
+  'product.prices.title': t(EXTRAS, 'Prices heading', '{name} packages'),
+  'product.prices.link': t(EXTRAS, 'Link to all prices', 'Compare all prices'),
 } satisfies Record<string, TextDef>
 
 export type TextKey = keyof typeof TEXTS

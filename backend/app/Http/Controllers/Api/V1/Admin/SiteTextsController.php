@@ -20,11 +20,19 @@ class SiteTextsController extends Controller
 {
     private const KEY = 'site.texts';
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         Gate::authorize('pages.manage');
+        $locale = $this->locale($request);
 
-        return response()->json(['data' => (object) ($this->setting()->value['en'] ?? [])]);
+        return response()->json(['data' => (object) ($this->setting()->value[$locale] ?? [])]);
+    }
+
+    private function locale(Request $request): string
+    {
+        $locale = $request->input('locale', $request->query('locale', 'en'));
+
+        return in_array($locale, ['en', 'si', 'ta'], true) ? $locale : 'en';
     }
 
     public function update(Request $request): JsonResponse
@@ -50,13 +58,14 @@ class SiteTextsController extends Controller
 
         $setting = $this->setting();
         $value = is_array($setting->value) ? $setting->value : [];
-        $before = $value['en'] ?? [];
-        $value['en'] = $clean;
+        $locale = $this->locale($request);
+        $before = $value[$locale] ?? [];
+        $value[$locale] = $clean;
         $setting->update(['value' => $value]);
 
         $changed = array_keys(array_diff_assoc($clean, $before) + array_diff_key($before, $clean));
         if ($changed) {
-            ActivityLogger::log('settings_updated', null, 'Website texts updated', ['keys' => array_slice($changed, 0, 50)]);
+            ActivityLogger::log('settings_updated', null, 'Website texts updated', ['locale' => $locale, 'keys' => array_slice($changed, 0, 50)]);
         }
 
         return response()->json(['data' => (object) $clean]);

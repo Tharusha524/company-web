@@ -8,6 +8,7 @@ import { DynamicIcon } from '@/components/ui/DynamicIcon'
 import { RichText } from '@/components/ui/RichText'
 import { useTeam } from '@/lib/queries'
 import { cta, list, text } from '@/lib/sections'
+import { DynamicForm } from '@/features/forms/DynamicForm'
 import type { Faq, PageSection } from '@/types/content'
 
 interface CardItem {
@@ -108,6 +109,22 @@ export function SectionRenderer({ sections, narrow = false }: { sections: PageSe
           }
           case 'team':
             return <TeamSection key={key} data={data} />
+          case 'form': {
+            const slug = text(data, 'form')
+            if (!slug) return null
+            return (
+              <section key={key} id={slug} className="scroll-mt-24 py-20">
+                <div className="mx-auto grid max-w-(--container-content) gap-12 px-6 lg:grid-cols-[1fr_1.6fr]">
+                  <SectionIntro eyebrow={text(data, 'eyebrow') ?? undefined} title={text(data, 'title') ?? ''} />
+                  <Reveal>
+                    <div className="rounded-[2rem] border border-white/10 bg-[#0f2236] p-6 sm:p-10">
+                      <DynamicForm slug={slug} showTitle={false} />
+                    </div>
+                  </Reveal>
+                </div>
+              </section>
+            )
+          }
           case 'cta': {
             const button = cta(data, 'button')
             return <CtaBand key={key} title={text(data, 'title') ?? undefined} text={text(data, 'text') ?? undefined} button={button ?? undefined} />

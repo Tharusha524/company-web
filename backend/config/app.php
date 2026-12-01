@@ -57,6 +57,12 @@ return [
     // Public website / admin SPA address (same domain in production). Used for password reset links.
     'frontend_url' => env('FRONTEND_URL', 'http://127.0.0.1:5173'),
 
+    // Secret for the setup/update page (/install?token=...). Empty = page switched off.
+    'deploy_token' => env('DEPLOY_TOKEN', ''),
+
+    // The built website page (copied here by scripts/package.mjs).
+    'spa_shell' => resource_path('spa/index.html'),
+
     // Super Admin and Administrator must enable two-factor authentication before using the admin API.
     'admin_require_2fa' => (bool) env('ADMIN_REQUIRE_2FA', true),
 
@@ -71,7 +77,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Sri Lanka time: bookings, schedules, emails and reports use it.
+    'timezone' => env('APP_TIMEZONE', 'Asia/Colombo'),
 
     /*
     |--------------------------------------------------------------------------

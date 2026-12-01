@@ -10,6 +10,7 @@ import { ContentEditor } from './content/ContentEditor'
 import { ContentListPage } from './content/ContentList'
 import { DashboardPage } from './dashboard/DashboardPage'
 import { StatisticsPage } from './dashboard/StatisticsPage'
+import { FormEditorPage, FormsListPage } from './forms/FormsPages'
 import { CustomerDetailPage } from './portal/CustomerDetailPage'
 import { CustomersPage } from './portal/CustomersPage'
 import { SupportListPage, TicketPage } from './portal/SupportPages'
@@ -86,6 +87,8 @@ export function AdminRoot() {
             <Route path="pipeline" element={<PipelinePage user={user} />} />
             <Route path="bookings" element={<BookingsPage user={user} />} />
             <Route path="quiz" element={<QuizPage />} />
+            <Route path="forms" element={<FormsListPage />} />
+            <Route path="forms/:id" element={<FormEditorPage />} />
             <Route path="customers" element={<CustomersPage />} />
             <Route path="customers/:id" element={<CustomerDetailPage />} />
             <Route path="support" element={<SupportListPage />} />

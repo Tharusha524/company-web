@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Booking;
 use App\Models\BrochureRequest;
 use App\Models\ContactEnquiry;
+use App\Models\FormSubmission;
 use App\Models\JobApplication;
 use App\Models\Lead;
 use App\Models\QuoteRequest;
@@ -37,6 +38,8 @@ class PruneExpiredSubmissions extends Command
             'brochure_requests' => BrochureRequest::where('created_at', '<', now()->subMonths($enquiryMonths))
                 ->orWhere(fn (Builder $q) => $q->where('is_spam', true)->where('created_at', '<', now()->subDays(30)))->delete(),
             'bookings' => Booking::where('starts_at', '<', now()->subMonths($enquiryMonths))->delete(),
+            'form_submissions' => FormSubmission::where('created_at', '<', now()->subMonths($enquiryMonths))
+                ->orWhere(fn (Builder $q) => $q->where('is_spam', true)->where('created_at', '<', now()->subDays(30)))->delete(),
         ];
         // A lead with no activity for the whole retention period is removed with its notes.
         $staleLeads = Lead::where(fn (Builder $q) => $q->where('last_activity_at', '<', now()->subMonths($enquiryMonths))

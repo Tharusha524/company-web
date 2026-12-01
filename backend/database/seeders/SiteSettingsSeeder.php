@@ -54,6 +54,9 @@ class SiteSettingsSeeder extends Seeder
             // Customer portal: bank transfer details on invoices, support ticket emails
             ['payments', 'payments.bank_details', ['en' => ''], false],
             ['notifications', 'notifications.support_recipients', [], false],
+            // Website chat assistant (AI when ANTHROPIC_API_KEY is set, free FAQ answers otherwise)
+            ['assistant', 'assistant.enabled', true, true],
+            ['assistant', 'assistant.greeting', ['en' => 'Hi! I can answer questions about our systems, prices and support. What would you like to know?'], true],
             // Demo booking calendar (Admin → Settings → Demo booking)
             ['booking', 'booking.enabled', true, true],
             ['booking', 'booking.days', [1, 2, 3, 4, 5], true],

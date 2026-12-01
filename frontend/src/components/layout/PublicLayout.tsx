@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from 'react-router'
 import { ScrollProgress } from '@/components/motion/ScrollProgress'
 import { usePageTracking } from '@/lib/analytics'
 import { useLocale } from '@/lib/locale'
+import { AssistantWidget } from './AssistantWidget'
 import { CookieBanner } from './CookieBanner'
 import { LocaleGuard } from './LanguageSwitcher'
 import { PageTransition } from './PageTransition'
@@ -40,6 +41,7 @@ export function PublicLayout() {
       <ScrollRestoration />
       <PageTransition />
       <WhatsAppButton />
+      <AssistantWidget />
       <CookieBanner />
       <LocaleGuard />
     </div>

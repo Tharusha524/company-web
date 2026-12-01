@@ -41,11 +41,12 @@ export const router = createBrowserRouter([
       { path: 'booking/:token', lazy: async () => ({ Component: (await import('@/pages/BookingManagePage')).BookingManagePage }) },
       { path: 'pricing', lazy: async () => ({ Component: (await import('@/pages/PricingPage')).PricingPage }) },
       { path: 'find-your-system', lazy: async () => ({ Component: (await import('@/pages/FinderPage')).FinderPage }) },
+      { path: 'forms/:slug', lazy: async () => ({ Component: (await import('@/pages/FormPage')).FormPage }) },
       { path: 'help', lazy: async () => ({ Component: (await import('@/pages/HelpPages')).HelpCentrePage }) },
       { path: 'help/:slug', lazy: async () => ({ Component: (await import('@/pages/HelpPages')).HelpArticlePage }) },
       { path: 'search', lazy: async () => ({ Component: (await import('@/pages/SearchPage')).SearchPage }) },
       // CMS pages: the URL is the page slug; unpublished pages show the 404 page.
-      ...['about', 'faq', 'privacy-policy', 'terms', 'cookie-policy'].map((path) => ({
+      ...['about', 'faq', 'partners', 'privacy-policy', 'terms', 'cookie-policy'].map((path) => ({
         path,
         lazy: async () => ({ Component: (await import('@/pages/CmsPage')).CmsPage }),
       })),

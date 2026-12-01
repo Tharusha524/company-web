@@ -43,6 +43,7 @@ final class Permissions
             'customers.manage' => 'Manage customer portal accounts, systems, documents and invoices',
             'support.manage' => 'Answer customer support tickets',
             'help.manage' => 'Manage help centre articles',
+            'forms.manage' => 'Build forms and read what visitors send through them',
         ];
     }
 
@@ -70,7 +71,7 @@ final class Permissions
             ],
             'marketing_manager' => [
                 'dashboard.view', 'content.publish', 'posts.manage', 'testimonials.manage', 'seo.manage',
-                'enquiries.view', 'enquiries.manage', 'media.manage', 'analytics.view',
+                'enquiries.view', 'enquiries.manage', 'media.manage', 'analytics.view', 'forms.manage',
             ],
         ];
     }

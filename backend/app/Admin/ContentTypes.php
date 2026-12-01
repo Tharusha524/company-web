@@ -44,7 +44,8 @@ final class ContentTypes
             'noindex' => ['boolean'],
         ];
         $publication = [
-            'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
+            // "review" = waiting for approval by someone with publish permission.
+            'status' => ['required', Rule::in(['draft', 'review', 'published', 'archived'])],
             'published_at' => ['nullable', 'date'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ];

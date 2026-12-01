@@ -37,6 +37,7 @@ const NOTICES = 'Buttons and notices (WhatsApp, cookies, menu)'
 const BOOKING = 'Book a demo (calendar)'
 const PRICING = 'Pricing page'
 const FINDER = 'Product finder quiz'
+const ASSISTANT = 'Chat assistant'
 const EXTRAS = 'Product page extras (video, brochure, prices)'
 
 export const TEXTS = {
@@ -398,6 +399,20 @@ export const TEXTS = {
   'product.prices.eyebrow': t(EXTRAS, 'Prices label', 'Pricing'),
   'product.prices.title': t(EXTRAS, 'Prices heading', '{name} packages'),
   'product.prices.link': t(EXTRAS, 'Link to all prices', 'Compare all prices'),
+
+  'assistant.title': t(ASSISTANT, 'Chat window heading', 'DIO assistant'),
+  'assistant.subtitle': t(ASSISTANT, 'Chat window subheading', 'Answers about our systems and support'),
+  'assistant.open': t(ASSISTANT, 'Chat button label (screen readers)', 'Open the chat assistant'),
+  'assistant.close': t(ASSISTANT, 'Close button label (screen readers)', 'Close the chat assistant'),
+  'assistant.placeholder': t(ASSISTANT, 'Message box placeholder', 'Type your question…'),
+  'assistant.send': t(ASSISTANT, 'Send button label (screen readers)', 'Send'),
+  'assistant.thinking': t(ASSISTANT, 'While waiting for an answer', 'Thinking…'),
+  'assistant.error': t(ASSISTANT, 'When the answer fails', 'Sorry, I could not answer just now. Please try again, or contact our team.', true),
+  'assistant.suggest1': t(ASSISTANT, 'Suggested question 1', 'Which system is right for a supermarket?'),
+  'assistant.suggest2': t(ASSISTANT, 'Suggested question 2', 'Do you train our staff?'),
+  'assistant.suggest3': t(ASSISTANT, 'Suggested question 3', 'How do I get a price?'),
+  'assistant.note': t(ASSISTANT, 'Small print under the chat', 'Answers come from our website and may be incomplete.'),
+  'assistant.human': t(ASSISTANT, 'Link to a person', 'Talk to a person'),
 } satisfies Record<string, TextDef>
 
 export type TextKey = keyof typeof TEXTS

@@ -9,6 +9,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Frontend
 frontend/node_modules/
@@ -35,3 +36,6 @@ deploy-build/
 ~$*
 test-results/
 playwright-report/
+
+# Upload packages for the live server (contain secret keys)
+deploy/

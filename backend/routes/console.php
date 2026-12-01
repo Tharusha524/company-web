@@ -14,6 +14,12 @@ Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
     ->everyMinute()
     ->withoutOverlapping(5);
 
+// Heartbeat: lets the setup page confirm the cron job is running.
+Schedule::call(fn () => \Illuminate\Support\Facades\Cache::put('cron:last-run', now()->toIso8601String(), 86400))->name('cron-heartbeat')->everyMinute();
+
+// Scheduled publishing: show content the minute its publish time arrives.
+Schedule::command('app:publish-scheduled')->everyMinute();
+
 // Sales: morning email listing customers due for a follow-up call.
 Schedule::command('app:send-follow-up-reminders')->dailyAt('07:30');
 

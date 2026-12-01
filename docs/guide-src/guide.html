@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DIO Go-Live Guide</title>
+<style>
+  :root { --navy:#1A3857; --teal:#28A2A2; --teal-d:#1d7c7c; --teal-l:#e3f4f4; --ink:#1c2733; --muted:#5b6875; --line:#dbe2e8; --soft:#f4f7f9; --amber:#b7791f; --amber-l:#fdf3e1; --red:#b42318; --red-l:#fdecea; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font-family:"Segoe UI", Inter, Arial, sans-serif; font-size:10.8pt; line-height:1.5; }
+  .page { width:210mm; height:297mm; padding:16mm 17mm 15mm; position:relative; page-break-after:always; overflow:hidden; }
+  .page:last-child { page-break-after:auto; }
+  .foot { position:absolute; left:17mm; right:17mm; bottom:8mm; display:flex; justify-content:space-between; font-size:8.5pt; color:var(--muted); border-top:1px solid var(--line); padding-top:2.5mm; }
+  h1 { font-size:28pt; line-height:1.12; margin:0 0 4mm; }
+  h2 { font-size:16pt; color:var(--navy); margin:0 0 3mm; }
+  .sec { font-size:8.5pt; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--teal-d); margin-bottom:1mm; }
+  p { margin:0 0 2mm; }
+  .step { display:grid; grid-template-columns:10mm 1fr; gap:3mm; margin-bottom:4.5mm; }
+  .n { width:9mm; height:9mm; border-radius:50%; background:var(--teal); color:#fff; font-weight:800; display:grid; place-items:center; font-size:11pt; }
+  .step h3 { margin:1mm 0 1mm; font-size:12pt; color:var(--navy); }
+  ol, ul { margin:1mm 0 0; padding-left:5mm; } li { margin-bottom:.8mm; }
+  code, .path { font-family:Consolas, monospace; font-size:9pt; background:var(--soft); border:1px solid var(--line); border-radius:1.2mm; padding:.2mm 1.3mm; color:var(--navy); word-break:break-all; }
+  .box { border-radius:3mm; padding:3.5mm 4.5mm; margin:3mm 0; font-size:10pt; }
+  .tip { background:var(--teal-l); border-left:1.3mm solid var(--teal); }
+  .warn { background:var(--amber-l); border-left:1.3mm solid var(--amber); }
+  .stop { background:var(--red-l); border-left:1.3mm solid var(--red); }
+  .menu { font-weight:700; color:var(--navy); }
+  table { width:100%; border-collapse:collapse; font-size:10pt; margin-top:2mm; }
+  th { background:var(--navy); color:#fff; text-align:left; padding:2mm 3mm; } td { padding:2mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  .cover { background:linear-gradient(160deg,#0f2236 0%,#1A3857 62%,#1d5c66 100%); color:#fff; }
+  .cover .foot { color:#9fb4c6; border-color:rgba(255,255,255,.15); }
+  .cover .box { color:var(--ink); }
+  .check { display:grid; grid-template-columns:7mm 1fr; gap:2mm; margin-bottom:2mm; }
+  .tick { width:5mm; height:5mm; border:1.5px solid var(--teal-d); border-radius:1mm; margin-top:.8mm; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="sec" style="color:#5fd3cf;margin-top:20mm">Go-live guide</div>
+  <h1>Putting the DIO website<br>live on dio.lk</h1>
+  <p style="color:#c9d8e4;font-size:12.5pt">Step by step, using only the CyberPanel screens — no terminal or programming needed. It takes about one hour.</p>
+
+  <div class="box tip" style="margin-top:12mm">
+    <b>What you need before you start</b>
+    <ul>
+      <li>Your <b>CyberPanel login</b> (web address, username, password).</li>
+      <li>The domain <b>dio.lk</b> pointing to the CyberPanel server (your domain company can check this).</li>
+      <li>The package file <code>dio-website-2026-12-01.zip</code> and the file <code>SETUP-ADDRESS.txt</code> (from the developer).</li>
+      <li>An <b>email account</b> the website can send from, e.g. <code>info@dio.lk</code>, with its password.</li>
+    </ul>
+  </div>
+  <div class="box stop">
+    <b>Keep the zip file and SETUP-ADDRESS.txt private.</b> They contain secret keys. Do not email them around or upload them anywhere else.
+  </div>
+  <div class="box tip">
+    <b>The 10 steps</b>
+    <ol>
+      <li>Create the website (PHP 8.4)</li><li>Switch on HTTPS (SSL)</li><li>Create the database</li><li>Load the website content</li>
+      <li>Upload the files</li><li>Fill in the settings file</li><li>Point the website to the right folder</li>
+      <li>Run the setup page</li><li>Add the timed job (cron)</li><li>Sign in and check</li>
+    </ol>
+  </div>
+  <div class="foot"><span>DIO Solutions · Go-live guide</span><span>1</span></div>
+</section>
+
+<section class="page">
+  <div class="sec">Part 1 · Prepare the server</div>
+  <h2>Steps 1 – 4</h2>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>Create the website</h3>
+    <ol>
+      <li>Open <span class="menu">Websites → Create Website</span>.</li>
+      <li>Package: Default · Owner: admin · Domain: <code>dio.lk</code> · Email: your email.</li>
+      <li><b>PHP: choose PHP 8.4</b> (shown as <code>PHP 8.4</code> or <code>lsphp84</code>).</li>
+      <li>Tick <b>SSL</b> if the box is there, then press <b>Create Website</b>.</li>
+    </ol>
+    <div class="box warn">If PHP 8.4 is not in the list, ask your server company to install “LSPHP 8.4” — the website needs it.</div>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h3>Switch on HTTPS (SSL)</h3>
+    <ol>
+      <li><span class="menu">SSL → Manage SSL</span> → choose <code>dio.lk</code> → <b>Issue SSL</b>.</li>
+      <li>Wait for “SSL Issued”. Then <code>https://dio.lk</code> shows a padlock.</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h3>Create the database</h3>
+    <ol>
+      <li><span class="menu">Databases → Create Database</span> → website <code>dio.lk</code>.</li>
+      <li>Enter a database name, a username and a <b>strong password</b> → <b>Create Database</b>.</li>
+      <li><b>Write down</b> the full database name, username and password (CyberPanel adds a prefix like <code>dio_</code>). You need them in step 6.</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h3>Load the website content</h3>
+    <ol>
+      <li>On your computer, open the zip and copy out <code>dio-website/database/starter-content.sql.gz</code>.</li>
+      <li><span class="menu">Databases → PHPMyAdmin</span> → click your new database on the left.</li>
+      <li><b>Import</b> → choose <code>starter-content.sql.gz</code> → <b>Import</b> (at the bottom).</li>
+      <li>Wait for the green “Import has been successfully finished”.</li>
+    </ol>
+    <div class="box tip">This loads your products, services, pages, photos list, menus and settings. It contains <b>no</b> passwords, messages or customer data.</div>
+  </div></div>
+  <div class="foot"><span>DIO Solutions · Go-live guide</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="sec">Part 2 · Upload and connect</div>
+  <h2>Steps 5 – 7</h2>
+
+  <div class="step"><div class="n">5</div><div>
+    <h3>Upload the files</h3>
+    <ol>
+      <li><span class="menu">Websites → List Websites</span> → <code>dio.lk</code> → <b>File Manager</b>.</li>
+      <li>Go <b>up one folder</b> so you are in <code>/home/dio.lk</code> (you see <code>public_html</code> there).</li>
+      <li><b>Upload</b> the zip file, then right-click it → <b>Extract</b>. A folder <code>dio-website</code> appears.</li>
+      <li>Select the <code>dio-website</code> folder → <b>Fix Permissions</b> (top menu), so the website can save files.</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">6</div><div>
+    <h3>Fill in the settings file</h3>
+    <p>In File Manager open <code>dio-website/.env</code> (right-click → <b>Edit</b>). Change only these lines:</p>
+    <table>
+      <tr><th style="width:40%">Line</th><th>Put in</th></tr>
+      <tr><td><code>DB_DATABASE=</code></td><td>the database name from step 3</td></tr>
+      <tr><td><code>DB_USERNAME=</code></td><td>the database username from step 3</td></tr>
+      <tr><td><code>DB_PASSWORD=</code></td><td>the database password from step 3</td></tr>
+      <tr><td><code>MAIL_HOST=</code> · <code>MAIL_USERNAME=</code> · <code>MAIL_PASSWORD=</code></td><td>your email account’s SMTP details (ask your email company; CyberPanel’s own email: host <code>localhost</code>)</td></tr>
+      <tr><td><code>MAIL_FROM_ADDRESS=</code></td><td>the email the website sends from, e.g. <code>info@dio.lk</code></td></tr>
+    </table>
+    <p style="margin-top:2mm">Press <b>Save</b>. Leave all other lines as they are.</p>
+    <div class="box warn">If a password contains spaces or the # sign, put it in quotes: <code>DB_PASSWORD="my #pass"</code>.</div>
+  </div></div>
+
+  <div class="step"><div class="n">7</div><div>
+    <h3>Point the website to the right folder</h3>
+    <ol>
+      <li><span class="menu">Websites → List Websites</span> → <code>dio.lk</code> → <b>vHost Conf</b>.</li>
+      <li>Find the line <code>docRoot $VH_ROOT/public_html</code> and change it to<br><code>docRoot $VH_ROOT/dio-website/public</code></li>
+      <li>In the same file, make sure the <code>rewrite</code> part has <code>enable 1</code> and <code>autoLoadHtaccess 1</code> (add the second line if missing).</li>
+      <li><b>Save</b>. Then open <code>https://dio.lk</code> — the website should appear.</li>
+    </ol>
+  </div></div>
+  <div class="foot"><span>DIO Solutions · Go-live guide</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <div class="sec">Part 3 · Finish</div>
+  <h2>Steps 8 – 10</h2>
+
+  <div class="step"><div class="n">8</div><div>
+    <h3>Run the setup page</h3>
+    <ol>
+      <li>Open the address in <code>SETUP-ADDRESS.txt</code> (it looks like <code>https://dio.lk/install?token=…</code>).</li>
+      <li>Press <b>Update database</b>. Every line in the result should start with ✔.</li>
+      <li>Under “Create the first admin”, enter <b>your name and email</b> → <b>Create admin</b>. You get an email with a link to set your password (the link is also shown on the page).</li>
+      <li>Look at the <b>Health check</b>: everything important should be ✔. “Cron job” turns ✔ after step 9; “Optional” items can stay ✘.</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">9</div><div>
+    <h3>Add the timed job (cron)</h3>
+    <p>This one job sends the emails, publishes scheduled content, sends follow-up reminders and deletes old data — every minute.</p>
+    <ol>
+      <li><span class="menu">Websites → List Websites</span> → <code>dio.lk</code> → <b>Cron Jobs</b> → <b>Add Cron</b>.</li>
+      <li>Choose <b>Every minute</b> (or put <code>*</code> in all five time boxes).</li>
+      <li>Command:<br><code>/usr/local/lsws/lsphp84/bin/php /home/dio.lk/dio-website/artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code></li>
+      <li><b>Add Cron</b>. After 2–3 minutes, reload the setup page: “Cron job is running” shows ✔.</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">10</div><div>
+    <h3>Sign in and check</h3>
+    <ol>
+      <li>Set your password with the link from step 8, then sign in at <code>https://dio.lk/admin</code>.</li>
+      <li>Set up <b>two-step sign-in</b> with an authenticator app (Google Authenticator or Microsoft Authenticator). Keep the recovery codes safe.</li>
+      <li>In <span class="menu">Settings</span>, check the phone, email and address. In <span class="menu">Users &amp; roles</span>, add your staff.</li>
+      <li>Send yourself a test message from <code>https://dio.lk/contact</code> — it should arrive by email and in the admin Inbox.</li>
+      <li>When the company text is ready: publish <b>About</b>, <b>Privacy</b>, <b>Terms</b>, <b>Cookies</b> and <b>Become a partner</b> in <span class="menu">Pages</span>.</li>
+    </ol>
+    <div class="box tip"><b>Finally:</b> in <code>.env</code>, empty the line <code>DEPLOY_TOKEN=</code> to switch the setup page off. Put the value back only when you install an update.</div>
+  </div></div>
+  <div class="foot"><span>DIO Solutions · Go-live guide</span><span>4</span></div>
+</section>
+
+<section class="page">
+  <div class="sec">After going live</div>
+  <h2>Updates, keys and backups</h2>
+
+  <h3 style="color:var(--navy);margin:2mm 0">Installing an update later</h3>
+  <ol>
+    <li><b>Back up first:</b> Admin → <span class="menu">Backups</span> → download both the database and the files backup.</li>
+    <li>You receive an <b>update file</b> named like <code>dio-website-update-2027-01-15.zip</code>. It never contains settings, uploads or data, so nothing you entered is lost.</li>
+    <li>File Manager → <code>/home/dio.lk</code> → upload it → <b>Extract</b> (allow it to replace files).</li>
+    <li>Put the token back in <code>.env</code> (<code>DEPLOY_TOKEN=…</code>), open the setup page → <b>Update database</b> → then empty the token again.</li>
+  </ol>
+
+  <h3 style="color:var(--navy);margin:5mm 0 2mm">Switching on the optional features</h3>
+  <p>Add the keys to <code>.env</code> (File Manager → Edit), save, then press <b>Update database</b> on the setup page so the new settings are loaded.</p>
+  <table>
+    <tr><th style="width:30%">Feature</th><th style="width:32%">Where to get the keys</th><th>Lines in .env</th></tr>
+    <tr><td>AI chat answers + AI writing help</td><td>console.anthropic.com (pay per use, low cost)</td><td><code>ANTHROPIC_API_KEY=</code></td></tr>
+    <tr><td>SMS alerts to staff</td><td>app.notify.lk</td><td><code>SMS_DRIVER=notifylk</code> + the three <code>NOTIFYLK_</code> lines</td></tr>
+    <tr><td>Card payments for invoices</td><td>payhere.lk (merchant account)</td><td><code>PAYHERE_MERCHANT_ID=</code>, <code>PAYHERE_MERCHANT_SECRET=</code>; set <code>PAYHERE_SANDBOX=false</code> only after PayHere approves you</td></tr>
+  </table>
+
+  <h3 style="color:var(--navy);margin:5mm 0 2mm">Good habits</h3>
+  <div class="check"><div class="tick"></div><div>Download both backups <b>every month</b> and before every update. Keep them on a private drive.</div></div>
+  <div class="check"><div class="tick"></div><div>Never share the <code>.env</code> file or a backup — they contain passwords and customer data.</div></div>
+  <div class="check"><div class="tick"></div><div>Give each staff member their own account with the right role; switch accounts off when people leave.</div></div>
+  <div class="check"><div class="tick"></div><div>Glance at the <b>Statistics</b> page and the <b>Sales pipeline</b> once a week.</div></div>
+
+  <div class="foot"><span>DIO Solutions · Go-live guide</span><span>5</span></div>
+</section>
+
+<section class="page">
+  <div class="sec">Help</div>
+  <h2>If something goes wrong</h2>
+  <table>
+    <tr><th style="width:38%">Problem</th><th>What to do</th></tr>
+    <tr><td>“500 Server Error” or a blank page</td><td>Open the setup page and read the Health check. Most often a wrong database line in <code>.env</code>.</td></tr>
+    <tr><td>Pages other than the home page show “404”</td><td>Step 7: check <code>autoLoadHtaccess 1</code> in vHost Conf.</td></tr>
+    <tr><td>No emails arrive</td><td>Check the <code>MAIL_</code> lines; the Health check shows the mailer. Also check the spam folder.</td></tr>
+    <tr><td>Photos do not show</td><td>Press <b>Update database</b> on the setup page (it creates the photos link), then Fix Permissions.</td></tr>
+    <tr><td>A change in <code>.env</code> has no effect</td><td>Press <b>Update database</b> on the setup page — it reloads the settings.</td></tr>
+    <tr><td>Lost access to the authenticator app</td><td>Sign in with a recovery code, or ask another super admin to reset your two-step sign-in in Users &amp; roles.</td></tr>
+  </table>
+  <div class="box tip" style="margin-top:6mm"><b>Still stuck?</b> Take a screenshot of the setup page’s Health check and of the error, and send them to your developer. Never send the .env file itself.</div>
+  <div class="foot"><span>DIO Solutions · Go-live guide</span><span>6</span></div>
+</section>
+
+</body>
+</html>

@@ -42,6 +42,29 @@ const SECTION_LABELS: Record<string, { label: string; help: string }> = {
   faq: { label: 'Questions & answers', help: 'Accordion of questions.' },
   team: { label: 'Team', help: 'Shows visible team members automatically.' },
   cta: { label: 'Call to action', help: 'Closing message with a button.' },
+  form: { label: 'Form', help: 'A form from Website → Forms, shown inside this page.' },
+}
+
+/** Choose a form from Website → Forms (or type its web address code). */
+function FormPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { data, isError } = useQuery({
+    queryKey: ['admin', 'forms'],
+    queryFn: () => api.get<{ data: { id: number; name: string; slug: string }[] }>('/admin/forms').then((r) => r.data),
+    retry: false,
+  })
+  return (
+    <div>
+      <FieldLabel htmlFor="section-form" label="Form" />
+      {data && !isError ? (
+        <select id="section-form" value={value} onChange={(e) => onChange(e.target.value)} className={inputCls}>
+          <option value="">Choose a form…</option>
+          {data.map((f) => <option key={f.id} value={f.slug}>{f.name}</option>)}
+        </select>
+      ) : (
+        <input id="section-form" value={value} onChange={(e) => onChange(e.target.value)} placeholder="partner-application" className={inputCls} />
+      )}
+    </div>
+  )
 }
 
 const str = (d: Data, k: string) => (typeof d[k] === 'string' ? (d[k] as string) : '')
@@ -127,6 +150,13 @@ function SectionForm({ section, onChange }: { section: Section; onChange: (data:
           <Text label="Title" value={str(d, 'title')} max={191} onChange={(v) => set('title', v)} />
           <Text label="Text" area value={str(d, 'text')} max={300} onChange={(v) => set('text', v)} />
           <CtaInput label="Button" value={d.button} onChange={(v) => set('button', v)} />
+        </div>
+      )
+    case 'form':
+      return (
+        <div className="space-y-4">
+          {heading}
+          <FormPicker value={str(d, 'form')} onChange={(v) => set('form', v)} />
         </div>
       )
     default:
@@ -255,6 +285,7 @@ export function PageEditor({ user }: { user: AdminUser }) {
               <FieldLabel htmlFor="page-status" label="Status" />
               <select id="page-status" value={current.status} onChange={(e) => update({ status: e.target.value })} className={inputCls}>
                 <option value="draft">Draft</option>
+                <option value="review">Waiting for approval</option>
                 {canPublish && <option value="published">Published</option>}
                 <option value="archived">Archived</option>
               </select>

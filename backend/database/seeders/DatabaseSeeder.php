@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             HomePageSeeder::class,
             CompanyPagesSeeder::class,
             MenuSeeder::class,
+            PartnerProgramSeeder::class,
         ]);
     }
 }

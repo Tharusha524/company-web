@@ -108,7 +108,7 @@ class Stage2SalesTest extends TestCase
         $this->assertNotContains('2026-12-12', array_column($days, 'date'));
 
         $this->postJson('/api/v1/bookings', $this->visitor(['date' => '2026-12-08', 'time' => '09:00', 'mode' => 'online', 'product' => 'erp']))
-            ->assertCreated()->assertJsonStructure(['data' => ['starts_at', 'token']]);
+            ->assertCreated()->assertJsonPath('data.starts_at', '2026-12-08T09:00:00+05:30'); // Sri Lanka time
 
         $days = $this->getJson('/api/v1/booking/slots')->json('data.days');
         $this->assertNotContains('09:00', $days[0]['slots']);

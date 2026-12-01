@@ -104,8 +104,19 @@ export function StatusBadge({ status }: { status: string }) {
     approved: 'bg-success/10 text-success',
     rejected: 'bg-danger/10 text-danger',
     trashed: 'bg-danger/10 text-danger',
+    review: 'bg-violet-100 text-violet-800',
+    scheduled: 'bg-info/10 text-info',
+    unpaid: 'bg-warning/10 text-warning',
+    paid: 'bg-success/10 text-success',
+    cancelled: 'bg-surface text-muted',
+    confirmed: 'bg-success/10 text-success',
+    completed: 'bg-surface text-muted',
+    open: 'bg-info/10 text-info',
+    answered: 'bg-teal-100 text-teal-800',
+    active: 'bg-success/10 text-success',
   }
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${styles[status] ?? 'bg-surface text-muted'}`}>{status.replace('_', ' ')}</span>
+  const labels: Record<string, string> = { review: 'waiting for approval', open: 'waiting for us', answered: 'waiting for customer' }
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${styles[status] ?? 'bg-surface text-muted'}`}>{labels[status] ?? status.replace('_', ' ')}</span>
 }
 
 /** Confirmation dialog for destructive actions (native <dialog>: focus trap + Escape built in). */

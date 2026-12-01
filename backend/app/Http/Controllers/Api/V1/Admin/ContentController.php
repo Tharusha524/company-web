@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Models\Redirect;
 use App\Models\Revision;
+use App\Services\Content\ReviewNotifier;
 use App\Support\ActivityLogger;
 use App\Support\TextSearch;
 use Illuminate\Database\Eloquent\Model;
@@ -97,6 +98,24 @@ class ContentController extends Controller
         return response()->json(['data' => $this->present($ct, $model->fresh())], 201);
     }
 
+    /** Approver sends content back to draft with a note for the author. */
+    public function sendBack(Request $request, string $type, int $id): JsonResponse
+    {
+        $ct = $this->type($type);
+        Gate::authorize($ct->permission);
+        abort_unless($request->user()->can('content.publish'), 403, 'Only people who can publish can send content back.');
+        $note = trim(strip_tags((string) $request->validate(['note' => ['nullable', 'string', 'max:1000']])['note'] ?? ''));
+
+        $model = $this->find($ct, $id);
+        abort_unless($model->getAttribute('status') === 'review', 422, 'This is not waiting for approval.');
+        $author = $model->getAttribute('updated_by');
+        $model->forceFill(['status' => 'draft'])->save();
+        ActivityLogger::log('content_sent_back', $model, "{$ct->label}: sent back “{$this->title($ct, $model)}”".($note ? " — {$note}" : ''));
+        ReviewNotifier::decided($author, mb_strtolower($ct->label), $this->title($ct, $model), "/admin/content/{$type}/{$id}", false, $note ?: null);
+
+        return response()->json(['data' => $this->present($ct, $model->fresh())]);
+    }
+
     public function update(Request $request, string $type, int $id): JsonResponse
     {
         $ct = $this->type($type);
@@ -105,6 +124,8 @@ class ContentController extends Controller
         $model = $this->find($ct, $id);
         $data = $this->validated($request, $ct, $model);
         $wasPublished = $model->getAttribute('status') === 'published';
+        $wasInReview = $model->getAttribute('status') === 'review';
+        $requester = $model->getAttribute('updated_by');
         $this->authorizePublishing($request, $data['status'] ?? $model->getAttribute('status'), $wasPublished);
 
         $oldSlug = $model->getAttribute('slug');
@@ -123,6 +144,13 @@ class ContentController extends Controller
 
         $action = ! $wasPublished && $model->getAttribute('status') === 'published' ? 'content_published' : 'content_updated';
         ActivityLogger::log($action, $model, "{$ct->label}: ".($action === 'content_published' ? 'published' : 'updated')." “{$this->title($ct, $model)}”");
+
+        $editPath = "/admin/content/{$type}/{$id}";
+        if (! $wasInReview && $model->getAttribute('status') === 'review') {
+            ReviewNotifier::submitted(mb_strtolower($ct->label), $this->title($ct, $model), $editPath, $request->user());
+        } elseif ($wasInReview && $model->getAttribute('status') === 'published' && $requester !== $request->user()->id) {
+            ReviewNotifier::decided($requester, mb_strtolower($ct->label), $this->title($ct, $model), $editPath, true);
+        }
 
         return response()->json(['data' => $this->present($ct, $model->fresh())]);
     }

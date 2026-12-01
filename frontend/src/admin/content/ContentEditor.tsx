@@ -30,6 +30,7 @@ import {
   StringListField,
   TagsField,
 } from './fields'
+import { AiMenu } from '../ai/AiAssist'
 import { RichTextEditor } from './RichTextEditor'
 import { SCHEMAS, slugify, type ContentKey, type FieldDef } from './schemas'
 import { ProductGalleryPanel } from './ProductGallery'
@@ -113,6 +114,7 @@ function FieldInput({
   errors,
   previews,
   setPreview,
+  setText,
 }: {
   field: FieldDef
   register: UseFormRegister<FieldValues>
@@ -120,6 +122,7 @@ function FieldInput({
   errors: FieldErrors
   previews: Record<string, string | null>
   setPreview: (name: string, url: string | null) => void
+  setText?: (path: string, value: string) => void
 }) {
   const path = field.translatable ? `${field.name}.en` : field.name
   const id = `f-${field.name}`
@@ -304,13 +307,20 @@ function FieldInput({
 
   return (
     <div>
-      <FieldLabel
-        htmlFor={id}
-        label={field.label}
-        required={field.required}
-        count={count}
-        max={field.kind === 'text' || field.kind === 'textarea' ? field.max : undefined}
-      />
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <FieldLabel
+            htmlFor={id}
+            label={field.label}
+            required={field.required}
+            count={count}
+            max={field.kind === 'text' || field.kind === 'textarea' ? field.max : undefined}
+          />
+        </div>
+        {(field.kind === 'text' || field.kind === 'textarea') && field.translatable && setText && (
+          <AiMenu text={typeof watched === 'string' ? watched : ''} onResult={(t) => setText(path, t)} />
+        )}
+      </div>
       {input}
       <Help text={field.help} />
       <FieldError message={error} />
@@ -434,7 +444,12 @@ export function ContentEditor({ user }: { user: AdminUser }) {
         applyServer(res.data)
         void qc.invalidateQueries({ queryKey: ['admin', 'content', type] })
         void qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
-        const message = res.data.status === 'published' ? 'Published — the website is updated.' : 'Saved as draft.'
+        const message =
+          res.data.status === 'published'
+            ? 'Published — the website is updated.'
+            : res.data.status === 'review'
+              ? 'Sent for approval — people who can publish have been emailed.'
+              : 'Saved as draft.'
         setSaved(message)
         if (isNew) navigate(`/admin/content/${type}/${res.data.id}`, { replace: true, state: { saved: message } })
       } catch (e) {
@@ -448,6 +463,20 @@ export function ContentEditor({ user }: { user: AdminUser }) {
         }
       }
     })()
+
+  const [sendingBack, setSendingBack] = useState(false)
+  const [now] = useState(() => Date.now())
+  const [backNote, setBackNote] = useState('')
+  const sendBack = useMutation({
+    mutationFn: () => api.post<{ data: Values }>(`/admin/content/${type}/${id}/send-back`, { note: backNote }).then((r) => r.data),
+    onSuccess: (data) => {
+      applyServer(data)
+      setSendingBack(false)
+      setBackNote('')
+      setSaved('Sent back to draft — the author was emailed.')
+      void qc.invalidateQueries({ queryKey: ['admin', 'approvals'] })
+    },
+  })
 
   const remove = useMutation({
     mutationFn: () => api.delete(`/admin/content/${type}/${id}`),
@@ -489,6 +518,7 @@ export function ContentEditor({ user }: { user: AdminUser }) {
     errors,
     previews,
     setPreview: (n: string, u: string | null) => setPreviewOverrides((p) => ({ ...p, [n]: u })),
+    setText: (path: string, value: string) => setValue(path, value, { shouldDirty: true }),
   }
 
   return (
@@ -511,7 +541,7 @@ export function ContentEditor({ user }: { user: AdminUser }) {
           <h1 className="font-display text-xl font-bold text-navy-800">
             {isNew ? `New ${schema.singular}` : (title as string) || 'Untitled'}
           </h1>
-          {!isNew && <StatusBadge status={status} />}
+          {!isNew && <StatusBadge status={status === 'published' && item?.published_at && new Date(item.published_at as string).getTime() > now ? 'scheduled' : status} />}
           {isDirty && <span className="text-xs font-medium text-warning">Unsaved changes</span>}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -535,7 +565,17 @@ export function ContentEditor({ user }: { user: AdminUser }) {
           </Button>
           {status !== 'published' && canPublish && (
             <Button type="button" loading={isSubmitting} onClick={() => void submit('published')}>
-              Publish
+              {status === 'review' ? 'Approve and publish' : 'Publish'}
+            </Button>
+          )}
+          {status === 'review' && canPublish && !isNew && (
+            <Button type="button" variant="secondary" loading={sendBack.isPending} onClick={() => setSendingBack(true)}>
+              Send back
+            </Button>
+          )}
+          {!canPublish && status !== 'published' && status !== 'review' && (
+            <Button type="button" loading={isSubmitting} onClick={() => void submit('review')}>
+              Send for approval
             </Button>
           )}
         </div>
@@ -544,14 +584,31 @@ export function ContentEditor({ user }: { user: AdminUser }) {
       <div className="mb-6 space-y-3" aria-live="polite">
         {formError && <Alert>{formError}</Alert>}
         {saved && <Alert tone="success">{saved}</Alert>}
-        {!canPublish && (
-          <Alert tone="info">You can save drafts. Someone with publish permission must publish them.</Alert>
+        {!canPublish && status !== 'review' && (
+          <Alert tone="info">You can save drafts. When it is ready, press “Send for approval” — a manager publishes it.</Alert>
+        )}
+        {status === 'review' && (
+          <Alert tone="info">{canPublish ? 'This is waiting for your approval. Check it, then publish it or send it back with a note.' : 'Waiting for approval. You will get an email when it is published or sent back.'}</Alert>
         )}
       </div>
 
+      {sendingBack && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-navy-950/50 p-4" role="presentation" onClick={() => setSendingBack(false)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="send-back-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-lift">
+            <h2 id="send-back-title" className="font-display text-lg font-bold text-navy-800">Send back to the author</h2>
+            <label htmlFor="send-back-note" className="block text-sm font-semibold text-navy-800">What should be changed? (emailed to them)</label>
+            <textarea id="send-back-note" rows={3} maxLength={1000} value={backNote} onChange={(e) => setBackNote(e.target.value)} className={inputCls} />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setSendingBack(false)}>Cancel</Button>
+              <Button type="button" loading={sendBack.isPending} onClick={() => sendBack.mutate()}>Send back</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
-          <Section title="Content" subtitle="English. Sinhala and Tamil can be added later.">
+          <Section title="Content" subtitle="English. Sinhala and Tamil versions are added in Website → Translations.">
             {schema.main.map((f) => (
               <FieldInput key={f.name} field={f} {...fieldProps} />
             ))}
@@ -632,6 +689,7 @@ export function ContentEditor({ user }: { user: AdminUser }) {
               <FieldLabel htmlFor="f-status" label="Status" />
               <select id="f-status" className={inputCls} {...register('status')}>
                 <option value="draft">Draft</option>
+                <option value="review">Waiting for approval</option>
                 {canPublish && <option value="published">Published</option>}
                 <option value="archived">Archived</option>
               </select>

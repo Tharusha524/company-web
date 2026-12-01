@@ -35,6 +35,31 @@ const timeAgo = (iso: string) => {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(iso))
 }
 
+/** Content staff have sent for approval (shown only to people who can publish). */
+function ApprovalsCard() {
+  const { data = [] } = useQuery({
+    queryKey: ['admin', 'approvals'],
+    queryFn: () => api.get<{ data: { type: string; type_label: string; id: number; title: string; by: string | null; updated_at: string; edit_url: string }[] }>('/admin/approvals').then((r) => r.data),
+    refetchInterval: 60_000,
+  })
+  if (data.length === 0) return null
+  return (
+    <Card className="mt-6 border-violet-200">
+      <CardHeader title={`Waiting for your approval (${data.length})`} subtitle="Check each one, then publish it or send it back with a note." />
+      <ul className="divide-y divide-line">
+        {data.map((a) => (
+          <li key={`${a.type}-${a.id}`}>
+            <Link to={a.edit_url} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-surface">
+              <span><span className="font-semibold text-navy-800">{a.title}</span> <span className="text-muted">· {a.type_label}{a.by ? ` · by ${a.by}` : ''}</span></span>
+              <ArrowRight className="size-4 text-muted" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 export function DashboardPage({ name }: { name: string }) {
   const [days, setDays] = useState(30)
   const { data, isPending, isError } = useQuery({
@@ -70,6 +95,8 @@ export function DashboardPage({ name }: { name: string }) {
           ))}
         </div>
       )}
+
+      <ApprovalsCard />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         {data?.chart && (

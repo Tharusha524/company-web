@@ -11,7 +11,8 @@ use RuntimeException;
  */
 final class DatabaseDumper
 {
-    public static function dump(string $gzPath): void
+    /** @param array<int, string> $structureOnly tables written without their rows (e.g. personal data) */
+    public static function dump(string $gzPath, array $structureOnly = []): void
     {
         $out = gzopen($gzPath, 'wb6');
         if ($out === false) {
@@ -44,6 +45,9 @@ final class DatabaseDumper
             }
             $write("DROP TABLE IF EXISTS {$q};\n{$create};\n\n");
 
+            if (in_array($table, $structureOnly, true)) {
+                continue;
+            }
             $statement = $pdo->query("SELECT * FROM {$q}");
             $batch = [];
             $columns = null;

@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  */
 class PagesController extends Controller
 {
-    public const SECTION_TYPES = ['hero', 'products', 'industries', 'process', 'reasons', 'cards', 'rich_text', 'faq', 'team', 'cta'];
+    public const SECTION_TYPES = ['hero', 'products', 'industries', 'process', 'reasons', 'cards', 'rich_text', 'faq', 'team', 'cta', 'form'];
 
     public function index(): JsonResponse
     {
@@ -54,7 +54,7 @@ class PagesController extends Controller
             'title.en' => ['required', 'string', 'max:191'],
             'excerpt' => ['nullable', 'array'],
             'excerpt.en' => ['nullable', 'string', 'max:500'],
-            'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
+            'status' => ['required', Rule::in(['draft', 'review', 'published', 'archived'])],
             'seo_title' => ['nullable', 'array'],
             'seo_title.en' => ['nullable', 'string', 'max:70'],
             'seo_description' => ['nullable', 'array'],
@@ -178,6 +178,8 @@ class PagesController extends Controller
             'cards', 'reasons' => ['items' => $items(['icon' => 0, 'title' => 120, 'text' => 400])],
             'faq' => ['items' => $items(['question' => 300, 'answer' => 3000], 40)],
             'cta' => array_filter(['text' => $str('text', 300), 'button' => $cta('button')]),
+            // A form from Admin → Forms, shown inside the page.
+            'form' => ['form' => isset($data['form']) && is_string($data['form']) && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $data['form']) ? $data['form'] : null],
             default => [], // products, industries, process, team: only eyebrow/title; content comes from the database
         };
     }

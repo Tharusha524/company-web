@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\ActivityLogController;
+use App\Http\Controllers\Api\V1\Admin\AiAssistController;
 use App\Http\Controllers\Api\V1\Admin\AnalyticsController;
+use App\Http\Controllers\Api\V1\Admin\ApprovalsController;
 use App\Http\Controllers\Api\V1\Admin\BackupController;
 use App\Http\Controllers\Api\V1\Admin\BookingsController;
 use App\Http\Controllers\Api\V1\Admin\CollectionController;
 use App\Http\Controllers\Api\V1\Admin\ContentController;
 use App\Http\Controllers\Api\V1\Admin\CustomersController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
+use App\Http\Controllers\Api\V1\Admin\FormsController;
 use App\Http\Controllers\Api\V1\Admin\InboxController;
 use App\Http\Controllers\Api\V1\Admin\LeadsController;
 use App\Http\Controllers\Api\V1\Admin\MeController;
@@ -21,6 +24,8 @@ use App\Http\Controllers\Api\V1\Admin\SiteTextsController;
 use App\Http\Controllers\Api\V1\Admin\TicketsController;
 use App\Http\Controllers\Api\V1\Admin\TranslationsController;
 use App\Http\Controllers\Api\V1\Admin\UsersController;
+use App\Http\Controllers\Api\V1\AssistantController;
+use App\Http\Controllers\Api\V1\FormBuilderController;
 use App\Http\Controllers\Api\V1\FormController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\HelpController;
@@ -68,6 +73,9 @@ Route::middleware(['throttle:public-api', 'locale'])->group(function () {
     Route::get('/careers/{slug}', [Content::class, 'career']);
 
     Route::get('/plans', [SalesController::class, 'plans']);
+    // "token" is reserved for the anti-spam form token below.
+    Route::get('/forms/{slug}', [FormBuilderController::class, 'show'])->where('slug', '(?!token$)[a-z0-9-]+');
+    Route::post('/assistant', AssistantController::class)->middleware('throttle:15,1');
     Route::get('/help', [HelpController::class, 'index']);
     Route::get('/help/{slug}', [HelpController::class, 'show']);
     Route::get('/search', SearchController::class);
@@ -120,6 +128,7 @@ Route::middleware(['stateful', 'throttle:forms'])->group(function () {
     Route::post('/quote-requests', [FormController::class, 'quote']);
     Route::post('/careers/{slug}/apply', [FormController::class, 'apply']);
     Route::post('/bookings', [SalesController::class, 'book']);
+    Route::post('/forms/{slug}/submit', [FormBuilderController::class, 'submit'])->where('slug', '[a-z0-9-]+');
     Route::post('/products/{slug}/brochure', [SalesController::class, 'brochure']);
 });
 
@@ -180,6 +189,20 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
             Route::get('/{id}/file', [InboxController::class, 'download'])->middleware('throttle:30,1');
             Route::delete('/{id}', [InboxController::class, 'destroy']);
         });
+
+        // AI writing help, approvals, form builder
+        Route::get('/ai/status', [AiAssistController::class, 'status']);
+        Route::post('/ai/assist', AiAssistController::class)->middleware('throttle:30,1');
+        Route::get('/approvals', ApprovalsController::class);
+        Route::post('/content/{type}/{id}/send-back', [ContentController::class, 'sendBack'])->where(['type' => '[a-z]+', 'id' => '[0-9]+']);
+        Route::get('/forms', [FormsController::class, 'index']);
+        Route::post('/forms', [FormsController::class, 'store']);
+        Route::get('/forms/{id}', [FormsController::class, 'show'])->whereNumber('id');
+        Route::put('/forms/{id}', [FormsController::class, 'update'])->whereNumber('id');
+        Route::delete('/forms/{id}', [FormsController::class, 'destroy'])->whereNumber('id');
+        Route::get('/forms/{id}/submissions', [FormsController::class, 'submissions'])->whereNumber('id');
+        Route::patch('/forms/{id}/submissions/{submissionId}', [FormsController::class, 'updateSubmission'])->whereNumber(['id', 'submissionId']);
+        Route::get('/forms/{id}/export', [FormsController::class, 'export'])->whereNumber('id')->middleware('throttle:10,1');
 
         // Customer portal accounts and the support desk
         Route::get('/customers', [CustomersController::class, 'index']);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Services\Ai\AiClient;
 use App\Services\Payments\PayHere;
 use App\Services\Sms\SmsSender;
 use App\Support\ActivityLogger;
@@ -62,6 +63,9 @@ class SettingsController extends Controller
             'analytics.enabled' => ['required', 'boolean'],
             'cookies.banner' => ['required', 'boolean'],
             'menus.auto_careers' => ['required', 'boolean'],
+            'assistant.enabled' => ['required', 'boolean'],
+            'assistant.greeting' => ['nullable', 'array'],
+            'assistant.greeting.en' => ['nullable', 'string', 'max:300'],
             'payments.bank_details' => ['nullable', 'array'],
             'payments.bank_details.en' => ['nullable', 'string', 'max:1000'],
             'notifications.support_recipients' => ['nullable', 'array', 'max:5'],
@@ -94,6 +98,7 @@ class SettingsController extends Controller
             'meta' => [
                 'sms_configured' => config('services.sms.driver') === 'notifylk' && SmsSender::isConfigured(),
                 'payments_configured' => PayHere::isConfigured(),
+                'ai_configured' => app(AiClient::class)->isConfigured(),
             ],
         ]);
     }

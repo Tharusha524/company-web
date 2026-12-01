@@ -53,11 +53,11 @@ return [
         'currency' => env('PAYHERE_CURRENCY', 'LKR'),
     ],
 
-    // AI chat assistant and admin writing help (Claude API).
+    // AI chat assistant and admin writing help (Claude API). Off until ANTHROPIC_API_KEY is set.
+    // Claude Haiku 5.5 = the lowest-cost Claude model, chosen by DIO to keep costs low.
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),
         'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
-        'admin_model' => env('ANTHROPIC_ADMIN_MODEL', 'claude-sonnet-5-5'),
     ],
 
 ];

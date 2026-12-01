@@ -5,6 +5,7 @@ import { Link, useBlocker } from 'react-router'
 import { api, ApiError } from '@/lib/api'
 import { Alert, Button, Card, CardHeader, ConfirmDialog, PageTitle, Tabs } from '../ui/AdminUi'
 import { inputCls } from '../ui/styles'
+import { aiError, useAiAssist, useAiConfigured } from '../ai/useAi'
 
 interface Entry {
   key: string
@@ -82,6 +83,26 @@ export function TranslationsPage() {
   const [pending, setPending] = useState<(() => void) | null>(null)
   const guard = (fn: () => void) => (dirty ? setPending(() => fn) : fn())
 
+  // AI translation (only when the server has an API key). Results go into the boxes; nothing is saved until “Save”.
+  const aiOn = useAiConfigured()
+  const assist = useAiAssist()
+  const [aiBusy, setAiBusy] = useState<string | null>(null)
+  const aiTranslate = async (entries: Entry[]) => {
+    setMessage(null)
+    for (const e of entries) {
+      setAiBusy(e.key)
+      try {
+        const text = await assist.mutateAsync({ action: locale === 'si' ? 'translate_si' : 'translate_ta', text: e.en, html: e.kind === 'html' })
+        setEdits((x) => ({ ...x, [e.key]: text }))
+      } catch (err) {
+        setMessage({ tone: 'error', text: aiError(err) })
+        break
+      }
+    }
+    setAiBusy(null)
+  }
+  const missing = (data?.data ?? []).filter((e) => (edits[e.key] ?? e.value).trim() === '')
+
   const done = data?.meta.done ?? 0
   const total = data?.meta.total ?? 0
   const lang = locale === 'si' ? 'Sinhala' : 'Tamil'
@@ -124,6 +145,11 @@ export function TranslationsPage() {
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Find a text" className={`${inputCls} pl-9`} />
         </label>
+        {aiOn && missing.length > 0 && (
+          <Button variant="secondary" disabled={aiBusy !== null} onClick={() => void aiTranslate(missing.slice(0, 40))}>
+            {aiBusy ? 'Translating…' : `✨ AI translate the ${Math.min(40, missing.length)} empty boxes`}
+          </Button>
+        )}
         <label className="inline-flex items-center gap-2 text-sm font-medium text-navy-800">
           <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} className="size-4 accent-teal-600" /> Only show untranslated
         </label>
@@ -152,7 +178,14 @@ export function TranslationsPage() {
                       <p className={`text-sm text-navy-800 ${e.kind === 'html' ? 'max-h-40 overflow-auto rounded-lg bg-surface p-2 font-mono text-xs' : 'whitespace-pre-line'}`}>{e.en}</p>
                     </div>
                     <div>
-                      <label htmlFor={id} className="mb-1 block text-xs font-semibold tracking-wide text-teal-700 uppercase">{lang}</label>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label htmlFor={id} className="block text-xs font-semibold tracking-wide text-teal-700 uppercase">{lang}</label>
+                        {aiOn && (
+                          <button type="button" disabled={aiBusy !== null} onClick={() => void aiTranslate([e])} className="text-xs font-semibold text-violet-700 hover:underline disabled:opacity-40">
+                            {aiBusy === e.key ? 'Translating…' : '✨ AI translate'}
+                          </button>
+                        )}
+                      </div>
                       {e.kind === 'text' ? (
                         <input id={id} lang={locale} value={value} onChange={(ev) => set(ev.target.value)} className={inputCls} />
                       ) : (

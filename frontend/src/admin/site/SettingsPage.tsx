@@ -20,7 +20,7 @@ function Group({ title, subtitle, children }: { title: string; subtitle?: string
 /** Company details, contact, SEO defaults, notification emails and privacy retention. */
 export function SettingsPage() {
   const qc = useQueryClient()
-  const { data: response, isPending } = useQuery({ queryKey: ['admin', 'settings'], queryFn: () => api.get<{ data: Settings; meta?: { sms_configured?: boolean; payments_configured?: boolean } }>('/admin/settings') })
+  const { data: response, isPending } = useQuery({ queryKey: ['admin', 'settings'], queryFn: () => api.get<{ data: Settings; meta?: { sms_configured?: boolean; payments_configured?: boolean; ai_configured?: boolean } }>('/admin/settings') })
   const server = response?.data
   const [edits, setEdits] = useState<Settings>({})
   const [errors, setErrors] = useState<Record<string, string[]>>({})
@@ -40,7 +40,7 @@ export function SettingsPage() {
         const [group, name] = k.split('.') as [string, string]
         body[group] = { ...(body[group] ?? {}), [name]: v === '' ? null : v }
       }
-      return api.put<{ data: Settings; meta?: { sms_configured?: boolean; payments_configured?: boolean } }>('/admin/settings', body)
+      return api.put<{ data: Settings; meta?: { sms_configured?: boolean; payments_configured?: boolean; ai_configured?: boolean } }>('/admin/settings', body)
     },
     onSuccess: (data) => {
       qc.setQueryData(['admin', 'settings'], data)
@@ -172,6 +172,15 @@ export function SettingsPage() {
           )}
           {toggle('sms.enabled', 'Send SMS alerts', 'Email alerts are always sent as well.')}
           {phones('sms.recipients', 'Staff phone numbers', 'Separate numbers with commas. Up to 5.')}
+        </Group>
+        <Group title="Chat assistant" subtitle="The chat button on every website page.">
+          {response?.meta?.ai_configured ? (
+            <div className="md:col-span-2"><Alert tone="success">AI is connected: the assistant answers with AI (Claude Haiku 5.5) from your website content.</Alert></div>
+          ) : (
+            <div className="md:col-span-2"><Alert tone="info">AI is not connected, so the assistant answers from your FAQs for free. To switch on AI answers and AI writing help, add ANTHROPIC_API_KEY to the server’s .env file.</Alert></div>
+          )}
+          {toggle('assistant.enabled', 'Show the chat assistant', 'Visitors can ask questions about your systems, prices and support.')}
+          {textarea('assistant.greeting', 'First message', 'Shown when a visitor opens the chat.')}
         </Group>
         <Group title="Customer portal" subtitle="Payments and support for customers who sign in at dio.lk/portal.">
           {response?.meta?.payments_configured ? (

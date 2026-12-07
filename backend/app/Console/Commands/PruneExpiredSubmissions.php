@@ -8,6 +8,7 @@ use App\Models\ContactEnquiry;
 use App\Models\FormSubmission;
 use App\Models\JobApplication;
 use App\Models\Lead;
+use App\Models\WhatsAppConversation;
 use App\Models\QuoteRequest;
 use App\Models\SiteSetting;
 use App\Services\Submissions\PrivateFileStore;
@@ -38,6 +39,8 @@ class PruneExpiredSubmissions extends Command
             'brochure_requests' => BrochureRequest::where('created_at', '<', now()->subMonths($enquiryMonths))
                 ->orWhere(fn (Builder $q) => $q->where('is_spam', true)->where('created_at', '<', now()->subDays(30)))->delete(),
             'bookings' => Booking::where('starts_at', '<', now()->subMonths($enquiryMonths))->delete(),
+            // WhatsApp chats with no message for the whole period (messages go with them).
+            'whatsapp_conversations' => WhatsAppConversation::where('last_message_at', '<', now()->subMonths($enquiryMonths))->delete(),
             'form_submissions' => FormSubmission::where('created_at', '<', now()->subMonths($enquiryMonths))
                 ->orWhere(fn (Builder $q) => $q->where('is_spam', true)->where('created_at', '<', now()->subDays(30)))->delete(),
         ];

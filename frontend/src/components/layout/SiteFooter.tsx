@@ -24,7 +24,7 @@ export function SiteFooter() {
     <footer className="relative overflow-hidden bg-navy-950 text-white/70">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[50rem] -translate-x-1/2 rounded-full bg-teal-600/10 blur-[120px]"
+        className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[50rem] -translate-x-1/2 rounded-full glow text-teal-600/10"
       />
       <div className="relative mx-auto grid max-w-(--container-content) gap-12 px-6 py-20 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div className="space-y-5">

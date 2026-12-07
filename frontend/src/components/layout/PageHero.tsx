@@ -53,7 +53,7 @@ export function PageHero({
     <div ref={ref} className="relative -mt-20 overflow-hidden bg-navy-950 pt-20 text-white">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[-30%] right-[-10%] h-[36rem] w-[36rem] rounded-full bg-teal-600/20 blur-[130px]"
+        className="pointer-events-none absolute top-[-30%] right-[-10%] h-[36rem] w-[36rem] rounded-full glow text-teal-600/20"
       />
       <div
         aria-hidden="true"
@@ -63,7 +63,7 @@ export function PageHero({
       <motion.div
         aria-hidden="true"
         style={reduce ? undefined : { y: orbitY }}
-        className="pointer-events-none absolute -top-40 -right-56 w-[46rem] max-w-none"
+        className="will-change-transform pointer-events-none absolute -top-40 -right-56 w-[46rem] max-w-none"
       >
         <OrbitArcs tone="dark" className="w-full" />
       </motion.div>

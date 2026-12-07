@@ -14,6 +14,7 @@ import { FormEditorPage, FormsListPage } from './forms/FormsPages'
 import { CustomerDetailPage } from './portal/CustomerDetailPage'
 import { CustomersPage } from './portal/CustomersPage'
 import { SupportListPage, TicketPage } from './portal/SupportPages'
+import { WhatsAppPage } from './whatsapp/WhatsAppPage'
 import { BookingsPage } from './sales/BookingsPage'
 import { PipelinePage } from './sales/PipelinePage'
 import { QuizPage } from './sales/QuizPage'
@@ -93,6 +94,8 @@ export function AdminRoot() {
             <Route path="customers/:id" element={<CustomerDetailPage />} />
             <Route path="support" element={<SupportListPage />} />
             <Route path="support/:id" element={<TicketPage user={user} />} />
+            <Route path="whatsapp" element={<WhatsAppPage user={user} />} />
+            <Route path="whatsapp/:id" element={<WhatsAppPage user={user} />} />
             <Route path="backups" element={<BackupsPage />} />
             <Route path="inbox/:type" element={<InboxList user={user} />} />
             <Route path="inbox/:type/:id" element={<InboxDetail user={user} />} />

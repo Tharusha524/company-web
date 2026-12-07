@@ -19,6 +19,8 @@ Schedule::call(fn () => \Illuminate\Support\Facades\Cache::put('cron:last-run', 
 
 // Scheduled publishing: show content the minute its publish time arrives.
 Schedule::command('app:publish-scheduled')->everyMinute();
+// WhatsApp bot: answer any message the instant reply missed.
+Schedule::command('app:whatsapp-catch-up')->everyMinute()->withoutOverlapping(5);
 
 // Sales: morning email listing customers due for a follow-up call.
 Schedule::command('app:send-follow-up-reminders')->dailyAt('07:30');

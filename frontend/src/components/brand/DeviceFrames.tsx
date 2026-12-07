@@ -99,7 +99,7 @@ export function Lightbox({ images, index, onClose, onIndex }: { images: (Media &
           role="dialog"
           aria-modal="true"
           aria-label={current.image_caption ?? current.alt}
-          className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-navy-950/95 p-4 backdrop-blur-md sm:p-10"
+          className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-navy-950/95 p-4 sm:p-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

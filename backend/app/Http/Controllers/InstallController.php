@@ -123,7 +123,10 @@ class InstallController extends Controller
         $checks[] = ['label' => 'Cron job is running', 'ok' => $last && now()->diffInMinutes($last) < 5, 'detail' => $last ? 'last run '.\Carbon\Carbon::parse($last)->diffForHumans() : 'never — add the cron job in CyberPanel'];
         $checks[] = ['label' => 'Debug mode is off', 'ok' => ! config('app.debug'), 'detail' => config('app.debug') ? 'set APP_DEBUG=false in .env' : 'ok'];
         $checks[] = ['label' => 'Email sending', 'ok' => ! in_array(config('mail.default'), ['log', 'array'], true), 'detail' => 'mailer: '.config('mail.default')];
-        $checks[] = ['label' => 'Optional: AI assistant key', 'ok' => filled(config('services.anthropic.key')), 'detail' => filled(config('services.anthropic.key')) ? 'connected' : 'not set (free FAQ mode)'];
+        $ai = app(\App\Services\Ai\AiClient::class);
+        $checks[] = ['label' => 'Optional: AI key (Gemini or Claude)', 'ok' => $ai->isConfigured(), 'detail' => $ai->label() ?? 'not set (free FAQ mode)'];
+        $wa = app(\App\Services\WhatsApp\WhatsAppCloud::class)->isConfigured();
+        $checks[] = ['label' => 'Optional: WhatsApp bot', 'ok' => $wa, 'detail' => $wa ? 'connected — webhook: '.url('/api/v1/whatsapp/webhook') : 'not set'];
         $checks[] = ['label' => 'Optional: PayHere payments', 'ok' => filled(config('services.payhere.merchant_id')), 'detail' => filled(config('services.payhere.merchant_id')) ? (config('services.payhere.sandbox') ? 'connected (TEST mode)' : 'connected (live)') : 'not set'];
         $checks[] = ['label' => 'Optional: SMS alerts', 'ok' => config('services.sms.driver') === 'notifylk', 'detail' => config('services.sms.driver') === 'notifylk' ? 'Notify.lk' : 'not set'];
 

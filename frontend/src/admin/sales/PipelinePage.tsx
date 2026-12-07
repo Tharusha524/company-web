@@ -37,7 +37,7 @@ const STAGES: { key: Stage; label: string; tone: string }[] = [
   { key: 'won', label: 'Won', tone: 'border-t-emerald-600' },
   { key: 'lost', label: 'Lost', tone: 'border-t-slate-400' },
 ]
-const SOURCE: Record<string, string> = { enquiry: 'Message', quote: 'Quote request', brochure: 'Brochure', booking: 'Demo booking' }
+const SOURCE: Record<string, string> = { enquiry: 'Message', quote: 'Quote request', brochure: 'Brochure', booking: 'Demo booking', whatsapp: 'WhatsApp' }
 const money = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 })
 const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(`${iso.slice(0, 10)}T00:00:00`))
 const today = () => new Date().toISOString().slice(0, 10)

@@ -60,7 +60,7 @@ export function LanguageMenu() {
         <Globe className="size-4" aria-hidden="true" /> {active.short}
       </button>
       {open && (
-        <ul id={id} role="menu" className="absolute right-0 mt-2 w-40 overflow-hidden rounded-2xl border border-white/10 bg-navy-900/95 p-1.5 shadow-2xl backdrop-blur-xl">
+        <ul id={id} role="menu" className="absolute right-0 mt-2 w-40 overflow-hidden rounded-2xl border border-white/10 bg-navy-900/95 p-1.5 shadow-2xl">
           {locales.map((l) => (
             <li key={l.code} role="none">
               <button

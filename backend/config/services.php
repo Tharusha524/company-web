@@ -55,9 +55,29 @@ return [
 
     // AI chat assistant and admin writing help (Claude API). Off until ANTHROPIC_API_KEY is set.
     // Claude Haiku 5.5 = the lowest-cost Claude model, chosen by DIO to keep costs low.
+    // AI for the website chat, the WhatsApp bot and admin writing help.
+    // AI_PROVIDER: "claude" or "gemini"; empty = whichever key is filled in (Claude first).
+    'ai' => [
+        'provider' => env('AI_PROVIDER', ''),
+    ],
+
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),
         'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+    ],
+
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+    ],
+
+    // WhatsApp Cloud API (Meta). The bot stays off until all four values are filled in.
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'app_secret' => env('WHATSAPP_APP_SECRET'),
+        'verify_token' => env('WHATSAPP_VERIFY_TOKEN'),
+        'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v23.0'),
     ],
 
 ];

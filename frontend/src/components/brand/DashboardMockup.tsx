@@ -20,7 +20,7 @@ export function DashboardMockup({ dark = false }: { dark?: boolean }) {
   const muted = dark ? 'text-white/55' : 'text-muted'
 
   return (
-    <div role="img" aria-label="Illustration of a business KPI dashboard" className={`rounded-2xl border p-5 shadow-2xl shadow-navy-950/40 backdrop-blur-xl sm:p-6 ${card}`}>
+    <div role="img" aria-label="Illustration of a business KPI dashboard" className={`rounded-2xl border p-5 shadow-2xl shadow-navy-950/40 sm:p-6 ${card}`}>
       {/* window chrome */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">

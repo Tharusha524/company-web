@@ -88,10 +88,10 @@
 
   @keyframes grid-flow {
     from {
-      background-position: 0 0;
+      transform: translate3d(0, 0, 0);
     }
     to {
-      background-position: 0 56px;
+      transform: translate3d(0, 56px, 0);
     }
   }
 
@@ -139,18 +139,25 @@
   }
 }
 
-/* Dark glass surface used by cards across the public site. */
+/* Dark glass surface used by cards across the public site.
+   No live backdrop blur: behind the cards is only dark background and soft glows, so a
+   blur looked the same but made every scrolled frame expensive for the graphics card. */
 @utility glass {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.065), rgb(255 255 255 / 0.025));
   border: 1px solid rgb(255 255 255 / 0.09);
-  backdrop-filter: blur(14px);
 }
 
 /* Fine film-grain texture that makes flat dark sections feel premium. */
 @utility grain {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.5'/></svg>");
-  opacity: 0.035;
-  mix-blend-mode: overlay;
+  opacity: 0.03;
+}
+
+/* Soft brand-coloured light. Set the colour with text-*, e.g. "glow text-teal-500/20".
+   Drawn as a ready-made gradient instead of filter: blur(), which the graphics card had
+   to recompute on every frame while scrolling. */
+@utility glow {
+  background: radial-gradient(closest-side, currentColor 10%, color-mix(in srgb, currentColor 45%, transparent) 55%, transparent 100%);
 }
 
 /* Text with the brand gradient. */

@@ -54,7 +54,7 @@ function HeroShowcase({ image, url, onOpen }: { image: GalleryImage; url: string
       className="group relative block w-full text-left"
     >
       <Screenshot media={image} url={url} sizes="(min-width: 1024px) 64rem, 100vw" priority />
-      <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-navy-950/80 px-3 py-1.5 text-xs font-semibold text-white opacity-0 backdrop-blur transition group-hover:opacity-100">
+      <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-navy-950/80 px-3 py-1.5 text-xs font-semibold text-white opacity-0 transition group-hover:opacity-100">
         <Maximize2 className="size-3.5" aria-hidden="true" /> View full size
       </span>
     </button>
@@ -73,9 +73,9 @@ function TiltInShot({ reduce, children }: { reduce: boolean; children: ReactNode
     <div ref={ref} className="relative mx-auto -mt-10 max-w-5xl px-6" style={{ perspective: 1400 }}>
       <div
         aria-hidden="true"
-        className="absolute inset-x-10 -top-10 bottom-0 -z-10 rounded-[3rem] bg-teal-500/20 blur-[90px]"
+        className="absolute inset-x-10 -top-10 bottom-0 -z-10 rounded-[3rem] glow text-teal-500/20"
       />
-      <motion.div style={reduce ? undefined : { rotateX, scale, y }}>{children}</motion.div>
+      <motion.div className="will-change-transform" style={reduce ? undefined : { rotateX, scale, y }}>{children}</motion.div>
     </div>
   )
 }
@@ -96,9 +96,9 @@ function ScrollZoomShot({ children }: { children: ReactNode }) {
         <motion.div
           aria-hidden="true"
           style={{ opacity: glow }}
-          className="absolute inset-x-[15%] top-20 -z-10 h-[60vh] rounded-[3rem] bg-teal-500/25 blur-[110px]"
+          className="will-change-transform absolute inset-x-[15%] top-20 -z-10 h-[60vh] rounded-[3rem] glow text-teal-500/25"
         />
-        <motion.div style={{ rotateX, scale, transformOrigin: '50% 0%' }} className="w-full max-w-5xl">
+        <motion.div style={{ rotateX, scale, transformOrigin: '50% 0%' }} className="will-change-transform w-full max-w-5xl">
           {children}
         </motion.div>
       </div>
@@ -152,7 +152,7 @@ function ScreensTour({
                         className="group relative block w-full text-left"
                       >
                         <Screenshot media={img} url={`dio.lk/${urlName}`} sizes="(min-width: 1024px) 45rem, 100vw" />
-                        <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-navy-950/80 px-3 py-1.5 text-xs font-semibold opacity-0 backdrop-blur transition group-hover:opacity-100">
+                        <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-navy-950/80 px-3 py-1.5 text-xs font-semibold opacity-0 transition group-hover:opacity-100">
                           <Maximize2 className="size-3.5" aria-hidden="true" /> Full size
                         </span>
                       </button>
@@ -257,7 +257,7 @@ function HorizontalTour({
         <motion.div
           ref={track}
           style={{ x }}
-          className="flex w-max items-start gap-10 pr-[12vw] pl-[max(1.5rem,calc((100vw-var(--container-content))/2+1.5rem))]"
+          className="will-change-transform flex w-max items-start gap-10 pr-[12vw] pl-[max(1.5rem,calc((100vw-var(--container-content))/2+1.5rem))]"
         >
           {images.map((img, n) => (
             <figure key={img.url} className="group w-[min(60vw,54rem)] shrink-0">
@@ -268,7 +268,7 @@ function HorizontalTour({
                 className="relative block w-full text-left transition duration-500 group-hover:-translate-y-1.5"
               >
                 <Screenshot media={img} url={`dio.lk/${urlName}`} sizes="60vw" />
-                <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-navy-950/80 px-3 py-1.5 text-xs font-semibold opacity-0 backdrop-blur transition group-hover:opacity-100">
+                <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-navy-950/80 px-3 py-1.5 text-xs font-semibold opacity-0 transition group-hover:opacity-100">
                   <Maximize2 className="size-3.5" aria-hidden="true" /> Full size
                 </span>
               </button>
@@ -289,7 +289,7 @@ function HorizontalTour({
           <div className="h-px flex-1 bg-white/10">
             <motion.div
               style={{ scaleX: bar }}
-              className="h-px origin-left bg-linear-to-r from-teal-300 to-teal-600 shadow-[0_0_12px_rgba(79,192,191,0.9)]"
+              className="will-change-transform h-px origin-left bg-linear-to-r from-teal-300 to-teal-600 shadow-[0_0_12px_rgba(79,192,191,0.9)]"
             />
           </div>
           <span className="text-xs tracking-widest text-white/40 uppercase">{images.length} screens</span>

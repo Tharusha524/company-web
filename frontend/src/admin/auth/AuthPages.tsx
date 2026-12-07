@@ -20,8 +20,8 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-navy-950 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden="true" className="absolute -top-40 -right-40 w-[40rem] max-w-none opacity-80">
-          <OrbitArcs tone="dark" className="w-full" />
+        <div aria-hidden="true" className="absolute -top-40 -right-40 w-[40rem] max-w-none">
+          <OrbitArcs tone="dark" opacity={0.8} className="w-full" />
         </div>
         <div className="relative inline-flex w-fit items-center gap-3">
           <span className="grid h-11 place-items-center rounded-xl bg-white px-2.5">

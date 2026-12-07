@@ -63,7 +63,7 @@ export function IndustryCard({ industry, products = [] }: { industry: IndustrySu
   return (
     <Link to={`/industries/${industry.slug}`} className="group block h-full rounded-3xl focus-visible:outline-offset-4">
       <GlowCard className="h-full p-7 transition duration-500 group-hover:-translate-y-1.5">
-        <div aria-hidden="true" className="absolute -top-16 -right-16 size-40 rounded-full bg-teal-500/10 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
+        <div aria-hidden="true" className="absolute -top-16 -right-16 size-40 rounded-full glow text-teal-500/10 transition-opacity duration-500 group-hover:opacity-100" />
         <span className="relative grid size-14 place-items-center rounded-2xl bg-white/[0.06] text-teal-300 ring-1 ring-white/10 transition-all duration-500 group-hover:bg-teal-500 group-hover:text-white group-hover:shadow-[0_0_40px_rgba(79,192,191,0.45)]">
           <DynamicIcon icon={industry.icon} className="size-6 transition-transform duration-500 group-hover:scale-110" />
         </span>

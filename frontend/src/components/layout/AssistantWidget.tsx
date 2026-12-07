@@ -117,7 +117,7 @@ export function AssistantWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-3 bottom-38 z-[56] flex max-h-[min(36rem,calc(100dvh-11rem))] flex-col overflow-hidden rounded-3xl border border-white/10 bg-navy-900/95 text-white shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:right-6 sm:bottom-42 sm:w-96"
+            className="fixed inset-x-3 bottom-38 z-[56] flex max-h-[min(36rem,calc(100dvh-11rem))] flex-col overflow-hidden rounded-3xl border border-white/10 bg-navy-900/95 text-white shadow-2xl sm:inset-x-auto sm:right-6 sm:bottom-42 sm:w-96"
           >
             <header className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
               <span className="grid size-9 place-items-center rounded-xl bg-teal-500/15 text-teal-300"><Sparkles className="size-5" aria-hidden="true" /></span>

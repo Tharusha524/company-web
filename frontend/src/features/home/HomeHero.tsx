@@ -36,7 +36,7 @@ function FloatingChip({
       className={`absolute z-10 hidden xl:block ${className}`}
     >
       <div
-        className="flex animate-float items-center gap-2.5 rounded-xl border border-white/10 bg-navy-900/80 px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-xl shadow-navy-950/50 backdrop-blur-md motion-reduce:animate-none"
+        className="flex animate-float items-center gap-2.5 rounded-xl border border-white/10 bg-navy-900/90 px-3.5 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-xl shadow-navy-950/50 motion-reduce:animate-none"
         style={{ animationDelay: `${delay}s` }}
       >
         <span className="grid size-7 place-items-center rounded-lg bg-teal-500/20 text-teal-400">
@@ -83,11 +83,11 @@ export function HomeHero({
       <motion.div
         aria-hidden="true"
         style={reduce ? undefined : { y: glowY }}
-        className="pointer-events-none absolute top-[-25%] left-1/2 h-[46rem] w-[46rem] -translate-x-1/2 rounded-full bg-teal-600/25 blur-[130px]"
+        className="will-change-transform pointer-events-none absolute top-[-25%] left-1/2 h-[46rem] w-[46rem] -translate-x-1/2 rounded-full glow text-teal-600/25"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-navy-600/30 blur-[120px]"
+        className="pointer-events-none absolute -bottom-40 -left-40 h-[30rem] w-[30rem] rounded-full glow text-navy-600/30"
       />
       <div
         aria-hidden="true"
@@ -103,12 +103,12 @@ export function HomeHero({
         <motion.div
           aria-hidden="true"
           style={reduce ? undefined : { y: orbitY, rotate: orbitRotate }}
-          className="pointer-events-none absolute top-0 left-1/2 w-[56rem] max-w-none -translate-x-1/2"
+          className="will-change-transform pointer-events-none absolute top-0 left-1/2 w-[56rem] max-w-none -translate-x-1/2"
         >
-          <OrbitArcs tone="dark" className="w-full opacity-90" />
+          <OrbitArcs tone="dark" opacity={0.9} className="w-full" />
         </motion.div>
 
-        <motion.div style={reduce ? undefined : { y: textY, opacity: textOpacity }} className="relative">
+        <motion.div style={reduce ? undefined : { y: textY, opacity: textOpacity }} className="will-change-transform relative">
           {content.eyebrow && (
             <motion.p
               initial={{ opacity: 0, y: 12, scale: 0.95 }}
@@ -165,7 +165,7 @@ export function HomeHero({
           animate={{ opacity: 1, y: 0, rotateX: 0 }}
           transition={{ duration: 1.1, delay: 0.5, ease }}
           style={reduce ? { transformPerspective: 1200 } : { y: dashY, transformPerspective: 1200 }}
-          className="relative mx-auto mt-20 max-w-4xl text-left"
+          className="will-change-transform relative mx-auto mt-20 max-w-4xl text-left"
         >
           {chips.map((p, i) => (
             <FloatingChip
@@ -182,7 +182,7 @@ export function HomeHero({
                 aria-hidden="true"
                 className="absolute -inset-px rounded-2xl bg-linear-to-b from-teal-400/50 via-teal-400/10 to-transparent"
               />
-              <div aria-hidden="true" className="absolute -inset-10 -z-10 rounded-[3rem] bg-teal-500/10 blur-3xl" />
+              <div aria-hidden="true" className="absolute -inset-10 -z-10 rounded-[3rem] glow text-teal-500/10" />
               <div className="relative">
                 <DashboardMockup dark />
               </div>

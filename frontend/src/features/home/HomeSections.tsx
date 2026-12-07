@@ -106,7 +106,7 @@ export function ProcessTimeline({
           <motion.div
             aria-hidden="true"
             style={{ scaleX: lineScale }}
-            className="absolute top-12 right-0 left-0 hidden h-px origin-left bg-linear-to-r from-teal-400 to-teal-600 shadow-[0_0_14px_rgba(79,192,191,0.9)] lg:block"
+            className="will-change-transform absolute top-12 right-0 left-0 hidden h-px origin-left bg-linear-to-r from-teal-400 to-teal-600 shadow-[0_0_14px_rgba(79,192,191,0.9)] lg:block"
           />
           {services.map((s, i) => (
             <Reveal key={s.slug} delay={i * 0.12}>

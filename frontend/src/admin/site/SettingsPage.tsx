@@ -18,9 +18,17 @@ function Group({ title, subtitle, children }: { title: string; subtitle?: string
 }
 
 /** Company details, contact, SEO defaults, notification emails and privacy retention. */
+interface SettingsMeta {
+  sms_configured?: boolean
+  payments_configured?: boolean
+  ai_configured?: boolean
+  ai_provider?: string | null
+  whatsapp_configured?: boolean
+}
+
 export function SettingsPage() {
   const qc = useQueryClient()
-  const { data: response, isPending } = useQuery({ queryKey: ['admin', 'settings'], queryFn: () => api.get<{ data: Settings; meta?: { sms_configured?: boolean; payments_configured?: boolean; ai_configured?: boolean } }>('/admin/settings') })
+  const { data: response, isPending } = useQuery({ queryKey: ['admin', 'settings'], queryFn: () => api.get<{ data: Settings; meta?: SettingsMeta }>('/admin/settings') })
   const server = response?.data
   const [edits, setEdits] = useState<Settings>({})
   const [errors, setErrors] = useState<Record<string, string[]>>({})
@@ -40,7 +48,7 @@ export function SettingsPage() {
         const [group, name] = k.split('.') as [string, string]
         body[group] = { ...(body[group] ?? {}), [name]: v === '' ? null : v }
       }
-      return api.put<{ data: Settings; meta?: { sms_configured?: boolean; payments_configured?: boolean; ai_configured?: boolean } }>('/admin/settings', body)
+      return api.put<{ data: Settings; meta?: SettingsMeta }>('/admin/settings', body)
     },
     onSuccess: (data) => {
       qc.setQueryData(['admin', 'settings'], data)
@@ -175,12 +183,21 @@ export function SettingsPage() {
         </Group>
         <Group title="Chat assistant" subtitle="The chat button on every website page.">
           {response?.meta?.ai_configured ? (
-            <div className="md:col-span-2"><Alert tone="success">AI is connected: the assistant answers with AI (Claude Haiku 5.5) from your website content.</Alert></div>
+            <div className="md:col-span-2"><Alert tone="success">AI is connected ({response.meta.ai_provider}): the assistant answers with AI from your website content.</Alert></div>
           ) : (
-            <div className="md:col-span-2"><Alert tone="info">AI is not connected, so the assistant answers from your FAQs for free. To switch on AI answers and AI writing help, add ANTHROPIC_API_KEY to the server’s .env file.</Alert></div>
+            <div className="md:col-span-2"><Alert tone="info">AI is not connected, so the assistant answers from your FAQs for free. To switch on AI answers and AI writing help, add GEMINI_API_KEY (Google) or ANTHROPIC_API_KEY (Claude) to the server’s .env file.</Alert></div>
           )}
           {toggle('assistant.enabled', 'Show the chat assistant', 'Visitors can ask questions about your systems, prices and support.')}
           {textarea('assistant.greeting', 'First message', 'Shown when a visitor opens the chat.')}
+        </Group>
+        <Group title="WhatsApp AI bot" subtitle="Answers customers who message your WhatsApp Business number. Chats are in Admin → WhatsApp chats.">
+          {response?.meta?.whatsapp_configured ? (
+            <div className="md:col-span-2"><Alert tone="success">WhatsApp is connected.{response.meta.ai_configured ? '' : ' No AI key yet, so the bot answers from your FAQs and passes other questions to staff.'}</Alert></div>
+          ) : (
+            <div className="md:col-span-2"><Alert tone="info">WhatsApp is not connected yet. Set up the WhatsApp Business Platform with Meta, then add WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN to the server’s .env file (see the WhatsApp setup guide).</Alert></div>
+          )}
+          {toggle('whatsapp_bot.enabled', 'Let the AI bot answer WhatsApp messages', 'When off, every message waits for staff in Admin → WhatsApp chats.')}
+          {textarea('whatsapp_bot.handover_message', 'Message when a person takes over', 'Sent when the bot passes a chat to staff. Example: Thank you! A member of our team will reply here soon (Mon–Fri, 9am–5pm).')}
         </Group>
         <Group title="Customer portal" subtitle="Payments and support for customers who sign in at dio.lk/portal.">
           {response?.meta?.payments_configured ? (

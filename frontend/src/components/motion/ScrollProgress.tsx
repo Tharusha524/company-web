@@ -8,7 +8,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-linear-to-r from-teal-400 via-teal-500 to-teal-600"
+      className="will-change-transform fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-linear-to-r from-teal-400 via-teal-500 to-teal-600"
       style={{ scaleX }}
     />
   )

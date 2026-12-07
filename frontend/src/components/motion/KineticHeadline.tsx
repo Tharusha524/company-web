@@ -57,7 +57,7 @@ export function KineticHeadline({ parts, delay = 0 }: { parts: Part[]; delay?: n
               <motion.span
                 className={`inline-block pb-[0.12em] ${HIGHLIGHT}`}
                 initial={{ clipPath: 'inset(0 100% 0 0)', x: -24, filter: 'blur(8px)' }}
-                animate={{ clipPath: 'inset(0 0% 0 0)', x: 0, filter: 'blur(0px)' }}
+                animate={{ clipPath: 'inset(0 0% 0 0)', x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none', clipPath: 'none' } }}
                 transition={{ duration: 0.9, delay: delay + first * 0.028 + 0.1, ease }}
               >
                 {word}

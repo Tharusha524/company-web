@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DIO WhatsApp Bot Guide</title>
+<style>
+  :root { --navy:#1A3857; --teal:#28A2A2; --teal-d:#1d7c7c; --teal-l:#e3f4f4; --ink:#1c2733; --muted:#5b6875; --line:#dbe2e8; --soft:#f4f7f9; --amber:#b7791f; --amber-l:#fdf3e1; --red:#b42318; --red-l:#fdecea; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font-family:"Segoe UI", Inter, Arial, sans-serif; font-size:10.8pt; line-height:1.5; }
+  .page { width:210mm; height:297mm; padding:16mm 17mm 15mm; position:relative; page-break-after:always; overflow:hidden; }
+  .page:last-child { page-break-after:auto; }
+  .foot { position:absolute; left:17mm; right:17mm; bottom:8mm; display:flex; justify-content:space-between; font-size:8.5pt; color:var(--muted); border-top:1px solid var(--line); padding-top:2.5mm; }
+  h1 { font-size:28pt; line-height:1.12; margin:0 0 4mm; }
+  h2 { font-size:16pt; color:var(--navy); margin:0 0 3mm; }
+  .sec { font-size:8.5pt; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--teal-d); margin-bottom:1mm; }
+  p { margin:0 0 2mm; }
+  .step { display:grid; grid-template-columns:10mm 1fr; gap:3mm; margin-bottom:4.5mm; }
+  .n { width:9mm; height:9mm; border-radius:50%; background:var(--teal); color:#fff; font-weight:800; display:grid; place-items:center; font-size:11pt; }
+  .step h3 { margin:1mm 0 1mm; font-size:12pt; color:var(--navy); }
+  ol, ul { margin:1mm 0 0; padding-left:5mm; } li { margin-bottom:.8mm; }
+  code, .path { font-family:Consolas, monospace; font-size:9pt; background:var(--soft); border:1px solid var(--line); border-radius:1.2mm; padding:.2mm 1.3mm; color:var(--navy); word-break:break-all; }
+  .box { border-radius:3mm; padding:3.5mm 4.5mm; margin:3mm 0; font-size:10pt; }
+  .tip { background:var(--teal-l); border-left:1.3mm solid var(--teal); }
+  .warn { background:var(--amber-l); border-left:1.3mm solid var(--amber); }
+  .stop { background:var(--red-l); border-left:1.3mm solid var(--red); }
+  .menu { font-weight:700; color:var(--navy); }
+  table { width:100%; border-collapse:collapse; font-size:10pt; margin-top:2mm; }
+  th { background:var(--navy); color:#fff; text-align:left; padding:2mm 3mm; } td { padding:2mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  .cover { background:linear-gradient(160deg,#0f2236 0%,#1A3857 62%,#1d5c66 100%); color:#fff; }
+  .cover .foot { color:#9fb4c6; border-color:rgba(255,255,255,.15); }
+  .cover .box { color:var(--ink); }
+  .check { display:grid; grid-template-columns:7mm 1fr; gap:2mm; margin-bottom:2mm; }
+  .tick { width:5mm; height:5mm; border:1.5px solid var(--teal-d); border-radius:1mm; margin-top:.8mm; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="sec" style="color:#5fd3cf;margin-top:18mm">Setup guide</div>
+  <h1>Switching on the<br>WhatsApp AI assistant</h1>
+  <p style="color:#c9d8e4;font-size:12.5pt">The website already contains the WhatsApp bot. It stays switched off until you add a few keys. This guide shows where to get them. It takes about one to two hours, plus Meta's checking time.</p>
+
+  <div class="box tip" style="margin-top:9mm">
+    <b>How it works</b>
+    <ol>
+      <li>A customer sends a WhatsApp message to the company number.</li>
+      <li>Meta passes the message to the website.</li>
+      <li>The AI answers from the website content (products, services, prices, FAQs, help articles).</li>
+      <li>If the customer asks for a person, sends a photo, or the AI is not sure, the chat goes to staff (email alert) in <b>Admin → WhatsApp chats</b>.</li>
+    </ol>
+  </div>
+  <div class="box tip">
+    <b>What you need</b>
+    <ul>
+      <li>The website <b>live on dio.lk</b> with HTTPS (see the Go-Live guide). Meta only talks to a real online address.</li>
+      <li>A <b>Facebook account</b> of a company owner or manager.</li>
+      <li>A <b>phone number for the bot</b> that can receive an SMS or call. A <b>new number is easiest</b>. A number already used in the normal WhatsApp or WhatsApp Business app must first be removed from that app.</li>
+      <li>An <b>AI key</b>: Google Gemini (has a free tier) or Claude. Without it the bot still answers from the FAQs.</li>
+    </ul>
+  </div>
+  <div class="box warn">
+    <b>Costs.</b> Replies to customers who message you first are normally free on WhatsApp. Meta charges only for messages the business starts (offers, reminders) — the bot does not send those. The AI key is pay-as-you-go (Gemini's free tier costs nothing, within daily limits).
+  </div>
+  <div class="foot"><span>DIO Solutions — WhatsApp AI assistant</span><span>1</span></div>
+</section>
+
+<section class="page">
+  <div class="sec">Part A</div>
+  <h2>Get the WhatsApp keys from Meta</h2>
+  <p style="color:var(--muted)">Meta changes its screens from time to time; the names below may differ slightly.</p>
+
+  <div class="step"><div class="n">1</div><div>
+    <h3>Create a business app</h3>
+    <ol>
+      <li>Open <code>developers.facebook.com</code> and sign in. Click <span class="menu">My Apps → Create App</span>.</li>
+      <li>Choose the use case <span class="menu">Connect with customers through WhatsApp</span>.</li>
+      <li>Name it <b>DIO Website</b> and select (or create) the <b>DIO Solutions</b> business portfolio.</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h3>Add the company phone number</h3>
+    <ol>
+      <li>In the app, open <span class="menu">WhatsApp → API Setup</span> and click <span class="menu">Add phone number</span>.</li>
+      <li>Enter the display name <b>DIO Solutions</b>, category and description, then the number. Type in the code Meta sends by SMS or call.</li>
+      <li>Copy the <b>Phone number ID</b> shown under the number. → <code>WHATSAPP_PHONE_NUMBER_ID</code></li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h3>Create a permanent access token</h3>
+    <ol>
+      <li>Open <code>business.facebook.com</code> → <span class="menu">Settings → Users → System users</span> → <span class="menu">Add</span>. Name: <b>website</b>, role: <b>Admin</b>.</li>
+      <li><span class="menu">Assign assets</span>: give it the <b>DIO Website</b> app and the WhatsApp account, with full control.</li>
+      <li><span class="menu">Generate new token</span> → choose the app, expiry <b>Never</b>, and tick <code>whatsapp_business_messaging</code> and <code>whatsapp_business_management</code>. → <code>WHATSAPP_TOKEN</code></li>
+    </ol>
+    <div class="box warn" style="margin:2mm 0 0">The token on the API Setup page stops working after 24 hours — use the system user token.</div>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h3>Copy the app secret and make up a verify token</h3>
+    <ol>
+      <li>In the app: <span class="menu">App settings → Basic → App secret → Show</span>. → <code>WHATSAPP_APP_SECRET</code></li>
+      <li>Make up a long random password (e.g. 30 letters and numbers). → <code>WHATSAPP_VERIFY_TOKEN</code></li>
+      <li>On the same Basic page, set <b>Privacy policy URL</b> to <code>https://dio.lk/privacy</code>.</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <h3>Verify the business</h3>
+    <p>In <span class="menu">Business settings → Security Centre</span>, start <b>Business verification</b> (company registration documents). Until Meta approves it, the number can only message a small number of people per day.</p>
+  </div></div>
+  <div class="foot"><span>DIO Solutions — WhatsApp AI assistant</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="sec">Part B</div>
+  <h2>Connect the website</h2>
+
+  <div class="step"><div class="n">6</div><div>
+    <h3>Get an AI key (if you do not have one yet)</h3>
+    <ul>
+      <li><b>Google Gemini:</b> open <code>aistudio.google.com/apikey</code> → <span class="menu">Create API key</span>. → <code>GEMINI_API_KEY</code></li>
+      <li><b>or Claude:</b> <code>console.anthropic.com</code> → <span class="menu">API keys</span>. → <code>ANTHROPIC_API_KEY</code></li>
+    </ul>
+    <div class="box warn" style="margin:2mm 0 0">On Gemini's <b>free tier</b>, Google may use the chats to improve its products. For customer chats, turning on billing (paid tier) is recommended — it is low cost.</div>
+  </div></div>
+
+  <div class="step"><div class="n">7</div><div>
+    <h3>Put the keys in the settings file</h3>
+    <p>CyberPanel → <span class="menu">File Manager</span> → open <code>dio-website/.env</code> → fill in these lines → <b>Save</b>:</p>
+    <table>
+      <tr><th style="width:44%">Line</th><th>Value</th></tr>
+      <tr><td><code>GEMINI_API_KEY=</code></td><td>from step 6 (or <code>ANTHROPIC_API_KEY=</code>)</td></tr>
+      <tr><td><code>WHATSAPP_TOKEN=</code></td><td>from step 3</td></tr>
+      <tr><td><code>WHATSAPP_PHONE_NUMBER_ID=</code></td><td>from step 2</td></tr>
+      <tr><td><code>WHATSAPP_APP_SECRET=</code></td><td>from step 4</td></tr>
+      <tr><td><code>WHATSAPP_VERIFY_TOKEN=</code></td><td>the password you made up in step 4</td></tr>
+    </table>
+    <p style="margin-top:2mm">Then open the setup page (address in <code>SETUP-ADDRESS.txt</code>) and press <b>Update database</b>. The health check should show <b>WhatsApp bot: connected</b>.</p>
+  </div></div>
+
+  <div class="step"><div class="n">8</div><div>
+    <h3>Tell Meta where to send messages</h3>
+    <ol>
+      <li>In the app: <span class="menu">WhatsApp → Configuration → Webhook → Edit</span>.</li>
+      <li>Callback URL: <code>https://dio.lk/api/v1/whatsapp/webhook</code> — Verify token: the same password as step 4 → <span class="menu">Verify and save</span>.</li>
+      <li>Under <b>Webhook fields</b>, turn on <b>messages</b>.</li>
+      <li>Switch the app from <b>Development</b> to <b>Live</b> (top of the app page).</li>
+    </ol>
+  </div></div>
+
+  <div class="step"><div class="n">9</div><div>
+    <h3>Test it</h3>
+    <p>From any phone, send <i>“What systems do you have?”</i> to the company number. The bot should answer within a few seconds, and the chat appears in <b>Admin → WhatsApp chats</b>. Then send <i>“I want to talk to a person”</i>: the chat moves to <b>Waiting for staff</b> and an email alert is sent.</p>
+  </div></div>
+
+  <div class="box tip"><b>Everyday use:</b> staff answer chats in <span class="menu">Admin → WhatsApp chats</span>. Replying pauses the bot for that chat; <b>Let the bot answer</b> switches it back. WhatsApp allows replies within 24 hours of the customer's last message — after that, call the customer. The bot can be switched off in <span class="menu">Settings → WhatsApp AI bot</span>.</div>
+  <div class="foot"><span>DIO Solutions — WhatsApp AI assistant</span><span>3</span></div>
+</section>
+
+</body>
+</html>

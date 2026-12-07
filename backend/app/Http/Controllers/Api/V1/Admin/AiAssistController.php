@@ -23,7 +23,7 @@ class AiAssistController extends Controller
 
     public function status(AiClient $ai): JsonResponse
     {
-        return response()->json(['data' => ['configured' => $ai->isConfigured()]]);
+        return response()->json(['data' => ['configured' => $ai->isConfigured(), 'provider' => $ai->label()]]);
     }
 
     public function __invoke(Request $request, AiClient $ai): JsonResponse
@@ -34,7 +34,7 @@ class AiAssistController extends Controller
             'html' => ['boolean'],
         ]);
         if (! $ai->isConfigured()) {
-            throw ValidationException::withMessages(['action' => 'AI writing help is not switched on yet. Add ANTHROPIC_API_KEY to the server’s .env file.']);
+            throw ValidationException::withMessages(['action' => 'AI writing help is not switched on yet. Add an AI key (GEMINI_API_KEY or ANTHROPIC_API_KEY) to the server’s .env file.']);
         }
         $key = 'ai-assist:'.$request->user()->id;
         if (RateLimiter::tooManyAttempts($key, 60)) {

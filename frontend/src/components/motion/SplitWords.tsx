@@ -20,7 +20,7 @@ export function SplitWords({ parts, delay = 0, stagger = 0.07 }: { parts: Part[]
           <motion.span
             className={`inline-block ${className ?? ''}`}
             initial={{ y: '0.6em', opacity: 0, filter: 'blur(10px)' }}
-            animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+            animate={{ y: 0, opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
             transition={{ duration: 0.8, delay: delay + i * stagger, ease: [0.22, 1, 0.36, 1] }}
           >
             {word}

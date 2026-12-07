@@ -58,7 +58,7 @@ export function SearchPage() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Try “POS”, “payroll” or “training”"
-            className="w-full appearance-none rounded-full border border-white/15 bg-white/10 py-4 [&::-webkit-search-cancel-button]:hidden pr-5 pl-14 text-lg text-white placeholder:text-white/40 backdrop-blur focus:border-teal-400 focus:ring-4 focus:ring-teal-400/20 focus:outline-none"
+            className="w-full appearance-none rounded-full border border-white/15 bg-white/10 py-4 [&::-webkit-search-cancel-button]:hidden pr-5 pl-14 text-lg text-white placeholder:text-white/40 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/20 focus:outline-none"
           />
         </form>
       </PageHero>

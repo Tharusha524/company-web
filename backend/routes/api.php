@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\Admin\SiteTextsController;
 use App\Http\Controllers\Api\V1\Admin\TicketsController;
 use App\Http\Controllers\Api\V1\Admin\TranslationsController;
 use App\Http\Controllers\Api\V1\Admin\UsersController;
+use App\Http\Controllers\Api\V1\Admin\WhatsAppController;
 use App\Http\Controllers\Api\V1\AssistantController;
 use App\Http\Controllers\Api\V1\FormBuilderController;
 use App\Http\Controllers\Api\V1\FormController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Api\V1\RedirectLookupController;
 use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\TrackController;
+use App\Http\Controllers\Api\V1\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -89,6 +91,10 @@ Route::post('/bookings/{token}/cancel', [SalesController::class, 'cancelBooking'
 
 /* PayHere payment notification (server to server, signature checked). */
 Route::post('/payments/payhere/notify', PaymentNotifyController::class)->middleware('throttle:60,1');
+
+/* WhatsApp bot webhook (Meta to server; POST is signed with the app secret). */
+Route::get('/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify'])->middleware('throttle:20,1');
+Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'receive'])->middleware('throttle:600,1');
 
 /* Customer portal — separate customer accounts (guard "customer"), session cookies like the admin. */
 Route::prefix('portal')->middleware('stateful')->group(function () {
@@ -203,6 +209,12 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
         Route::get('/forms/{id}/submissions', [FormsController::class, 'submissions'])->whereNumber('id');
         Route::patch('/forms/{id}/submissions/{submissionId}', [FormsController::class, 'updateSubmission'])->whereNumber(['id', 'submissionId']);
         Route::get('/forms/{id}/export', [FormsController::class, 'export'])->whereNumber('id')->middleware('throttle:10,1');
+
+        // WhatsApp chats (AI bot + staff)
+        Route::get('/whatsapp', [WhatsAppController::class, 'index']);
+        Route::get('/whatsapp/{id}', [WhatsAppController::class, 'show'])->whereNumber('id');
+        Route::post('/whatsapp/{id}/reply', [WhatsAppController::class, 'reply'])->whereNumber('id')->middleware('throttle:60,1');
+        Route::patch('/whatsapp/{id}', [WhatsAppController::class, 'update'])->whereNumber('id');
 
         // Customer portal accounts and the support desk
         Route::get('/customers', [CustomersController::class, 'index']);

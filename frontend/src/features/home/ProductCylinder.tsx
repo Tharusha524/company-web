@@ -102,10 +102,10 @@ function CylinderCard({
               />
             ) : (
               <>
-                <OrbitArcs tone="dark" className="absolute -right-24 -bottom-24 w-80 max-w-none opacity-80" />
+                <OrbitArcs tone="dark" opacity={0.8} className="absolute -right-24 -bottom-24 w-80 max-w-none" />
                 <span
                   aria-hidden="true"
-                  className="absolute top-1/2 left-1/2 size-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-500/25 blur-3xl"
+                  className="absolute top-1/2 left-1/2 size-40 -translate-x-1/2 -translate-y-1/2 rounded-full glow text-teal-500/25"
                 />
                 <span className="absolute inset-0 grid place-items-center">
                   <span className="grid size-24 place-items-center rounded-[1.75rem] bg-linear-to-br from-teal-400 to-teal-700 text-white shadow-[0_20px_50px_-10px_rgba(40,162,162,0.8)] ring-1 ring-white/20">
@@ -295,16 +295,17 @@ export function ProductCylinder({
         aria-label="Our products"
       >
         {/* perspective grid floor that flows toward the viewer */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-64 overflow-hidden mask-[linear-gradient(to_right,transparent,black_20%,black_80%,transparent)] [perspective:700px]"
-        >
-          <div className="absolute inset-x-[-60%] bottom-0 h-[260%] origin-bottom animate-grid-flow bg-[linear-gradient(rgba(79,192,191,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(79,192,191,0.16)_1px,transparent_1px)] bg-size-[56px_56px] mask-[linear-gradient(to_top,transparent,black_15%,black_45%,transparent_80%)] [transform:rotateX(76deg)] motion-reduce:animate-none" />
+        {/* The tilted plane is drawn once; only the grid layer inside slides (by one tile, looped),
+            so the graphics card moves a finished picture instead of repainting it every frame. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-64 overflow-hidden [perspective:700px]">
+          <div className="absolute inset-x-[-25%] bottom-0 h-[260%] origin-bottom overflow-hidden [mask-composite:intersect] [mask-image:linear-gradient(to_top,transparent,black_15%,black_45%,transparent_80%),linear-gradient(to_right,transparent,black_25%,black_75%,transparent)] [transform:rotateX(76deg)]">
+            <div className="absolute inset-x-0 -top-14 bottom-0 animate-grid-flow bg-[linear-gradient(rgba(79,192,191,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(79,192,191,0.16)_1px,transparent_1px)] bg-size-[56px_56px] will-change-transform motion-reduce:animate-none" />
+          </div>
         </div>
         {/* floor glow and reflection line */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-6 mx-auto h-24 max-w-3xl rounded-[100%] bg-teal-500/20 blur-3xl"
+          className="absolute inset-x-0 bottom-6 mx-auto h-24 max-w-3xl rounded-[100%] glow text-teal-500/20"
         />
         <div
           aria-hidden="true"
@@ -312,7 +313,7 @@ export function ProductCylinder({
         />
 
         <motion.div
-          className="absolute top-4 left-1/2 h-full w-0"
+          className="will-change-transform absolute top-4 left-1/2 h-full w-0"
           style={{ transformStyle: 'preserve-3d', rotateY: rotation, z: -radius }}
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}

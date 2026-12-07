@@ -35,9 +35,9 @@ export function NotFoundPage() {
         <Spotlight />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 w-[48rem] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70"
+          className="pointer-events-none absolute top-1/2 left-1/2 w-[48rem] max-w-none -translate-x-1/2 -translate-y-1/2"
         >
-          <OrbitArcs tone="dark" className="w-full" />
+          <OrbitArcs tone="dark" opacity={0.7} className="w-full" />
         </div>
         <div className="relative">
           <motion.p

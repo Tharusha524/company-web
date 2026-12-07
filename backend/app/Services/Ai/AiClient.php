@@ -6,18 +6,44 @@ use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\RateLimitException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * The one place the website talks to the Claude API. Switched off (returns null) until
- * ANTHROPIC_API_KEY is set in .env — every feature then falls back to its free version.
+ * The one place the website talks to an AI service: Claude (ANTHROPIC_API_KEY) or Google
+ * Gemini (GEMINI_API_KEY). Switched off (returns null) until a key is set in .env — every
+ * feature then falls back to its free version. AI_PROVIDER picks one when both are set.
  * Bound in the container so tests can swap in a fake.
  */
 class AiClient
 {
     public function isConfigured(): bool
     {
-        return filled(config('services.anthropic.key'));
+        return $this->provider() !== null;
+    }
+
+    /** "claude", "gemini" or null when no key is set. */
+    public function provider(): ?string
+    {
+        $claude = filled(config('services.anthropic.key'));
+        $gemini = filled(config('services.gemini.key'));
+
+        return match (config('services.ai.provider')) {
+            'claude' => $claude ? 'claude' : null,
+            'gemini' => $gemini ? 'gemini' : null,
+            default => $claude ? 'claude' : ($gemini ? 'gemini' : null),
+        };
+    }
+
+    /** Human-readable name of the connected service, for the admin. */
+    public function label(): ?string
+    {
+        return match ($this->provider()) {
+            'claude' => 'Claude ('.config('services.anthropic.model').')',
+            'gemini' => 'Google Gemini ('.config('services.gemini.model').')',
+            default => null,
+        };
     }
 
     /**
@@ -26,10 +52,16 @@ class AiClient
      */
     public function complete(string $system, array $messages, int $maxTokens = 1024, string $effort = 'low'): ?string
     {
-        if (! $this->isConfigured()) {
-            return null;
-        }
+        return match ($this->provider()) {
+            'claude' => $this->claude($system, $messages, $maxTokens, $effort),
+            'gemini' => $this->gemini($system, $messages, $maxTokens),
+            default => null,
+        };
+    }
 
+    /** @param array<int, array{role: string, content: string}> $messages */
+    private function claude(string $system, array $messages, int $maxTokens, string $effort): ?string
+    {
         try {
             $client = new Client(apiKey: (string) config('services.anthropic.key'));
             $message = $client->messages->create(
@@ -62,5 +94,54 @@ class AiClient
         }
 
         return null;
+    }
+
+    /** @param array<int, array{role: string, content: string}> $messages */
+    private function gemini(string $system, array $messages, int $maxTokens): ?string
+    {
+        $model = (string) config('services.gemini.model', 'gemini-flash-latest');
+        $contents = array_map(fn (array $m) => [
+            'role' => $m['role'] === 'assistant' ? 'model' : 'user',
+            'parts' => [['text' => $m['content']]],
+        ], $messages);
+
+        try {
+            $response = Http::withHeaders(['x-goog-api-key' => (string) config('services.gemini.key')])
+                ->acceptJson()
+                ->timeout(45)
+                ->retry(2, 1000, fn ($e) => $e instanceof ConnectionException || in_array($e->response?->status(), [429, 500, 503], true), throw: false)
+                ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
+                    'systemInstruction' => ['parts' => [['text' => $system]]],
+                    'contents' => $contents,
+                    // Newer Gemini models "think" before answering and that counts towards the
+                    // output limit, so allow extra room beyond the visible answer.
+                    'generationConfig' => ['maxOutputTokens' => $maxTokens + 2048],
+                ]);
+        } catch (ConnectionException $e) {
+            Log::warning('Gemini API could not be reached', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        if (! $response->successful()) {
+            Log::error('Gemini API error', ['status' => $response->status(), 'error' => $response->json('error.status')]);
+
+            return null;
+        }
+        if ($response->json('promptFeedback.blockReason')) {
+            return null;
+        }
+        $candidate = $response->json('candidates.0') ?? [];
+        if (in_array($candidate['finishReason'] ?? '', ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII'], true)) {
+            return null;
+        }
+        $text = '';
+        foreach ($candidate['content']['parts'] ?? [] as $part) {
+            if (empty($part['thought']) && isset($part['text'])) {
+                $text .= $part['text'];
+            }
+        }
+
+        return trim($text) !== '' ? trim($text) : null;
     }
 }

@@ -56,6 +56,9 @@ class SiteSettingsSeeder extends Seeder
             ['notifications', 'notifications.support_recipients', [], false],
             // Website chat assistant (AI when ANTHROPIC_API_KEY is set, free FAQ answers otherwise)
             ['assistant', 'assistant.enabled', true, true],
+            // WhatsApp AI bot (works once the WhatsApp and AI keys are in .env)
+            ['whatsapp_bot', 'whatsapp_bot.enabled', true, false],
+            ['whatsapp_bot', 'whatsapp_bot.handover_message', ['en' => 'Thank you! A member of our team will reply to you here soon.'], false],
             ['assistant', 'assistant.greeting', ['en' => 'Hi! I can answer questions about our systems, prices and support. What would you like to know?'], true],
             // Demo booking calendar (Admin → Settings → Demo booking)
             ['booking', 'booking.enabled', true, true],

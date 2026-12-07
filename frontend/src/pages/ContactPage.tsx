@@ -119,7 +119,7 @@ export function ContactPage() {
             )}
           </Reveal>
           <div className="relative mx-auto w-full max-w-md lg:max-w-xl">
-            <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-teal-500/20 blur-[80px]" />
+            <div aria-hidden="true" className="absolute inset-[12%] rounded-full glow text-teal-500/20" />
             <Suspense fallback={<div className="aspect-square w-full" />}>
               <ContactGlobe />
             </Suspense>

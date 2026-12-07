@@ -104,7 +104,7 @@ export function SiteHeader() {
     <header
       className={`sticky top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
         solid
-          ? 'border-b border-white/10 bg-navy-950/80 backdrop-blur-xl'
+          ? 'border-b border-white/10 bg-navy-950/90 backdrop-blur-md'
           : 'border-b border-transparent bg-transparent'
       }`}
     >
@@ -125,7 +125,7 @@ export function SiteHeader() {
 
         <nav aria-label="Primary" className="hidden lg:block">
           <ul
-            className="flex gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm font-medium text-white/75 backdrop-blur"
+            className="flex gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm font-medium text-white/75"
             onPointerLeave={() => setHovered(null)}
           >
             {items.map((item, i) => (
@@ -201,7 +201,7 @@ export function SiteHeader() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-full h-[calc(100dvh-5rem)] overflow-y-auto border-t border-white/10 bg-navy-950/95 px-6 pt-6 pb-10 backdrop-blur-xl lg:hidden"
+            className="absolute inset-x-0 top-full h-[calc(100dvh-5rem)] overflow-y-auto border-t border-white/10 bg-navy-950/95 px-6 pt-6 pb-10 lg:hidden"
           >
             <ul className="space-y-1">
               {items.map((item, i) => (

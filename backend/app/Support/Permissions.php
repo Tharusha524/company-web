@@ -44,6 +44,7 @@ final class Permissions
             'support.manage' => 'Answer customer support tickets',
             'help.manage' => 'Manage help centre articles',
             'forms.manage' => 'Build forms and read what visitors send through them',
+            'whatsapp.manage' => 'Read and answer WhatsApp chats, and switch the bot on or off for a chat',
         ];
     }
 
@@ -61,7 +62,7 @@ final class Permissions
                 'industries.manage', 'posts.manage', 'team.manage', 'media.manage', 'menus.manage', 'help.manage',
             ],
             'support_manager' => [
-                'dashboard.view', 'support.manage', 'customers.manage', 'help.manage', 'content.publish', 'media.manage',
+                'dashboard.view', 'support.manage', 'customers.manage', 'help.manage', 'content.publish', 'media.manage', 'whatsapp.manage',
             ],
             'project_manager' => [
                 'dashboard.view', 'content.publish', 'projects.manage', 'clients.manage', 'media.manage',
@@ -71,7 +72,7 @@ final class Permissions
             ],
             'marketing_manager' => [
                 'dashboard.view', 'content.publish', 'posts.manage', 'testimonials.manage', 'seo.manage',
-                'enquiries.view', 'enquiries.manage', 'media.manage', 'analytics.view', 'forms.manage',
+                'enquiries.view', 'enquiries.manage', 'media.manage', 'analytics.view', 'forms.manage', 'whatsapp.manage',
             ],
         ];
     }

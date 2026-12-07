@@ -81,7 +81,7 @@ function PinnedStory({ eyebrow, title, services }: { eyebrow?: string; title: st
               <motion.span
                 aria-hidden="true"
                 style={{ scaleY: progress }}
-                className="absolute top-3 bottom-3 left-[0.6rem] w-px origin-top bg-linear-to-b from-teal-300 to-teal-600 shadow-[0_0_14px_rgba(79,192,191,0.9)]"
+                className="absolute top-3 bottom-3 left-[0.6rem] w-px origin-top will-change-transform bg-linear-to-b from-teal-300 to-teal-600 shadow-[0_0_14px_rgba(79,192,191,0.9)]"
               />
               {services.map((s, i) => {
                 const on = i === active
@@ -117,16 +117,16 @@ function PinnedStory({ eyebrow, title, services }: { eyebrow?: string; title: st
               <motion.div
                 aria-hidden="true"
                 style={{ rotate: orbit }}
-                className="pointer-events-none absolute top-1/2 left-1/2 w-[40rem] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-60"
+                className="pointer-events-none absolute top-1/2 left-1/2 w-[40rem] max-w-none -translate-x-1/2 -translate-y-1/2 will-change-transform"
               >
-                <OrbitArcs tone="dark" className="w-full" />
+                <OrbitArcs tone="dark" opacity={0.6} className="w-full" />
               </motion.div>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.article
                   key={step.slug}
-                  initial={{ opacity: 0, y: 70, rotateX: -18, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, y: -70, rotateX: 18, filter: 'blur(8px)' }}
+                  initial={{ opacity: 0, y: 70, rotateX: -18 }}
+                  animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                  exit={{ opacity: 0, y: -70, rotateX: 18 }}
                   transition={{ duration: 0.65, ease }}
                   style={{ transformPerspective: 1200 }}
                   className="glass absolute inset-0 flex flex-col justify-center overflow-hidden rounded-[2rem] p-12"
@@ -139,7 +139,7 @@ function PinnedStory({ eyebrow, title, services }: { eyebrow?: string; title: st
                   </span>
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-24 -left-24 size-72 rounded-full bg-teal-500/20 blur-3xl"
+                    className="absolute -bottom-24 -left-24 size-72 rounded-full glow text-teal-500/20"
                   />
                   <span className="relative grid size-16 place-items-center rounded-2xl bg-linear-to-br from-teal-400 to-teal-700 text-white shadow-[0_20px_50px_-10px_rgba(40,162,162,0.8)] ring-1 ring-white/20">
                     <DynamicIcon icon={step.icon} className="size-8" />

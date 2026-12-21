@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DIO Smart Website - Feature Proposal</title>
+<style>
+  :root { --navy:#1A3857; --teal:#28A2A2; --teal-d:#1d7c7c; --teal-l:#e3f4f4; --ink:#1c2733; --muted:#5b6875; --line:#dbe2e8; --soft:#f4f7f9; --amber:#8a5a12; --amber-l:#fdf3e1; }
+  @page { size: A4; margin: 15mm 16mm 17mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); font-family:"Segoe UI", Inter, Arial, sans-serif; font-size:10.5pt; line-height:1.45; }
+  h1 { font-size:31pt; line-height:1.1; margin:0 0 5mm; }
+  h2 { font-size:19pt; color:var(--navy); margin:0 0 1.5mm; }
+  h3 { font-size:12pt; color:var(--navy); margin:0; }
+  p { margin:0; }
+  .sec { font-size:8.5pt; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--teal-d); margin-bottom:1.5mm; }
+  .lead { color:var(--muted); margin:0 0 6mm; font-size:11pt; }
+  .newpage { break-before: page; }
+
+  /* cover */
+  .cover { height:297mm; padding:20mm 18mm; color:#fff; background:linear-gradient(160deg,#0f2236 0%,#1A3857 60%,#1d5c66 100%); position:relative; overflow:hidden; }
+  .logo { background:#fff; border-radius:4mm; padding:2.5mm 4mm; display:inline-flex; align-items:center; gap:3mm; }
+  .logo img { height:12mm; }
+  .logo b { color:var(--navy); font-size:13pt; }
+  .cover p.big { color:#d3e0ea; font-size:13pt; line-height:1.5; max-width:160mm; }
+  .meta { display:grid; grid-template-columns:auto 1fr; gap:1.6mm 6mm; font-size:10.5pt; color:#b9cbd9; margin-top:9mm; }
+  .meta b { color:#fff; font-weight:600; }
+  .cover img.shot { width:100%; border-radius:3mm; margin-top:10mm; border:1px solid rgba(255,255,255,.18); }
+
+  /* compare table */
+  table { width:100%; border-collapse:collapse; font-size:10pt; }
+  th { text-align:left; padding:2.4mm 3mm; font-size:10pt; }
+  th.n { background:#e9edf1; color:var(--muted); }
+  th.s { background:var(--teal); color:#fff; }
+  th.q { background:var(--navy); color:#fff; }
+  td { padding:1.7mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.q { font-weight:600; color:var(--navy); width:32%; }
+  td.n { color:var(--muted); width:28%; }
+  td.s { background:#f3fafa; }
+
+  .groups { display:grid; grid-template-columns:repeat(5,1fr); gap:3mm; margin-top:3mm; }
+  .g { border:1px solid var(--line); border-radius:3mm; padding:3.5mm; text-align:center; }
+  .g .num { width:9mm; height:9mm; border-radius:50%; background:var(--teal); color:#fff; display:grid; place-items:center; font-weight:800; margin:0 auto 2mm; }
+  .g b { display:block; color:var(--navy); font-size:10pt; line-height:1.25; }
+  .g span { display:block; color:var(--muted); font-size:8.5pt; margin-top:1mm; }
+
+  .howto { display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; margin-top:3mm; }
+  .howto div { background:var(--soft); border-radius:2.5mm; padding:3mm 3.5mm; font-size:9.5pt; color:var(--muted); }
+  .howto b { display:block; color:var(--navy); font-size:10pt; }
+
+  /* group header */
+  .gh { display:flex; align-items:center; gap:4mm; background:var(--navy); color:#fff; border-radius:3mm; padding:4mm 5mm; margin-bottom:4mm; }
+  .gh .num { width:11mm; height:11mm; flex:none; border-radius:50%; background:var(--teal); display:grid; place-items:center; font-weight:800; font-size:14pt; }
+  .gh h2 { color:#fff; margin:0; font-size:16pt; }
+  .gh p { color:#c4d4e1; font-size:10pt; }
+
+  /* feature card */
+  .f { border:1px solid var(--line); border-left:1.4mm solid var(--teal); border-radius:2.5mm; padding:3mm 4mm 3.2mm; margin-bottom:3.2mm; break-inside:avoid; }
+  .fh { display:flex; align-items:center; gap:2.5mm; margin-bottom:1.8mm; }
+  .fh .n { flex:none; min-width:7mm; height:7mm; padding:0 1.5mm; border-radius:2mm; background:var(--teal-l); color:var(--teal-d); display:grid; place-items:center; font-weight:800; font-size:9.5pt; }
+  .need { margin-left:auto; flex:none; white-space:nowrap; font-size:8pt; background:var(--amber-l); color:var(--amber); border-radius:10mm; padding:.6mm 2.5mm; font-weight:600; }
+  .row { display:grid; grid-template-columns:25mm 1fr; gap:2mm; margin-bottom:1mm; }
+  .row b { color:var(--muted); font-size:9pt; font-weight:600; padding-top:.3mm; }
+  .ex { margin-top:1.6mm; background:var(--teal-l); border-radius:2mm; padding:1.8mm 3mm; font-size:9.8pt; display:grid; grid-template-columns:23mm 1fr; gap:2mm; }
+  .ex b { color:var(--teal-d); font-size:9pt; padding-top:.2mm; }
+
+  /* summary */
+  .sum { columns:2; column-gap:8mm; }
+  .sum .blk { break-inside:avoid; margin-bottom:5mm; }
+  .sum h3 { font-size:11pt; border-bottom:2px solid var(--teal); padding-bottom:1mm; margin-bottom:1.5mm; }
+  .sum ol { margin:0; padding-left:6mm; font-size:9.8pt; }
+  .sum li { margin-bottom:.5mm; }
+  .note { border-left:1.3mm solid var(--teal); background:var(--teal-l); border-radius:0 2mm 2mm 0; padding:3mm 4.5mm; margin-top:4mm; }
+  .flow { margin-top:8mm; }
+  .flow .gh { break-after:avoid; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover">
+  <div class="logo"><img src="../report-src/dio-logo.png" alt=""><b>DIO Solutions</b></div>
+  <div class="sec" style="color:#5fd3cf;margin-top:20mm">Feature proposal</div>
+  <h1>A Smart Website<br>for DIO Solutions</h1>
+  <p class="big">A normal company website only shows information. A smart website also <b style="color:#fff">talks to customers</b>, <b style="color:#fff">brings in sales</b> and <b style="color:#fff">saves staff time</b>. This document lists the features we can have and explains, in simple words, how each one helps the company.</p>
+  <div class="meta">
+    <span>Company</span><b>DIO Solutions (dio.lk)</b>
+    <span>Date</span><b>20 December 2026</b>
+    <span>Features</span><b id="count"></b>
+    <span>Contents</span><b>1. Normal website vs smart website &nbsp;·&nbsp; 2. Features in 5 groups &nbsp;·&nbsp; 3. All features at a glance</b>
+  </div>
+  <img class="shot" src="../report-src/home.jpg" alt="">
+</section>
+
+<!-- COMPARE -->
+<section class="newpage">
+  <div class="sec">Part 1</div>
+  <h2>Normal website vs smart website</h2>
+  <p class="lead">Most company websites are like a printed brochure: they show information and wait. A smart website works for the company every day.</p>
+  <table>
+    <tr><th class="q">Situation</th><th class="n">Normal website</th><th class="s">Smart website</th></tr>
+    <tr><td class="q">A customer asks a question at 11 pm</td><td class="n">No answer until the next day</td><td class="s">AI assistant answers in seconds, on the website and on WhatsApp</td></tr>
+    <tr><td class="q">A customer wants a demo</td><td class="n">Calls the office and waits</td><td class="s">Picks a free date and time on an online calendar</td></tr>
+    <tr><td class="q">A new enquiry comes in</td><td class="n">An email that may be missed</td><td class="s">Staff get an alert and the enquiry goes on the sales board</td></tr>
+    <tr><td class="q">The customer does not know which system to buy</td><td class="n">Reads all pages and gets confused</td><td class="s">Answers a short quiz and gets the right product</td></tr>
+    <tr><td class="q">A price or text needs to change</td><td class="n">Needs a programmer</td><td class="s">Staff change it in the admin panel in minutes</td></tr>
+    <tr><td class="q">An existing customer needs an invoice or help</td><td class="n">Phone calls and emails</td><td class="s">Logs in to their own customer portal</td></tr>
+    <tr><td class="q">The customer prefers Sinhala or Tamil</td><td class="n">English only</td><td class="s">English, Sinhala and Tamil</td></tr>
+    <tr><td class="q">Management wants to know what works</td><td class="n">No information</td><td class="s">Visitor numbers, enquiries and deals in one place</td></tr>
+  </table>
+
+  <h3 style="margin-top:5mm">The features are in 5 groups</h3>
+  <div class="groups" id="groups"></div>
+
+  <h3 style="margin-top:5mm">How to read each feature</h3>
+  <div class="howto">
+    <div><b>What it is</b>A short, simple description.</div>
+    <div><b>How it helps</b>The benefit for DIO and its customers.</div>
+    <div><b>Example</b>A real-life situation that shows the feature at work.</div>
+  </div>
+  <p style="margin-top:4mm;font-size:9.5pt;color:var(--muted)">Some features use an outside service, such as WhatsApp or online card payments. They are marked with a small <span class="need" style="margin:0">Needs: …</span> label.</p>
+</section>
+
+<div id="features"></div>
+
+<!-- SUMMARY -->
+<section class="newpage">
+  <div class="sec">Part 3</div>
+  <h2>All features at a glance</h2>
+  <p class="lead">Every feature in this document, in one list.</p>
+  <div class="sum" id="summary"></div>
+  <div class="note"><b style="color:var(--navy)">In short:</b> with these features, the website becomes a 24-hour salesperson, a support desk and a marketing tool for DIO Solutions, not just an online brochure.</div>
+</section>
+
+<script>
+const groups = [
+  { title: 'Answer customers any time', short: 'Fast replies, day and night', intro: 'Customers get answers in seconds, in their own language, without waiting for office hours.', items: [
+    { t: 'AI chat assistant on the website', need: 'Needs: AI service (low monthly cost)',
+      what: 'A chat box on every page. A smart assistant reads DIO’s own product information and answers visitors’ questions.',
+      help: 'Customers get answers day and night. Staff no longer answer the same questions again and again.',
+      ex: 'At 11 pm a shop owner asks “Which system is best for my supermarket?” The assistant suggests Supermarket POS and gives a link to book a demo.' },
+    { t: 'WhatsApp AI bot', need: 'Needs: WhatsApp Business account',
+      what: 'The same smart assistant replies on the company WhatsApp number. When the customer wants a real person, the chat is passed to staff.',
+      help: 'Most customers in Sri Lanka use WhatsApp. Quick replies there mean fewer lost customers. Staff see all chats in one inbox.',
+      ex: 'A customer sends “Price of the gym system?” The bot replies at once. When the customer types “I want to talk to a person”, staff get an alert and take over.' },
+    { t: 'WhatsApp button',
+      what: 'A green WhatsApp button on every page of the website.',
+      help: 'One tap starts a chat with the company. Very easy for people using a phone.',
+      ex: 'A visitor reading about the Payroll System taps the button and starts a WhatsApp chat right away.' },
+    { t: 'Three languages: English, Sinhala and Tamil',
+      what: 'Visitors can switch the whole website to English, Sinhala or Tamil. The AI assistant also replies in the customer’s language.',
+      help: 'Reaches business owners all over the country who prefer their own language.',
+      ex: 'A shop owner in Jaffna switches to Tamil, reads about Retail POS and asks the assistant a question in Tamil.' },
+    { t: 'Help center',
+      what: 'A page of simple guides, such as “How to print a bill” or “How to add a new item”.',
+      help: 'Customers solve small problems by themselves, so there are fewer support calls.',
+      ex: 'A cashier forgets how to do a refund, finds the guide in one minute and does not need to call DIO.' },
+    { t: 'Instant reply email',
+      what: 'When someone sends a form, they get an email at once: “Thank you, we received your message.”',
+      help: 'The customer knows the message arrived. The company looks professional and organised.',
+      ex: 'A customer asks for a quotation on Sunday and gets a polite confirmation email straight away.' },
+  ]},
+  { title: 'Win more customers', short: 'More enquiries and sales', intro: 'Features that turn visitors into enquiries, and enquiries into sales.', items: [
+    { t: 'Online demo booking',
+      what: 'A calendar on the website where customers choose a free date and time for a demo.',
+      help: 'No back-and-forth phone calls. More demos are booked, even after office hours.',
+      ex: 'A customer picks “Tuesday, 10.00 am”. Both the customer and DIO staff get a confirmation.' },
+    { t: '“Find your system” quiz',
+      what: 'A few easy questions (type of business, number of branches, main need). The website then suggests the right product.',
+      help: 'Helps confused visitors choose quickly. The sales team also learns what the customer needs.',
+      ex: 'Pharmacy + 2 branches + needs stock control → the website suggests Retail POS.' },
+    { t: 'Pricing page',
+      what: 'A clear page with packages and what each package includes.',
+      help: 'Customers understand the value before they call. This saves time for both sides.',
+      ex: 'A small shop sees the Starter package and calls ready to buy, not just to ask.' },
+    { t: 'Brochure download',
+      what: 'Visitors download a product brochure (PDF) after giving their name and phone number or email.',
+      help: 'DIO gets the contact details of interested people and can follow up.',
+      ex: 'A factory manager downloads the ERP brochure. The next day, sales calls to offer a demo.' },
+    { t: 'Sales board (pipeline)',
+      what: 'A board that shows every enquiry by stage: New → Contacted → Demo → Quotation → Won or Lost.',
+      help: 'No customer is forgotten. The manager sees at a glance how many deals are in progress.',
+      ex: 'Enquiries from the website, WhatsApp and demo bookings all appear on the same board automatically.' },
+    { t: 'Follow-up reminders',
+      what: 'The system reminds staff when it is time to contact a customer again.',
+      help: 'Fast follow-up wins more deals. Nobody needs to remember everything.',
+      ex: '“Call the supermarket in Kandy today. Their demo was 3 days ago.”' },
+    { t: 'SMS alert for new enquiries', need: 'Needs: SMS service account',
+      what: 'Staff get an SMS on their phone when an important request arrives.',
+      help: 'Fast reply even when staff are away from the computer.',
+      ex: 'A demo is booked at lunch time. The sales officer sees the SMS and calls the customer within 10 minutes.' },
+    { t: 'Quote request form and one inbox',
+      what: 'Customers ask for a price with a short form. Every message, quote request and job application goes to one inbox in the admin panel.',
+      help: 'Nothing is lost in different email accounts. Everyone in the team sees what is new and what is done.',
+      ex: 'A factory asks for an ERP price on Saturday. On Monday, sales opens the inbox and sees the request with all the details.' },
+    { t: 'Product videos',
+      what: 'Short videos on each product page that show the system working.',
+      help: 'A 2-minute video explains more than a full page of text.',
+      ex: 'A gym owner watches how members check in with the Gym Management System.' },
+    { t: 'Price calculator',
+      what: 'The customer selects a product, the number of users and branches, and sees an estimated price.',
+      help: 'Customers get a quick idea of the cost. Sales gets customers who are already serious.',
+      ex: 'Supermarket POS + 3 counters + 1 branch → shows an estimated price and a “Get exact quote” button.' },
+    { t: 'Savings calculator',
+      what: 'Shows how much time and money a business can save by using a DIO system.',
+      help: 'Turns features into money. It is easier for a business owner to say “yes”.',
+      ex: '“You spend 6 hours a month on payroll. With the DIO Payroll System it takes 30 minutes.”' },
+    { t: 'Online quotation with “Accept” button',
+      what: 'Staff send a quotation as a web link. The customer opens it and clicks “Accept”.',
+      help: 'Deals close faster. Staff can see when the customer opened the quotation.',
+      ex: 'A customer accepts the quotation on their phone the same evening, without printing or signing paper.' },
+    { t: 'Referral program',
+      what: 'Existing customers recommend DIO to other businesses and get a reward, such as one free month of support.',
+      help: 'Happy customers bring new customers. It is the cheapest way to grow.',
+      ex: 'A gym owner refers a friend’s gym. When the friend buys, the owner gets one month of free support.' },
+    { t: 'Email newsletter',
+      what: 'Send news, new features and special offers to people who subscribe.',
+      help: 'Keeps DIO in customers’ minds and brings repeat sales.',
+      ex: 'A monthly email: “New in Retail POS: send bills by WhatsApp.” Three customers ask to upgrade.' },
+    { t: 'Free online workshops (webinars)',
+      what: 'People register on the website for free online sessions, for example “How to control stock in your shop”.',
+      help: 'Shows DIO’s knowledge and collects many interested customers at once.',
+      ex: '40 shop owners join one session. Ten of them book a demo afterwards.' },
+    { t: 'Advertising results tracking',
+      what: 'Measures which Facebook and Google ads bring real enquiries, not just clicks.',
+      help: 'Spend advertising money only on ads that actually work.',
+      ex: 'The report shows the Facebook ad brought 25 enquiries and the Google ad only 3, so the budget moves to Facebook.' },
+  ]},
+  { title: 'Build trust', short: 'Look professional and reliable', intro: 'Before buying, customers want proof that DIO is reliable. These features give that proof.', items: [
+    { t: 'Modern design for phone and computer',
+      what: 'A fast, clean design that fits every screen: phone, tablet and computer.',
+      help: 'Most people open websites on a phone. A good design makes DIO look modern and keeps visitors on the website.',
+      ex: 'A shop owner opens the website on a phone. The text is easy to read and the buttons are easy to tap.' },
+    { t: 'Website search',
+      what: 'A search box that finds products, services, articles and guides on the website.',
+      help: 'Visitors find what they need in seconds, so fewer of them leave.',
+      ex: 'A visitor types “salary” and finds the Payroll System at once.' },
+    { t: 'Product screenshot tours',
+      what: 'Real screens of each system that visitors can click and zoom.',
+      help: 'Customers see exactly what they are buying. This builds confidence.',
+      ex: 'A business owner zooms in on the BizOS daily sales report before booking a demo.' },
+    { t: 'Customer reviews and client logos',
+      what: 'Reviews from real customers and logos of companies that use DIO systems. Shown only after approval and with permission.',
+      help: 'People trust other customers more than advertising.',
+      ex: '“Billing is now twice as fast in our supermarket.” A new visitor reads this and feels safe to contact DIO.' },
+    { t: 'Industry pages',
+      what: 'A page for each type of business: supermarkets, retail shops, gyms, factories and more.',
+      help: 'Each visitor feels “they understand my business”.',
+      ex: 'A gym owner opens the Gyms page and sees only the features that matter for gyms.' },
+    { t: 'News and blog',
+      what: 'Articles, tips and company news published by staff.',
+      help: 'Brings visitors from Google and shows that DIO is active and expert.',
+      ex: 'An article “5 ways to reduce stock loss” brings shop owners to the website from Google.' },
+    { t: 'Easy to find on Google (SEO)',
+      what: 'The website is built so Google can read it easily: page titles, descriptions and a site map.',
+      help: 'More free visitors from Google search, without paying for ads.',
+      ex: 'Someone searches “POS system Sri Lanka” and finds DIO on the first page.' },
+    { t: 'Success stories',
+      what: 'Short stories of real customers with real results, with photos and numbers.',
+      help: 'Strong proof that the systems work. Very useful for big customers.',
+      ex: '“A supermarket chain cut its checkout time by 40% with Supermarket POS.”' },
+    { t: 'Google star rating on the website',
+      what: 'Shows DIO’s Google star rating and latest Google reviews on the website.',
+      help: 'Outside proof that visitors trust, because DIO cannot edit Google reviews.',
+      ex: 'The home page shows “4.8 ★ from 60 Google reviews”.' },
+    { t: 'Team page',
+      what: 'Photos, names and job titles of the DIO team.',
+      help: 'People trust a company more when they can see the real people behind it.',
+      ex: 'Before a demo, a customer looks at the team page and already knows who will visit them.' },
+    { t: 'Careers page',
+      what: 'Job vacancies with an online application form and CV upload. The menu link appears only when there are open jobs.',
+      help: 'Easy hiring, and all applications are saved in one place.',
+      ex: 'DIO posts a “Support Engineer” job and receives 30 CVs in the admin panel in one week.' },
+    { t: 'Partner program page',
+      what: 'A page that invites IT companies and resellers to sell DIO systems.',
+      help: 'Partners bring customers from other areas of the country.',
+      ex: 'A computer shop in Galle signs up and starts selling Retail POS to its own customers.' },
+  ]},
+  { title: 'Look after existing customers', short: 'Happy customers stay longer', intro: 'Good service keeps customers for many years and brings new ones through recommendations.', items: [
+    { t: 'Customer portal',
+      what: 'Each customer logs in to their own private area with their systems, documents, invoices and support requests.',
+      help: 'Customers find everything by themselves, at any time. It feels premium.',
+      ex: 'A customer downloads last month’s invoice at night without calling DIO.' },
+    { t: 'Pay invoices online', need: 'Needs: PayHere account',
+      what: 'Customers pay their invoices online by card.',
+      help: 'DIO gets paid faster and staff spend less time chasing payments.',
+      ex: 'A customer clicks “Pay now” on an invoice and pays in one minute. The invoice is marked as paid automatically.' },
+    { t: 'Support tickets',
+      what: 'Customers report a problem online and can follow its progress.',
+      help: 'No problem gets lost. The manager can see how fast the team solves problems.',
+      ex: '“Printer is not printing bills” → Ticket #102 → status changes to “Fixed”.' },
+    { t: 'Training booking',
+      what: 'Customers book training sessions for their staff online.',
+      help: 'Easy planning for both DIO and the customer.',
+      ex: 'A supermarket books training for 3 new cashiers next Monday.' },
+    { t: 'Renewal reminders',
+      what: 'Automatic SMS or email before a support plan or licence ends.',
+      help: 'Fewer missed renewals means steady income for DIO.',
+      ex: '“Your support plan ends on 31 January. Click here to renew.”' },
+    { t: 'Customer satisfaction rating',
+      what: 'After a problem is solved, the customer rates the service from 1 to 5 stars.',
+      help: 'Shows which areas need improvement, and which staff do great work.',
+      ex: 'The monthly average is 4.6 stars. One low rating helps the team fix a slow process.' },
+    { t: 'Video tutorials library',
+      what: 'Short “how to” videos for each DIO system.',
+      help: 'Customers can train new staff by themselves, without a visit from DIO.',
+      ex: 'A new cashier watches “How to close the day” before their first shift.' },
+  ]},
+  { title: 'Easy and safe management', short: 'Run the website without a programmer', intro: 'A private admin panel lets DIO staff manage everything themselves, safely.', items: [
+    { t: 'Change everything without a programmer',
+      what: 'Staff can change any text, photo, price, product, page or menu in the admin panel.',
+      help: 'Updates happen in minutes, with no developer cost.',
+      ex: 'Marketing changes the home page headline for a new offer in 2 minutes.' },
+    { t: 'Approval and scheduled publishing',
+      what: 'A manager checks new content before it goes live. Content can also be set to go live at a chosen date and time.',
+      help: 'No mistakes reach the public, and staff can prepare content in advance.',
+      ex: 'A New Year offer is written on 28 December and goes live automatically at midnight on 1 January.' },
+    { t: 'Form builder',
+      what: 'Staff create new forms (event registration, survey, request) without coding.',
+      help: 'New campaigns can start the same day.',
+      ex: 'Marketing creates a “Register for our exhibition stall” form in 10 minutes.' },
+    { t: 'AI writing helper',
+      what: 'Inside the admin panel, AI helps staff write and improve product descriptions and articles.',
+      help: 'Faster writing in clear, professional English.',
+      ex: 'Staff type a few points about a new feature. The AI turns them into a well-written paragraph.' },
+    { t: 'Visitor statistics',
+      what: 'Shows how many people visit, which pages they read and where enquiries come from. It does not track people personally.',
+      help: 'Management sees what works and what to improve.',
+      ex: 'Statistics show the Gym page is popular, so DIO creates a special gym offer.' },
+    { t: 'Monthly report email',
+      what: 'The manager gets one email each month with visitors, enquiries, demos and deals won.',
+      help: 'Management sees the results without logging in.',
+      ex: '“December: 1,200 visitors, 48 enquiries, 15 demos, 6 new customers.”' },
+    { t: 'Staff roles and activity log',
+      what: 'Each staff member sees only what their job needs. Every change is recorded with the name and time.',
+      help: 'Safe teamwork. If something goes wrong, it is easy to see who changed what.',
+      ex: 'Sales staff can see enquiries but cannot change prices. The log shows who edited the pricing page.' },
+    { t: 'Cookie and privacy notice',
+      what: 'A small message asks visitors which cookies they allow, with a clear privacy page.',
+      help: 'Respects visitors’ privacy and helps DIO follow data protection rules.',
+      ex: 'A visitor chooses “Only necessary”. The website remembers this and still works normally.' },
+    { t: 'Strong security and backups',
+      what: 'Admin login uses a phone code as well as a password (2-step login). The website data is backed up regularly.',
+      help: 'Protects company and customer data from hackers and accidents.',
+      ex: 'Even if someone steals a password, they cannot log in without the code from the staff member’s phone.' },
+  ]},
+];
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+let n = 0
+document.getElementById('features').innerHTML = groups.map((g, gi) => `
+  <section class="${gi === 0 ? 'newpage' : 'flow'}">
+    ${gi === 0 ? '<div class="sec">Part 2</div><h2 style="margin-bottom:4mm">The features</h2>' : ''}
+    <div class="gh"><div class="num">${gi + 1}</div><div><h2>${g.title}</h2><p>${g.intro}</p></div></div>
+    ${g.items.map((f) => `
+      <div class="f">
+        <div class="fh"><span class="n">${++n}</span><h3>${esc(f.t)}</h3>${f.need ? `<span class="need">${f.need}</span>` : ''}</div>
+        <div class="row"><b>What it is</b><p>${esc(f.what)}</p></div>
+        <div class="row"><b>How it helps</b><p>${esc(f.help)}</p></div>
+        <div class="ex"><b>Example</b><p>${esc(f.ex)}</p></div>
+      </div>`).join('')}
+  </section>`).join('')
+
+document.getElementById('count').textContent = `${n} features in 5 groups`
+document.getElementById('groups').innerHTML = groups.map((g, i) =>
+  `<div class="g"><div class="num">${i + 1}</div><b>${g.title}</b><span>${g.short}</span></div>`).join('')
+let m = 0
+document.getElementById('summary').innerHTML = groups.map((g, i) => `
+  <div class="blk"><h3>${i + 1}. ${g.title}</h3>
+  <ol start="${m + 1}">${g.items.map((f) => (m++, `<li>${esc(f.t)}</li>`)).join('')}</ol></div>`).join('')
+</script>
+</body>
+</html>

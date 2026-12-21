@@ -38,6 +38,10 @@ const BOOKING = 'Book a demo (calendar)'
 const PRICING = 'Pricing page'
 const FINDER = 'Product finder quiz'
 const ASSISTANT = 'Chat assistant'
+const CALC = 'Price and savings calculators'
+const EVENTS = 'Online workshops and video tutorials'
+const REFER = 'Recommend a friend'
+const NEWS = 'Newsletter'
 const EXTRAS = 'Product page extras (video, brochure, prices)'
 
 export const TEXTS = {
@@ -413,6 +417,66 @@ export const TEXTS = {
   'assistant.suggest3': t(ASSISTANT, 'Suggested question 3', 'How do I get a price?'),
   'assistant.note': t(ASSISTANT, 'Small print under the chat', 'Answers come from our website and may be incomplete.'),
   'assistant.human': t(ASSISTANT, 'Link to a person', 'Talk to a person'),
+
+  'reviews.eyebrow': t(HOME, 'Reviews label', 'Reviews'),
+  'reviews.title': t(HOME, 'Reviews heading', 'What our customers say'),
+  'reviews.clients': t(HOME, 'Client logos heading', 'Businesses that work with us'),
+
+  'calc.price.seo': t(CALC, 'Price calculator: name', 'Price calculator'),
+  'calc.price.title': t(CALC, 'Price calculator: heading', 'How much does it cost?'),
+  'calc.price.text': t(CALC, 'Price calculator: intro', 'Choose what you need and see a price estimate in a few seconds.', true),
+  'calc.price.extras': t(CALC, 'Price calculator: extras heading', 'Add what you need'),
+  'calc.price.single': t(CALC, 'Price calculator: no choices', 'This product has one price.', true),
+  'calc.price.result': t(CALC, 'Price calculator: result label', 'Your estimate'),
+  'calc.price.note': t(CALC, 'Price calculator: small print', 'This is an estimate, not a final price. We confirm the exact price after we understand your business.', true),
+  'calc.price.button': t(CALC, 'Price calculator: button', 'Get my exact quote'),
+  'calc.savings.seo': t(CALC, 'Savings calculator: name', 'Savings calculator'),
+  'calc.savings.title': t(CALC, 'Savings calculator: heading', 'How much time and money can you save?'),
+  'calc.savings.text': t(CALC, 'Savings calculator: intro', 'Tell us how long your team spends on these jobs now. We show what software could save you.', true),
+  'calc.savings.tasks': t(CALC, 'Savings calculator: list heading', 'Hours your team spends every month'),
+  'calc.savings.tasksHint': t(CALC, 'Savings calculator: list hint', 'Change the numbers to match your business.', true),
+  'calc.savings.cost': t(CALC, 'Savings calculator: cost question', 'Cost of one staff hour'),
+  'calc.savings.result': t(CALC, 'Savings calculator: result label', 'You could save'),
+  'calc.savings.note': t(CALC, 'Savings calculator: small print', 'This is an estimate based on your numbers. Real results are different for every business.', true),
+  'calc.savings.button': t(CALC, 'Savings calculator: button', 'See it in a free demo'),
+
+  'events.seo': t(EVENTS, 'Name in menus and browser tab', 'Online workshops'),
+  'events.eyebrow': t(EVENTS, 'Top label', 'Free online workshop'),
+  'events.title': t(EVENTS, 'Main heading', 'Learn from our team, free'),
+  'events.text': t(EVENTS, 'Intro text', 'Short online workshops about software, stock, sales and payroll. Ask your questions live.', true),
+  'events.empty': t(EVENTS, 'When nothing is planned', 'No workshop is planned right now.', true),
+  'events.past': t(EVENTS, 'Recordings heading', 'Watch past workshops'),
+  'events.form': t(EVENTS, 'Registration heading', 'Save my seat'),
+
+  'tutorials.seo': t(EVENTS, 'Video tutorials: name', 'Video tutorials'),
+  'tutorials.title': t(EVENTS, 'Video tutorials: heading', 'Learn by watching'),
+  'tutorials.text': t(EVENTS, 'Video tutorials: intro', 'Short videos that show how to use each DIO system, step by step.', true),
+
+  'refer.seo': t(REFER, 'Name in menus and browser tab', 'Recommend a friend'),
+  'refer.eyebrow': t(REFER, 'Top label', 'Recommend DIO Solutions'),
+  'refer.title': t(REFER, 'Main heading', 'Do you know a business that needs better software?'),
+  'refer.text': t(REFER, 'Intro text', 'Tell us about them. We will help them as well as we can.', true),
+  'refer.step1': t(REFER, 'Step 1', 'Ask your friend and fill in this form'),
+  'refer.step2': t(REFER, 'Step 2', 'We call your friend'),
+  'refer.step3': t(REFER, 'Step 3', 'We tell them how we can help'),
+  'refer.form': t(REFER, 'Form heading', 'Who should we contact?'),
+  'invite.title': t(REFER, 'Invitation page: heading', '{company} recommends DIO Solutions'),
+  'invite.text': t(REFER, 'Invitation page: intro', 'We build software for businesses like yours. Leave your details and our team will call you.', true),
+  'invite.form': t(REFER, 'Invitation page: form heading', 'Tell us how to reach you'),
+
+  'newsletter.title': t(NEWS, 'Footer heading', 'Get tips for your business'),
+  'newsletter.text': t(NEWS, 'Footer text', 'Useful tips and news by email, about once a month.', true),
+  'newsletter.open': t(NEWS, 'Footer: first button', 'Sign up for the newsletter'),
+  'newsletter.button': t(NEWS, 'Sign-up button', 'Sign up'),
+  'newsletter.note': t(NEWS, 'Small print', 'By signing up you agree to receive our emails. You can stop at any time.', true),
+  'newsletter.sent': t(NEWS, 'After signing up', 'Almost done! Please check your email and click the link.', true),
+  'newsletter.confirmed.title': t(NEWS, 'Confirmed: heading', 'You are signed up'),
+  'newsletter.confirmed.text': t(NEWS, 'Confirmed: text', 'Thank you! You will receive our next newsletter.', true),
+  'newsletter.stop.title': t(NEWS, 'Unsubscribe: heading', 'Stop the newsletter?'),
+  'newsletter.stop.text': t(NEWS, 'Unsubscribe: text', 'You will not receive our newsletter any more.', true),
+  'newsletter.stop.button': t(NEWS, 'Unsubscribe: button', 'Yes, stop the emails'),
+  'newsletter.stopped.title': t(NEWS, 'Stopped: heading', 'Done'),
+  'newsletter.stopped.text': t(NEWS, 'Stopped: text', 'You will not receive our newsletter any more. You can sign up again at any time.', true),
 } satisfies Record<string, TextDef>
 
 export type TextKey = keyof typeof TEXTS

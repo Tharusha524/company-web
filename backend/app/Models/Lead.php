@@ -15,8 +15,8 @@ class Lead extends Model
     public const OPEN_STAGES = ['new', 'contacted', 'demo', 'proposal'];
 
     protected $fillable = [
-        'name', 'email', 'phone', 'company', 'source', 'product_id', 'stage', 'value',
-        'follow_up_at', 'reminded_on', 'assigned_to', 'last_activity_at',
+        'name', 'email', 'phone', 'company', 'source', 'ad_source', 'ad_medium', 'ad_campaign', 'product_id', 'stage', 'value',
+        'follow_up_at', 'reminded_on', 'assigned_to', 'last_activity_at', 'won_at',
     ];
 
     protected function casts(): array
@@ -26,7 +26,18 @@ class Lead extends Model
             'follow_up_at' => 'date',
             'reminded_on' => 'date',
             'last_activity_at' => 'datetime',
+            'won_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Remember when a deal was won, for the monthly report.
+        static::saving(function (Lead $lead) {
+            if ($lead->isDirty('stage')) {
+                $lead->won_at = $lead->stage === 'won' ? now() : null;
+            }
+        });
     }
 
     public function product(): BelongsTo
@@ -57,6 +68,11 @@ class Lead extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function quotations(): HasMany
+    {
+        return $this->hasMany(Quotation::class);
     }
 
     public function notes(): MorphMany

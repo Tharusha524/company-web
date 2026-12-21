@@ -51,7 +51,7 @@ export function QuotePage() {
             <div className="rounded-[2rem] border border-white/10 bg-[#0f2236] p-6 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.9)] sm:p-10">
               <h2 className="font-display text-2xl font-bold text-white">{t('quote.form.title')}</h2>
               <p className="mt-2 mb-8 text-white/60">{t('quote.form.text')}</p>
-              <QuoteForm initialProduct={product} />
+              <QuoteForm initialProduct={product} initialDescription={params.get('details')?.slice(0, 1500)} />
             </div>
           </Reveal>
         </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\ReplyLanguage;
 use App\Services\Ai\SiteKnowledge;
 use App\Support\ContentCache;
 use Illuminate\Http\JsonResponse;
@@ -46,7 +47,8 @@ class AssistantController extends Controller
             $system = <<<PROMPT
                 You are the friendly website assistant of DIO Solutions, a Sri Lankan software company.
                 Answer questions about DIO's products, services, prices and support using only the information below.
-                Keep answers short (2–5 sentences), clear and in plain words. Reply in {$this->lang($locale)} unless the visitor writes in another language, then match theirs.
+                Keep answers short (2–5 sentences), clear and in plain words.
+                Language: reply in the language of the visitor's last message. If it contains Sinhala letters, reply in Sinhala; if it contains Tamil letters, reply in Tamil (even when English words are mixed in). Otherwise reply in {$this->lang($locale)}. Keep product names in English.
                 If you do not know, or the visitor needs a quote, a demo, or account-specific help, say so and suggest booking a free demo (/book-a-demo), calling or messaging the team.
                 Never invent prices, features, discounts or promises that are not written below. Do not discuss unrelated topics.
                 You can mention website pages by their path, like /products/erp.
@@ -56,7 +58,7 @@ class AssistantController extends Controller
             if ($help) {
                 $messages[count($messages) - 1]['content'] .= "\n\n(Possibly relevant help guides:\n".implode("\n", array_map(fn ($h) => "{$h['title']} ({$h['url']}): {$h['text']}", $help)).')';
             }
-            $reply = $ai->complete($system, $messages, 600, 'low');
+            $reply = $ai->complete($system.ReplyLanguage::rule($last['content']), $messages, 600, 'low');
             if ($reply !== null) {
                 return response()->json(['data' => ['reply' => $reply, 'mode' => 'ai', 'links' => $links]]);
             }

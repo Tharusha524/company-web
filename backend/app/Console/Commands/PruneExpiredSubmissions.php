@@ -9,8 +9,12 @@ use App\Models\FormSubmission;
 use App\Models\JobApplication;
 use App\Models\Lead;
 use App\Models\WhatsAppConversation;
+use App\Models\NewsletterSubscriber;
+use App\Models\Quotation;
 use App\Models\QuoteRequest;
+use App\Models\Referral;
 use App\Models\SiteSetting;
+use App\Models\WebinarRegistration;
 use App\Services\Submissions\PrivateFileStore;
 use App\Support\ActivityLogger;
 use Illuminate\Console\Command;
@@ -39,6 +43,13 @@ class PruneExpiredSubmissions extends Command
             'brochure_requests' => BrochureRequest::where('created_at', '<', now()->subMonths($enquiryMonths))
                 ->orWhere(fn (Builder $q) => $q->where('is_spam', true)->where('created_at', '<', now()->subDays(30)))->delete(),
             'bookings' => Booking::where('starts_at', '<', now()->subMonths($enquiryMonths))->delete(),
+            // Accepted quotations are business records and stay.
+            'quotations' => Quotation::where('status', '!=', 'accepted')->where('created_at', '<', now()->subMonths($enquiryMonths))->delete(),
+            'referrals' => Referral::where('created_at', '<', now()->subMonths($enquiryMonths))
+                ->orWhere(fn (Builder $q) => $q->where('is_spam', true)->where('created_at', '<', now()->subDays(30)))->delete(),
+            'webinar_registrations' => WebinarRegistration::where('created_at', '<', now()->subMonths($enquiryMonths))->delete(),
+            // Newsletter sign-ups that were never confirmed.
+            'newsletter_subscribers' => NewsletterSubscriber::where('status', 'pending')->where('updated_at', '<', now()->subDays(30))->delete(),
             // WhatsApp chats with no message for the whole period (messages go with them).
             'whatsapp_conversations' => WhatsAppConversation::where('last_message_at', '<', now()->subMonths($enquiryMonths))->delete(),
             'form_submissions' => FormSubmission::where('created_at', '<', now()->subMonths($enquiryMonths))

@@ -6,6 +6,12 @@ import {
   ClipboardList,
   LifeBuoy,
   BookOpen,
+  Calculator,
+  FileSignature,
+  Gift,
+  Mail,
+  Megaphone,
+  Presentation,
   Contact,
   Languages,
   CalendarDays,
@@ -64,7 +70,17 @@ const NAV: { group: string; items: NavItem[] }[] = [
     group: 'Sales',
     items: [
       { to: '/admin/pipeline', label: 'Sales pipeline', icon: KanbanSquare, permission: 'enquiries.view' },
+      { to: '/admin/quotations', label: 'Quotations', icon: FileSignature, permission: 'enquiries.view' },
       { to: '/admin/bookings', label: 'Bookings', icon: CalendarDays, permission: 'enquiries.view' },
+      { to: '/admin/referrals', label: 'Recommendations', icon: Gift, permission: 'enquiries.view' },
+    ],
+  },
+  {
+    group: 'Marketing',
+    items: [
+      { to: '/admin/ads', label: 'Advertising results', icon: Megaphone, permission: 'analytics.view' },
+      { to: '/admin/newsletter', label: 'Newsletter', icon: Mail, permission: 'newsletter.manage' },
+      { to: '/admin/events', label: 'Online workshops', icon: Presentation, permission: 'events.manage' },
     ],
   },
   {
@@ -108,6 +124,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { to: '/admin/texts', label: 'Website texts', icon: Type, permission: 'pages.manage' },
       { to: '/admin/translations', label: 'Translations', icon: Languages, permission: 'pages.manage' },
       { to: '/admin/quiz', label: 'Product finder', icon: CircleHelp, permission: 'products.manage' },
+      { to: '/admin/calculators', label: 'Calculators', icon: Calculator, permission: 'products.manage' },
       { to: '/admin/forms', label: 'Forms', icon: ClipboardList, permission: 'forms.manage' },
       { to: '/admin/menus', label: 'Menus', icon: ListTree, permission: 'menus.manage' },
       { to: '/admin/lists/redirects', label: 'Redirects', icon: Shuffle, permission: 'seo.manage' },

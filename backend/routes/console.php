@@ -22,6 +22,14 @@ Schedule::command('app:publish-scheduled')->everyMinute();
 // WhatsApp bot: answer any message the instant reply missed.
 Schedule::command('app:whatsapp-catch-up')->everyMinute()->withoutOverlapping(5);
 
+// Newsletter: next small batch. Online workshops: reminders one day and one hour before.
+Schedule::command('app:send-newsletters')->everyMinute()->withoutOverlapping(10);
+Schedule::command('app:send-webinar-reminders')->everyTenMinutes();
+
+// Customers whose plan ends soon; last month's results for management.
+Schedule::command('app:send-renewal-reminders')->dailyAt('08:30');
+Schedule::command('app:send-monthly-report')->monthlyOn(1, '08:00');
+
 // Sales: morning email listing customers due for a follow-up call.
 Schedule::command('app:send-follow-up-reminders')->dailyAt('07:30');
 

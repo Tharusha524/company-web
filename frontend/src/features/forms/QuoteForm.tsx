@@ -44,7 +44,7 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>
 
-export function QuoteForm({ initialProduct = '' }: { initialProduct?: string }) {
+export function QuoteForm({ initialProduct = '', initialDescription = '' }: { initialProduct?: string; initialDescription?: string }) {
   const { data: products = [] } = useProducts()
   const {
     register,
@@ -54,7 +54,7 @@ export function QuoteForm({ initialProduct = '' }: { initialProduct?: string }) 
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { product: initialProduct, name: '', email: '', phone: '', company: '', description: '', budget_range: '', timeline: '', consent: false, website: '' },
+    defaultValues: { product: initialProduct, name: '', email: '', phone: '', company: '', description: initialDescription, budget_range: '', timeline: '', consent: false, website: '' },
   })
   const { submit, isPending, success, formError } = useSubmission<Values>('/quote-requests', setError)
   const file = useWatch({ control, name: 'attachment' })

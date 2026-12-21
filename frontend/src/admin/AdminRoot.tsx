@@ -16,6 +16,12 @@ import { CustomersPage } from './portal/CustomersPage'
 import { SupportListPage, TicketPage } from './portal/SupportPages'
 import { WhatsAppPage } from './whatsapp/WhatsAppPage'
 import { BookingsPage } from './sales/BookingsPage'
+import { AdsPage } from './marketing/AdsPage'
+import { EventEditPage, EventsPage } from './marketing/EventsPages'
+import { NewsletterEditPage, NewslettersPage } from './marketing/NewsletterPages'
+import { CalculatorsPage } from './sales/CalculatorsPage'
+import { QuotationPage, QuotationsPage } from './sales/QuotationsPages'
+import { ReferralsPage } from './sales/ReferralsPage'
 import { PipelinePage } from './sales/PipelinePage'
 import { QuizPage } from './sales/QuizPage'
 import { InboxDetail } from './inbox/InboxDetail'
@@ -87,6 +93,15 @@ export function AdminRoot() {
             <Route path="statistics" element={<StatisticsPage />} />
             <Route path="pipeline" element={<PipelinePage user={user} />} />
             <Route path="bookings" element={<BookingsPage user={user} />} />
+            <Route path="quotations" element={<QuotationsPage user={user} />} />
+            <Route path="quotations/:id" element={<QuotationPage user={user} />} />
+            <Route path="referrals" element={<ReferralsPage user={user} />} />
+            <Route path="calculators" element={<CalculatorsPage />} />
+            <Route path="ads" element={<AdsPage />} />
+            <Route path="newsletter" element={<NewslettersPage />} />
+            <Route path="newsletter/:id" element={<NewsletterEditPage />} />
+            <Route path="events" element={<EventsPage />} />
+            <Route path="events/:id" element={<EventEditPage />} />
             <Route path="quiz" element={<QuizPage />} />
             <Route path="forms" element={<FormsListPage />} />
             <Route path="forms/:id" element={<FormEditorPage />} />

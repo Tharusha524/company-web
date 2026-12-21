@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api\V1\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Public\ReferralFormRequest;
 use App\Mail\BookingConfirmation;
 use App\Mail\BookingStaffNotice;
+use App\Mail\PortalNotice;
 use App\Models\Booking;
 use App\Models\Customer;
 use App\Models\CustomerDocument;
@@ -15,6 +17,7 @@ use App\Models\Ticket;
 use App\Models\TicketMessage;
 use App\Services\Payments\PayHere;
 use App\Services\Sales\BookingSlots;
+use App\Services\Sales\ReferralService;
 use App\Services\Support\TicketService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -164,6 +167,62 @@ class PortalController extends Controller
         return response()->json(['data' => $this->ticketDetail($ticket)]);
     }
 
+    public function rateTicket(Request $request, int $id): JsonResponse
+    {
+        $ticket = $this->ownTicket($id);
+        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:1000']]);
+        if ($ticket->status !== 'closed') {
+            throw ValidationException::withMessages(['rating' => 'You can rate a request after it is closed.']);
+        }
+        $ticket->update(['rating' => $data['rating'], 'rating_comment' => trim(strip_tags($data['comment'] ?? '')) ?: null, 'rated_at' => now()]);
+
+        // An unhappy customer needs a call.
+        if ($data['rating'] <= 2 && ($staff = TicketService::staffEmails())) {
+            try {
+                Mail::to($staff)->queue(new PortalNotice(
+                    "Low rating ({$data['rating']}/5): #{$ticket->id} {$ticket->subject}", "{$ticket->customer->company} was not happy",
+                    array_values(array_filter(["**{$ticket->subject}**: {$data['rating']} out of 5 stars.", $ticket->rating_comment])),
+                    'Open the ticket', TicketService::front("/admin/support/{$ticket->id}"),
+                ));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return response()->json(['data' => $this->ticketDetail($ticket)]);
+    }
+
+    /* ---------------- Recommend a friend ---------------- */
+
+    public function referrals(): JsonResponse
+    {
+        abort_unless(ReferralService::enabled(), 404);
+        $c = $this->customer();
+
+        return response()->json(['data' => [
+            'link' => TicketService::front('/invite/'.$c->referralCode()),
+            'items' => $c->referrals()->where('is_spam', false)->with('lead:id,stage')->get()->map(fn ($r) => [
+                'id' => $r->id, 'name' => $r->name, 'company' => $r->company, 'created_at' => $r->created_at->toIso8601String(),
+                // "Lost" is for staff; the customer simply sees that it did not go ahead.
+                'progress' => $r->progress(), 'reward_note' => $r->reward_status === 'given' ? $r->reward_note : null,
+            ]),
+        ]]);
+    }
+
+    public function refer(Request $request): JsonResponse
+    {
+        abort_unless(ReferralService::enabled(), 404);
+        $c = $this->customer();
+        $d = $request->validate(ReferralFormRequest::friendRules(), ReferralFormRequest::friendMessages());
+        ReferralService::create([
+            'customer_id' => $c->id, 'referrer_name' => "{$c->name} ({$c->company})", 'referrer_email' => $c->email, 'referrer_phone' => $c->phone,
+            'name' => $d['friend_name'], 'email' => isset($d['friend_email']) ? mb_strtolower($d['friend_email']) : null, 'phone' => $d['friend_phone'],
+            'company' => $d['friend_company'] ?? null, 'message' => $d['message'] ?? null,
+        ], $d['product'] ?? null);
+
+        return $this->referrals()->setStatusCode(201);
+    }
+
     public function ticketAttachment(int $id, int $messageId): StreamedResponse
     {
         $ticket = $this->ownTicket($id);
@@ -272,6 +331,7 @@ class PortalController extends Controller
     private function ticketDetail(Ticket $t): array
     {
         return $this->ticket($t) + [
+            'rating' => $t->rating, 'rating_comment' => $t->rating_comment,
             'messages' => $t->messages()->where('is_internal', false)->with('user:id,name')->get()->map(fn (TicketMessage $m) => [
                 'id' => $m->id, 'body' => $m->body, 'from' => $m->customer_id ? 'you' : 'dio', 'author' => $m->customer_id ? null : ($m->user?->name ?? 'DIO Solutions'),
                 'attachment' => $m->attachment_name, 'created_at' => $m->created_at->toIso8601String(),

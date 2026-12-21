@@ -54,6 +54,12 @@ final class Tracker
         });
     }
 
+    /** @param array{source: string, medium: string, campaign: string} $ad */
+    public static function recordCampaign(array $ad): void
+    {
+        self::increment('analytics_campaigns', ['date' => CarbonImmutable::now(config('app.timezone'))->toDateString()] + $ad, ['visits' => 1]);
+    }
+
     /** @param array<string, mixed> $keys  @param array<string, int> $counts */
     private static function increment(string $table, array $keys, array $counts): void
     {

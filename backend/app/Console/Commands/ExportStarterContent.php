@@ -23,7 +23,9 @@ class ExportStarterContent extends Command
         'contact_enquiries', 'quote_requests', 'job_applications', 'submission_notes', 'leads', 'brochure_requests', 'bookings',
         'analytics_daily', 'analytics_pages', 'analytics_sources', 'analytics_visitors',
         'customers', 'customer_password_reset_tokens', 'customer_systems', 'customer_documents', 'invoices', 'payments',
-        'tickets', 'ticket_messages', 'form_submissions',
+        'tickets', 'ticket_messages', 'form_submissions', 'whatsapp_conversations', 'whatsapp_messages',
+        'quotations', 'referrals', 'newsletter_subscribers', 'newsletter_campaigns', 'newsletter_deliveries',
+        'webinar_registrations', 'analytics_campaigns',
     ];
 
     public function handle(): int

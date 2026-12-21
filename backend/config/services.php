@@ -68,7 +68,18 @@ return [
 
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-lite-latest'),
+    ],
+
+    // Google star rating and reviews on the website (Places API). Off until both are filled in.
+    'google_places' => [
+        'key' => env('GOOGLE_PLACES_API_KEY'),
+        'place_id' => env('GOOGLE_PLACE_ID'),
+    ],
+
+    // Newsletter emails sent per minute (hosting companies limit this).
+    'newsletter' => [
+        'per_minute' => (int) env('NEWSLETTER_PER_MINUTE', 20),
     ],
 
     // WhatsApp Cloud API (Meta). The bot stays off until all four values are filled in.

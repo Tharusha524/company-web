@@ -1,14 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, CalendarCheck, MapPin, Monitor, Paperclip, Phone, Plus } from 'lucide-react'
+import { ArrowLeft, CalendarCheck, MapPin, Monitor, Paperclip, Phone, Plus, Star } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { api, ApiError } from '@/lib/api'
 import { useProducts } from '@/lib/queries'
 import { Pill } from './PortalPages'
 import { longDate, portalButton, portalCard, portalField, portalLabel, when } from './ui'
 
 interface TicketRow { id: number; subject: string; priority: string; status: string; product: string | null; last_reply_at: string | null; created_at: string }
-interface TicketView extends TicketRow { messages: { id: number; body: string; from: 'you' | 'dio'; author: string | null; attachment: string | null; created_at: string }[] }
+interface TicketView extends TicketRow { rating: number | null; rating_comment: string | null; messages: { id: number; body: string; from: 'you' | 'dio'; author: string | null; attachment: string | null; created_at: string }[] }
 
 const errorText = (e: unknown, fallback: string) => (e instanceof ApiError ? (Object.values(e.errors)[0]?.[0] ?? e.message) : fallback)
 
@@ -37,6 +37,7 @@ export function SupportPage() {
 }
 
 export function NewTicketPage() {
+  const [params] = useSearchParams()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const { data: products = [] } = useProducts()
@@ -61,7 +62,7 @@ export function NewTicketPage() {
       <Link to="/portal/support" className="inline-flex items-center gap-1 text-sm font-semibold text-teal-300 hover:underline"><ArrowLeft className="size-4" aria-hidden="true" /> Support</Link>
       <h1 className="font-display text-3xl font-bold">New support request</h1>
       <form onSubmit={submit} className={`${portalCard} space-y-4`}>
-        <div><label htmlFor="t-subject" className={portalLabel}>What is the problem? (short)</label><input id="t-subject" name="subject" required minLength={4} maxLength={191} placeholder="e.g. Receipt printer not printing" className={portalField} /></div>
+        <div><label htmlFor="t-subject" className={portalLabel}>What is the problem? (short)</label><input id="t-subject" name="subject" defaultValue={params.get('subject')?.slice(0, 191) ?? ''} required minLength={4} maxLength={191} placeholder="e.g. Receipt printer not printing" className={portalField} /></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label htmlFor="t-product" className={portalLabel}>System</label><select id="t-product" name="product" className={portalField}><option value="">Not sure / other</option>{products.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select></div>
           <div><label htmlFor="t-priority" className={portalLabel}>How urgent?</label>
@@ -76,6 +77,38 @@ export function NewTicketPage() {
         <button type="submit" disabled={create.isPending} className={portalButton}>{create.isPending ? 'Sending…' : 'Send request'}</button>
       </form>
     </div>
+  )
+}
+
+/** Stars for a finished request. */
+function RateTicket({ ticket, onSaved }: { ticket: TicketView; onSaved: (t: TicketView) => void }) {
+  const [stars, setStars] = useState(ticket.rating ?? 0)
+  const [comment, setComment] = useState(ticket.rating_comment ?? '')
+  const [editing, setEditing] = useState(ticket.rating === null)
+  const save = useMutation({
+    mutationFn: () => api.post<{ data: TicketView }>(`/portal/tickets/${ticket.id}/rate`, { rating: stars, comment }).then((r) => r.data),
+    onSuccess: (d) => { setEditing(false); onSaved(d) },
+  })
+  return (
+    <section aria-label="Rate our support" className="rounded-3xl border border-teal-400/30 bg-teal-500/10 p-6">
+      <h2 className="font-display text-lg font-bold">{editing ? 'How did we do?' : 'Thank you for your rating'}</h2>
+      <div role="radiogroup" aria-label="Stars" className="mt-3 flex gap-1">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={n === 1 ? '1 star' : `${n} stars`} disabled={!editing} onClick={() => setStars(n)} className="rounded-lg p-1 transition enabled:hover:scale-110">
+            <Star aria-hidden="true" className={`size-8 ${n <= stars ? 'fill-amber-400 text-amber-400' : 'text-white/35'}`} />
+          </button>
+        ))}
+      </div>
+      {editing && stars > 0 && (
+        <div className="mt-4 space-y-3">
+          <label htmlFor="rate-comment" className={portalLabel}>{stars <= 3 ? 'What could we do better? (optional)' : 'Anything to add? (optional)'}</label>
+          <textarea id="rate-comment" rows={2} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} className={portalField} />
+          <button type="button" disabled={save.isPending} onClick={() => save.mutate()} className={portalButton}>Send my rating</button>
+          {save.isError && <p role="alert" className="text-sm text-rose-200">{errorText(save.error, 'Could not save. Please try again.')}</p>}
+        </div>
+      )}
+      {!editing && <button type="button" onClick={() => setEditing(true)} className="mt-2 text-sm font-semibold text-teal-300 hover:underline">Change</button>}
+    </section>
   )
 }
 
@@ -106,6 +139,7 @@ export function TicketPage() {
           </li>
         ))}
       </ol>
+      {t.status === 'closed' && <RateTicket key={t.id} ticket={t} onSaved={(d) => qc.setQueryData(key, d)} />}
       <form
         onSubmit={(e) => {
           e.preventDefault()

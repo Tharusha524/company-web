@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { api, ApiError } from '@/lib/api'
+import { currentCampaign } from '@/lib/campaign'
 
 /** Server-issued form token (time trap). Fetched when the form appears. */
 export function useFormToken() {
@@ -13,6 +14,9 @@ export function useFormToken() {
     retry: 2,
   })
 }
+
+/** The server treats anything sent within 3 seconds of getting the token as a robot. */
+const MIN_TOKEN_AGE = 3200
 
 /** Builds multipart form data (needed for file uploads); booleans become "1"/"0". */
 export function toFormData(values: Record<string, unknown>): FormData {
@@ -44,17 +48,23 @@ export function useSubmission<T extends FieldValues>(path: string, setError: Use
   const mutation = useMutation({
     mutationFn: async (values: T) => {
       setFormError(null)
-      const tokenValue = token.data ?? (await token.refetch()).data
+      const ready = token.data ? token : await token.refetch()
+      const tokenValue = ready.data
       if (!tokenValue) throw new Error('token')
-      return api.post<{ message: string; data?: unknown }>(path, toFormData({ ...values, form_token: tokenValue }))
+      // People with autofill can be faster than that: wait the missing moment, so they are never lost as spam.
+      const wait = MIN_TOKEN_AGE - (Date.now() - ready.dataUpdatedAt)
+      if (wait > 0) await new Promise((done) => setTimeout(done, Math.min(wait, MIN_TOKEN_AGE)))
+      return api.post<{ message: string; data?: unknown }>(path, toFormData({ ...values, form_token: tokenValue, campaign: currentCampaign() }))
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['form-token'] }),
-    onError: (error) => {
+    onError: (error, values) => {
       if (error instanceof ApiError && error.status === 422) {
         for (const [field, messages] of Object.entries(error.errors)) {
           if (field === 'form_token') {
             setFormError(messages[0] ?? 'Please reload the page and try again.')
             void queryClient.invalidateQueries({ queryKey: ['form-token'] })
+          } else if (!(field in values)) {
+            setFormError(messages[0] ?? error.message) // about the whole form, e.g. "this workshop is full"
           } else {
             setError(field as Path<T>, { type: 'server', message: messages[0] })
           }

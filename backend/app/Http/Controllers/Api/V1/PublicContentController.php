@@ -16,6 +16,7 @@ use App\Http\Resources\Public\ServiceResource;
 use App\Http\Resources\Public\TeamMemberResource;
 use App\Http\Resources\Public\TestimonialResource;
 use App\Models\Client;
+use App\Models\HelpArticle;
 use App\Models\Industry;
 use App\Models\JobPosition;
 use App\Models\Menu;
@@ -28,6 +29,8 @@ use App\Models\Service;
 use App\Models\SiteSetting;
 use App\Models\TeamMember;
 use App\Models\Testimonial;
+use App\Models\Webinar;
+use App\Services\Reviews\GoogleReviews;
 use App\Support\ContentCache;
 use App\Support\TextSearch;
 use Closure;
@@ -56,6 +59,15 @@ class PublicContentController extends Controller
                     // Website texts: English changes, then this language's own — each text falls back separately.
                     ? (object) array_merge((array) ($s->value['en'] ?? []), $locale === 'en' ? [] : (array) ($s->value[$locale] ?? []))
                     : $this->localize($s->value, $locale)]);
+
+            // Which optional pages have something to show (the website links only to those).
+            $settings['features'] = [
+                'events' => Webinar::published()->where(fn ($q) => $q->where('starts_at', '>', now())->orWhereNotNull('recording_url'))->exists(),
+                'tutorials' => HelpArticle::published()->whereNotNull('video_url')->where('video_url', '!=', '')->exists(),
+                'price_calculator' => (SiteSetting::where('key', 'calculator.price')->first()?->value['enabled'] ?? false) === true,
+                'savings_calculator' => (SiteSetting::where('key', 'calculator.savings')->first()?->value['enabled'] ?? false) === true,
+                'google_reviews' => GoogleReviews::isConfigured() && SiteSetting::where('key', 'reviews.google_enabled')->first()?->value !== false,
+            ];
 
             return ['data' => $settings];
         });

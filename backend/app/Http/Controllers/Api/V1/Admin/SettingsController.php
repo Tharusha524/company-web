@@ -7,6 +7,7 @@ use App\Models\SiteSetting;
 use App\Services\Ai\AiClient;
 use App\Services\WhatsApp\WhatsAppCloud;
 use App\Services\Payments\PayHere;
+use App\Services\Reviews\GoogleReviews;
 use App\Services\Sms\SmsSender;
 use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
@@ -74,6 +75,16 @@ class SettingsController extends Controller
             'payments.bank_details.en' => ['nullable', 'string', 'max:1000'],
             'notifications.support_recipients' => ['nullable', 'array', 'max:5'],
             'notifications.support_recipients.*' => ['email', 'max:191'],
+            'referrals.enabled' => ['required', 'boolean'],
+            'referrals.reward' => ['nullable', 'array'],
+            'referrals.reward.en' => ['nullable', 'string', 'max:500'],
+            'newsletter.enabled' => ['required', 'boolean'],
+            'reviews.google_enabled' => ['required', 'boolean'],
+            'renewals.enabled' => ['required', 'boolean'],
+            'renewals.sms' => ['required', 'boolean'],
+            'reports.monthly_enabled' => ['required', 'boolean'],
+            'reports.recipients' => ['nullable', 'array', 'max:5'],
+            'reports.recipients.*' => ['email', 'max:191'],
             // Languages offered on the website (English is always on).
             'general.locales' => ['required', 'array', 'min:1'],
             'general.locales.*' => ['string', 'in:en,si,ta', 'distinct'],
@@ -104,6 +115,7 @@ class SettingsController extends Controller
                 'payments_configured' => PayHere::isConfigured(),
                 'ai_configured' => app(AiClient::class)->isConfigured(),
                 'ai_provider' => app(AiClient::class)->label(),
+                'google_configured' => GoogleReviews::isConfigured(),
                 'whatsapp_configured' => app(WhatsAppCloud::class)->isConfigured(),
             ],
         ]);

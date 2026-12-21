@@ -44,6 +44,15 @@ export const router = createBrowserRouter([
       { path: 'forms/:slug', lazy: async () => ({ Component: (await import('@/pages/FormPage')).FormPage }) },
       { path: 'help', lazy: async () => ({ Component: (await import('@/pages/HelpPages')).HelpCentrePage }) },
       { path: 'help/:slug', lazy: async () => ({ Component: (await import('@/pages/HelpPages')).HelpArticlePage }) },
+      { path: 'tutorials', lazy: async () => ({ Component: (await import('@/pages/HelpPages')).TutorialsPage }) },
+      { path: 'price-calculator', lazy: async () => ({ Component: (await import('@/pages/CalculatorPages')).PriceCalculatorPage }) },
+      { path: 'savings-calculator', lazy: async () => ({ Component: (await import('@/pages/CalculatorPages')).SavingsCalculatorPage }) },
+      { path: 'events', lazy: async () => ({ Component: (await import('@/pages/EventsPages')).EventsPage }) },
+      { path: 'events/:slug', lazy: async () => ({ Component: (await import('@/pages/EventsPages')).EventPage }) },
+      { path: 'refer-a-friend', lazy: async () => ({ Component: (await import('@/pages/ReferralPages')).ReferPage }) },
+      { path: 'invite/:code', lazy: async () => ({ Component: (await import('@/pages/ReferralPages')).InvitePage }) },
+      { path: 'quotation/:token', lazy: async () => ({ Component: (await import('@/pages/QuotationPage')).QuotationPage }) },
+      { path: 'newsletter/:action/:token', lazy: async () => ({ Component: (await import('@/pages/NewsletterPage')).NewsletterPage }) },
       { path: 'search', lazy: async () => ({ Component: (await import('@/pages/SearchPage')).SearchPage }) },
       // CMS pages: the URL is the page slug; unpublished pages show the 404 page.
       ...['about', 'faq', 'partners', 'privacy-policy', 'terms', 'cookie-policy'].map((path) => ({

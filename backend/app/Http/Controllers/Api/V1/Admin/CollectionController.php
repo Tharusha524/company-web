@@ -18,6 +18,7 @@ use App\Support\ActivityLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -117,7 +118,11 @@ class CollectionController extends Controller
             'service-categories' => $category(ServiceCategory::class, 'Service category'),
             'project-categories' => $category(ProjectCategory::class, 'Project category'),
             'post-categories' => $category(PostCategory::class, 'Article category'),
-            'tags' => $category(Tag::class, 'Tag'),
+            // Tags have no order number (no such column): they are listed by their address name.
+            'tags' => array_merge($tags = $category(Tag::class, 'Tag'), [
+                'order' => 'slug',
+                'rules' => fn (?Model $m) => Arr::except($tags['rules']($m), 'sort_order'),
+            ]),
             'redirects' => [
                 'model' => Redirect::class, 'permission' => 'seo.manage', 'label' => 'Redirect', 'title' => 'from_path', 'order' => 'from_path',
                 'translatable' => [],

@@ -74,6 +74,20 @@ final class TicketService
         return $message;
     }
 
+    /** After staff close a request: ask the customer how it went. */
+    public static function askForRating(Ticket $ticket): void
+    {
+        try {
+            Mail::to($ticket->customer->email)->queue(new PortalNotice(
+                "How did we do? Request #{$ticket->id}", 'Your support request is finished',
+                ["**{$ticket->subject}**", 'Please tell us how we did. It takes a few seconds: choose 1 to 5 stars.', 'If the problem is still there, open the request and write a reply.'],
+                'Rate our support', self::front("/portal/support/{$ticket->id}"),
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     private static function notify(Ticket $ticket, TicketMessage $message, Customer|User $author): void
     {
         try {

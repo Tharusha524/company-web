@@ -7,7 +7,10 @@ use App\Models\Booking;
 use App\Models\BrochureRequest;
 use App\Models\ContactEnquiry;
 use App\Models\Lead;
+use App\Models\Quotation;
 use App\Models\QuoteRequest;
+use App\Models\Referral;
+use App\Models\WebinarRegistration;
 use App\Support\ActivityLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -51,7 +54,7 @@ class LeadsController extends Controller
                 'open' => (clone $open)->count(),
                 'open_value' => (float) (clone $open)->sum('value'),
                 'due' => (clone $open)->whereDate('follow_up_at', '<=', today())->count(),
-                'won_this_month' => Lead::where('stage', 'won')->where('updated_at', '>=', now()->startOfMonth())->count(),
+                'won_this_month' => Lead::where('stage', 'won')->where('won_at', '>=', now()->startOfMonth())->count(),
             ],
         ]);
     }
@@ -67,6 +70,9 @@ class LeadsController extends Controller
             ->concat(QuoteRequest::where('lead_id', $id)->with('product:id,name')->get()->map(fn ($q) => ['kind' => 'quote', 'id' => $q->id, 'at' => $q->created_at, 'title' => 'Quote request'.($q->product ? ': '.$q->product->name : ''), 'text' => $q->description, 'link' => "/admin/inbox/quotes/{$q->id}"]))
             ->concat(BrochureRequest::where('lead_id', $id)->with('product:id,name')->get()->map(fn ($b) => ['kind' => 'brochure', 'id' => $b->id, 'at' => $b->created_at, 'title' => 'Downloaded brochure'.($b->product ? ': '.$b->product->name : ''), 'text' => null, 'link' => null]))
             ->concat(Booking::where('lead_id', $id)->get()->map(fn ($b) => ['kind' => 'booking', 'id' => $b->id, 'at' => $b->created_at, 'title' => ucfirst($b->type).' booked for '.$b->starts_at->format('D j M Y, g:i a').($b->status !== 'confirmed' ? " ({$b->status})" : ''), 'text' => $b->notes, 'link' => '/admin/bookings']))
+            ->concat(Quotation::where('lead_id', $id)->get()->map(fn ($q) => ['kind' => 'quotation', 'id' => $q->id, 'at' => $q->sent_at ?? $q->created_at, 'title' => "Quotation {$q->number} (".($q->isExpired() ? 'expired' : $q->status).')', 'text' => "{$q->title} — {$q->currency} ".number_format((float) $q->amount, 2), 'link' => "/admin/quotations/{$q->id}"]))
+            ->concat(Referral::where('lead_id', $id)->get()->map(fn ($r) => ['kind' => 'referral', 'id' => $r->id, 'at' => $r->created_at, 'title' => "Recommended by {$r->referrer_name}", 'text' => $r->message, 'link' => '/admin/referrals']))
+            ->concat(WebinarRegistration::where('lead_id', $id)->with('webinar:id,title')->get()->map(fn ($w) => ['kind' => 'webinar', 'id' => $w->id, 'at' => $w->created_at, 'title' => 'Registered for workshop: '.$w->webinar?->title, 'text' => null, 'link' => null]))
             ->sortByDesc('at')
             ->values()
             ->map(fn ($t) => [...$t, 'at' => $t['at']?->toIso8601String()]);
@@ -126,6 +132,7 @@ class LeadsController extends Controller
             'phone' => $l->phone,
             'company' => $l->company,
             'source' => $l->source,
+            'ad' => $l->ad_source ? ['source' => $l->ad_source, 'campaign' => $l->ad_campaign] : null,
             'stage' => $l->stage,
             'value' => $l->value !== null ? (float) $l->value : null,
             'follow_up_at' => $l->follow_up_at?->toDateString(),

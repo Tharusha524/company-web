@@ -1,24 +1,30 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\ActivityLogController;
+use App\Http\Controllers\Api\V1\Admin\AdResultsController;
 use App\Http\Controllers\Api\V1\Admin\AiAssistController;
 use App\Http\Controllers\Api\V1\Admin\AnalyticsController;
 use App\Http\Controllers\Api\V1\Admin\ApprovalsController;
 use App\Http\Controllers\Api\V1\Admin\BackupController;
 use App\Http\Controllers\Api\V1\Admin\BookingsController;
+use App\Http\Controllers\Api\V1\Admin\CalculatorsController;
 use App\Http\Controllers\Api\V1\Admin\CollectionController;
 use App\Http\Controllers\Api\V1\Admin\ContentController;
 use App\Http\Controllers\Api\V1\Admin\CustomersController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
+use App\Http\Controllers\Api\V1\Admin\EventsController as AdminEventsController;
 use App\Http\Controllers\Api\V1\Admin\FormsController;
 use App\Http\Controllers\Api\V1\Admin\InboxController;
 use App\Http\Controllers\Api\V1\Admin\LeadsController;
 use App\Http\Controllers\Api\V1\Admin\MeController;
 use App\Http\Controllers\Api\V1\Admin\MediaController;
 use App\Http\Controllers\Api\V1\Admin\MenusController;
+use App\Http\Controllers\Api\V1\Admin\NewsletterController;
 use App\Http\Controllers\Api\V1\Admin\PagesController;
 use App\Http\Controllers\Api\V1\Admin\ProductGalleryController;
 use App\Http\Controllers\Api\V1\Admin\QuizController;
+use App\Http\Controllers\Api\V1\Admin\QuotationsController;
+use App\Http\Controllers\Api\V1\Admin\ReferralsController;
 use App\Http\Controllers\Api\V1\Admin\SettingsController;
 use App\Http\Controllers\Api\V1\Admin\SiteTextsController;
 use App\Http\Controllers\Api\V1\Admin\TicketsController;
@@ -26,14 +32,17 @@ use App\Http\Controllers\Api\V1\Admin\TranslationsController;
 use App\Http\Controllers\Api\V1\Admin\UsersController;
 use App\Http\Controllers\Api\V1\Admin\WhatsAppController;
 use App\Http\Controllers\Api\V1\AssistantController;
+use App\Http\Controllers\Api\V1\EventsController;
 use App\Http\Controllers\Api\V1\FormBuilderController;
 use App\Http\Controllers\Api\V1\FormController;
+use App\Http\Controllers\Api\V1\GrowthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\HelpController;
 use App\Http\Controllers\Api\V1\PaymentNotifyController;
 use App\Http\Controllers\Api\V1\Portal\PortalAuthController;
 use App\Http\Controllers\Api\V1\Portal\PortalController;
 use App\Http\Controllers\Api\V1\PublicContentController as Content;
+use App\Http\Controllers\Api\V1\QuotationController;
 use App\Http\Controllers\Api\V1\RedirectLookupController;
 use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\SearchController;
@@ -80,6 +89,10 @@ Route::middleware(['throttle:public-api', 'locale'])->group(function () {
     Route::post('/assistant', AssistantController::class)->middleware('throttle:15,1');
     Route::get('/help', [HelpController::class, 'index']);
     Route::get('/help/{slug}', [HelpController::class, 'show']);
+    Route::get('/calculators', [GrowthController::class, 'calculators']);
+    Route::get('/google-reviews', [GrowthController::class, 'googleReviews']);
+    Route::get('/events', [EventsController::class, 'index']);
+    Route::get('/events/{slug}', [EventsController::class, 'show']);
     Route::get('/search', SearchController::class);
     Route::get('/redirect', RedirectLookupController::class);
 });
@@ -88,6 +101,16 @@ Route::middleware(['throttle:public-api', 'locale'])->group(function () {
 Route::get('/booking/slots', [SalesController::class, 'slots'])->middleware('throttle:public-api');
 Route::get('/bookings/{token}', [SalesController::class, 'showBooking'])->middleware('throttle:30,1');
 Route::post('/bookings/{token}/cancel', [SalesController::class, 'cancelBooking'])->middleware('throttle:10,1');
+
+/* Online quotations (the 40-character token is the customer's private link). */
+Route::get('/quotations/{token}', [QuotationController::class, 'show'])->middleware('throttle:30,1');
+Route::post('/quotations/{token}/accept', [QuotationController::class, 'accept'])->middleware('throttle:10,1');
+Route::post('/quotations/{token}/decline', [QuotationController::class, 'decline'])->middleware('throttle:10,1');
+
+/* Newsletter links from emails, and customers' personal invitation links. */
+Route::post('/newsletter/{token}/confirm', [GrowthController::class, 'confirmNewsletter'])->middleware('throttle:30,1');
+Route::post('/newsletter/{token}/unsubscribe', [GrowthController::class, 'unsubscribe'])->middleware('throttle:30,1');
+Route::get('/invites/{code}', [GrowthController::class, 'showInvite'])->middleware('throttle:30,1');
 
 /* PayHere payment notification (server to server, signature checked). */
 Route::post('/payments/payhere/notify', PaymentNotifyController::class)->middleware('throttle:60,1');
@@ -117,6 +140,9 @@ Route::prefix('portal')->middleware('stateful')->group(function () {
         Route::get('/tickets/{id}', [PortalController::class, 'showTicket'])->whereNumber('id');
         Route::post('/tickets/{id}/reply', [PortalController::class, 'replyTicket'])->whereNumber('id')->middleware('throttle:20,1');
         Route::post('/tickets/{id}/close', [PortalController::class, 'closeTicket'])->whereNumber('id');
+        Route::post('/tickets/{id}/rate', [PortalController::class, 'rateTicket'])->whereNumber('id')->middleware('throttle:20,1');
+        Route::get('/referrals', [PortalController::class, 'referrals']);
+        Route::post('/referrals', [PortalController::class, 'refer'])->middleware('throttle:10,1');
         Route::get('/tickets/{id}/messages/{messageId}/attachment', [PortalController::class, 'ticketAttachment'])->whereNumber(['id', 'messageId']);
         Route::get('/trainings', [PortalController::class, 'trainings']);
         Route::post('/trainings', [PortalController::class, 'bookTraining'])->middleware('throttle:10,1');
@@ -135,6 +161,10 @@ Route::middleware(['stateful', 'throttle:forms'])->group(function () {
     Route::post('/careers/{slug}/apply', [FormController::class, 'apply']);
     Route::post('/bookings', [SalesController::class, 'book']);
     Route::post('/forms/{slug}/submit', [FormBuilderController::class, 'submit'])->where('slug', '[a-z0-9-]+');
+    Route::post('/newsletter', [GrowthController::class, 'subscribe']);
+    Route::post('/referrals', [GrowthController::class, 'refer']);
+    Route::post('/invites/{code}', [GrowthController::class, 'acceptInvite']);
+    Route::post('/events/{slug}/register', [EventsController::class, 'register']);
     Route::post('/products/{slug}/brochure', [SalesController::class, 'brochure']);
 });
 
@@ -147,6 +177,8 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
         Route::get('/activity-logs', [ActivityLogController::class, 'index']);
         Route::get('/dashboard', DashboardController::class);
         Route::get('/analytics', AnalyticsController::class);
+        Route::post('/analytics/report', [AnalyticsController::class, 'emailReport'])->middleware('throttle:5,1');
+        Route::get('/ads', AdResultsController::class);
         Route::post('/backups/{kind}', [BackupController::class, 'download'])->where('kind', 'database|files')->middleware('throttle:5,1');
         Route::get('/users/options', [DashboardController::class, 'userOptions']);
 
@@ -241,6 +273,38 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
         Route::get('/leads/{id}', [LeadsController::class, 'show'])->whereNumber('id');
         Route::patch('/leads/{id}', [LeadsController::class, 'update'])->whereNumber('id');
         Route::post('/leads/{id}/notes', [LeadsController::class, 'addNote'])->whereNumber('id');
+        Route::get('/quotations', [QuotationsController::class, 'index']);
+        Route::post('/quotations', [QuotationsController::class, 'store']);
+        Route::get('/quotations/{id}', [QuotationsController::class, 'show'])->whereNumber('id');
+        Route::put('/quotations/{id}', [QuotationsController::class, 'update'])->whereNumber('id');
+        Route::delete('/quotations/{id}', [QuotationsController::class, 'destroy'])->whereNumber('id');
+        Route::post('/quotations/{id}/send', [QuotationsController::class, 'send'])->whereNumber('id')->middleware('throttle:20,1');
+        Route::post('/quotations/{id}/cancel', [QuotationsController::class, 'cancel'])->whereNumber('id');
+        Route::post('/quotations/{id}/copy', [QuotationsController::class, 'copy'])->whereNumber('id');
+        Route::get('/referrals', [ReferralsController::class, 'index']);
+        Route::patch('/referrals/{id}', [ReferralsController::class, 'update'])->whereNumber('id');
+        Route::get('/calculators', [CalculatorsController::class, 'show']);
+        Route::put('/calculators', [CalculatorsController::class, 'update']);
+
+        // Newsletter and online workshops
+        Route::get('/newsletter', [NewsletterController::class, 'index']);
+        Route::post('/newsletter', [NewsletterController::class, 'store']);
+        Route::get('/newsletter/subscribers', [NewsletterController::class, 'subscribers']);
+        Route::get('/newsletter/subscribers/export', [NewsletterController::class, 'export'])->middleware('throttle:10,1');
+        Route::delete('/newsletter/subscribers/{id}', [NewsletterController::class, 'deleteSubscriber'])->whereNumber('id');
+        Route::get('/newsletter/{id}', [NewsletterController::class, 'show'])->whereNumber('id');
+        Route::put('/newsletter/{id}', [NewsletterController::class, 'update'])->whereNumber('id');
+        Route::delete('/newsletter/{id}', [NewsletterController::class, 'destroy'])->whereNumber('id');
+        Route::post('/newsletter/{id}/test', [NewsletterController::class, 'test'])->whereNumber('id')->middleware('throttle:10,1');
+        Route::post('/newsletter/{id}/send', [NewsletterController::class, 'send'])->whereNumber('id');
+        Route::post('/newsletter/{id}/unschedule', [NewsletterController::class, 'unschedule'])->whereNumber('id');
+        Route::get('/events', [AdminEventsController::class, 'index']);
+        Route::post('/events', [AdminEventsController::class, 'store']);
+        Route::get('/events/{id}', [AdminEventsController::class, 'show'])->whereNumber('id');
+        Route::put('/events/{id}', [AdminEventsController::class, 'update'])->whereNumber('id');
+        Route::delete('/events/{id}', [AdminEventsController::class, 'destroy'])->whereNumber('id');
+        Route::get('/events/{id}/export', [AdminEventsController::class, 'export'])->whereNumber('id')->middleware('throttle:10,1');
+
         Route::get('/bookings', [BookingsController::class, 'index']);
         Route::patch('/bookings/{id}', [BookingsController::class, 'update'])->whereNumber('id');
         Route::get('/quiz', [QuizController::class, 'show']);

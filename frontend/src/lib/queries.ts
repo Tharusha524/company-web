@@ -125,6 +125,14 @@ export const useSearch = (q: string) =>
     staleTime: 60_000,
   })
 
+/** Optional pages that have something to show (decided by the server). */
+export type Features = Partial<Record<'events' | 'tutorials' | 'price_calculator' | 'savings_calculator' | 'google_reviews', boolean>>
+
+export function useFeatures(): Features {
+  const { data: settings } = useSettings()
+  return (settings?.features as Features | undefined) ?? {}
+}
+
 /** "Book a demo" goes to the calendar when online booking is on, otherwise to the quote form. */
 export function useDemoHref(product?: string): string {
   const { data: settings } = useSettings()

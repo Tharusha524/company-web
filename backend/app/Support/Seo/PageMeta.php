@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\SiteSetting;
+use App\Models\Webinar;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -40,7 +41,7 @@ final class PageMeta
         ];
 
         // Private areas: never indexed.
-        if (preg_match('#^/(admin|portal|booking)(/|$)#', $path)) {
+        if (preg_match('#^/(admin|portal|booking|quotation|newsletter|invite)(/|$)#', $path)) {
             return $meta(str_starts_with($path, '/portal') ? 'Customer portal' : 'DIO Solutions', null, null, 200, true);
         }
 
@@ -58,6 +59,11 @@ final class PageMeta
             '/insights' => ['Insights', null],
             '/careers' => ['Careers', null],
             '/help' => ['Help centre', 'Step-by-step guides and videos for DIO systems.'],
+            '/price-calculator' => ['Price calculator', 'Choose what you need and see a price estimate in a few seconds.'],
+            '/savings-calculator' => ['Savings calculator', 'See how many hours and how much money software can save your business.'],
+            '/events' => ['Free online workshops', 'Join a free online workshop by DIO Solutions.'],
+            '/tutorials' => ['Video tutorials', 'Short videos that show how to use DIO systems.'],
+            '/refer-a-friend' => ['Recommend a friend', 'Do you know a business that needs better software? Tell us.'],
             '/search' => ['Search', null],
         ];
         if (isset($static[$path])) {
@@ -83,6 +89,11 @@ final class PageMeta
             $page = Page::published()->where('slug', $m[1])->first();
             if ($page) {
                 return self::fromModel($page, $meta, 'title', 'excerpt', 'ogImage');
+            }
+        } elseif (preg_match('#^/events/([a-z0-9-]+)$#', $path, $m)) {
+            $event = Webinar::whereIn('status', ['published', 'cancelled'])->where('slug', $m[1])->first();
+            if ($event) {
+                return $meta((string) $event->title, $event->summary, null, 200, $event->status === 'cancelled');
             }
         } elseif (preg_match('#^/forms/([a-z0-9-]+)$#', $path, $m)) {
             $form = \App\Models\Form::where('slug', $m[1])->where('is_active', true)->first();

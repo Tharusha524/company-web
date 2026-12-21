@@ -26,6 +26,19 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
+        <!-- Tests never use real outside services, even when keys are in the local .env. -->
+        <env name="AI_PROVIDER" value=""/>
+        <env name="ANTHROPIC_API_KEY" value=""/>
+        <env name="GEMINI_API_KEY" value=""/>
+        <env name="WHATSAPP_TOKEN" value=""/>
+        <env name="WHATSAPP_PHONE_NUMBER_ID" value=""/>
+        <env name="WHATSAPP_APP_SECRET" value=""/>
+        <env name="WHATSAPP_VERIFY_TOKEN" value=""/>
+        <env name="PAYHERE_MERCHANT_ID" value=""/>
+        <env name="PAYHERE_MERCHANT_SECRET" value=""/>
+        <env name="GOOGLE_PLACES_API_KEY" value=""/>
+        <env name="GOOGLE_PLACE_ID" value=""/>
+        <env name="SMS_DRIVER" value="log"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

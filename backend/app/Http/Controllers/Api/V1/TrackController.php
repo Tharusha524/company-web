@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Services\Analytics\AdSource;
 use App\Services\Analytics\Tracker;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -28,6 +29,10 @@ class TrackController extends Controller
             && $request->header('DNT') !== '1'
             && ! Tracker::isBot($request->userAgent())) {
             Tracker::record(rtrim($path, '/') ?: '/', $referrer, $request->ip(), $request->userAgent(), $request->getHost());
+            // Sent only with the first page of a visit that started from a tracked (advertising) link.
+            if ($ad = AdSource::parse($data['campaign'] ?? null)) {
+                Tracker::recordCampaign($ad);
+            }
         }
 
         // Always the same answer, so nothing can be learned from it.

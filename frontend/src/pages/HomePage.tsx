@@ -3,6 +3,7 @@ import { Seo, SeoFromApi } from '@/components/seo/Seo'
 import { HomeHero } from '@/features/home/HomeHero'
 import { IndustriesGrid, ReasonsGrid, type Reason } from '@/features/home/HomeSections'
 import { ProcessStory } from '@/features/home/ProcessStory'
+import { ReviewsSection } from '@/features/home/ReviewsSection'
 import { ProductCylinder } from '@/features/home/ProductCylinder'
 import { settingText, useIndustries, usePage, useProducts, useServices, useSettings } from '@/lib/queries'
 import { cta, findSection, list, text } from '@/lib/sections'
@@ -97,6 +98,8 @@ export function HomePage() {
           items={list<Reason>(reasonsSection, 'items')}
         />
       )}
+
+      <ReviewsSection />
 
       <CtaBand
         title={text(ctaSection, 'title') ?? undefined}

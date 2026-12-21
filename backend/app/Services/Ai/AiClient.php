@@ -99,7 +99,7 @@ class AiClient
     /** @param array<int, array{role: string, content: string}> $messages */
     private function gemini(string $system, array $messages, int $maxTokens): ?string
     {
-        $model = (string) config('services.gemini.model', 'gemini-flash-latest');
+        $model = (string) config('services.gemini.model', 'gemini-flash-lite-latest');
         $contents = array_map(fn (array $m) => [
             'role' => $m['role'] === 'assistant' ? 'model' : 'user',
             'parts' => [['text' => $m['content']]],

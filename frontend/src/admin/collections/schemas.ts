@@ -46,7 +46,8 @@ const category = (key: CollectionKey, title: string, singular: string): Collecti
   fields: [
     { name: 'name', label: 'Name', kind: 'text', translatable: true, required: true, max: 120 },
     { name: 'slug', label: 'Web address', kind: 'slug', required: true, slugFrom: 'name', help: 'Lowercase letters, numbers and hyphens.' },
-    { name: 'sort_order', label: 'Order', kind: 'number' },
+    // Tags are listed by name and have no order number.
+    ...(key === 'tags' ? [] : [{ name: 'sort_order', label: 'Order', kind: 'number' } as const]),
   ],
 })
 

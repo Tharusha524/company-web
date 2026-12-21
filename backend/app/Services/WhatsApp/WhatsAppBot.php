@@ -10,7 +10,9 @@ use App\Models\User;
 use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\ReplyLanguage;
 use App\Services\Ai\SiteKnowledge;
+use App\Services\Sales\LeadService;
 use App\Support\ContentCache;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -110,7 +112,7 @@ class WhatsAppBot
         }
         RateLimiter::hit($limit, 86400);
 
-        $reply = $this->ai->isConfigured() ? $this->ai->complete($this->instructions(), $this->history($conversation), 500, 'low') : null;
+        $reply = $this->ai->isConfigured() ? $this->ai->complete($this->instructions().ReplyLanguage::rule($last->body), $this->history($conversation), 500, 'low') : null;
 
         if ($reply === null) {
             // No AI (or it failed): answer from the FAQs for free, otherwise pass to a person.
@@ -243,11 +245,7 @@ class WhatsAppBot
     /** Joins the customer's open lead (matched by phone number) or starts a new one. */
     private function lead(WhatsAppConversation $conversation): Lead
     {
-        $tail = substr($conversation->wa_id, -9);
-        $lead = Lead::query()
-            ->whereIn('stage', Lead::OPEN_STAGES)
-            ->whereRaw("REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', ''), '(', '') LIKE ?", ['%'.$tail])
-            ->latest('id')->first();
+        $lead = LeadService::openByPhone($conversation->wa_id);
         if ($lead) {
             $lead->update(['last_activity_at' => now()]);
 
@@ -293,7 +291,7 @@ class WhatsAppBot
             Answer questions about DIO's products, services, prices and support using only the information below.
             This is WhatsApp: keep replies short (1–4 sentences), friendly and in plain words. No headings or tables.
             For emphasis use *single asterisks*. Give links as full addresses, like {$site}/products/erp.
-            Reply in the customer's language: English, Sinhala, Tamil or Singlish — match how they write.
+            Language: reply in the language of the customer's last message. If it contains Sinhala letters, reply in Sinhala; if it contains Tamil letters, reply in Tamil (even when English words are mixed in); Singlish gets simple English. Keep product names in English.
             Never invent prices, features, discounts, dates or promises that are not written below. Do not discuss unrelated topics.
             You can suggest booking a free demo at {$site}/book-a-demo.
             If the customer wants a person, a quote, to buy, has a problem with a system they already use, is upset,

@@ -10,6 +10,9 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\SiteSetting;
+use App\Models\Webinar;
+use App\Services\Sales\ReferralService;
 use App\Support\ContentCache;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -24,6 +27,19 @@ class SitemapController extends Controller
             $urls = [];
             foreach (['/', '/products', '/services', '/industries', '/contact', '/request-a-quote', '/book-a-demo', '/pricing', '/find-your-system', '/help'] as $p) {
                 $urls[] = [$base.($p === '/' ? '/' : $p), null];
+            }
+            $features = [
+                '/refer-a-friend' => ReferralService::enabled(),
+                '/events' => Webinar::published()->exists(),
+                '/tutorials' => HelpArticle::published()->whereNotNull('video_url')->where('video_url', '!=', '')->exists(),
+                '/price-calculator' => (SiteSetting::where('key', 'calculator.price')->first()?->value['enabled'] ?? false) === true,
+                '/savings-calculator' => (SiteSetting::where('key', 'calculator.savings')->first()?->value['enabled'] ?? false) === true,
+            ];
+            foreach (array_keys(array_filter($features)) as $p) {
+                $urls[] = [$base.$p, null];
+            }
+            foreach (Webinar::published()->get(['slug', 'updated_at']) as $w) {
+                $urls[] = ["{$base}/events/{$w->slug}", $w->updated_at];
             }
             $groups = [
                 '/products' => Product::class, '/services' => Service::class, '/industries' => Industry::class, '/projects' => Project::class,

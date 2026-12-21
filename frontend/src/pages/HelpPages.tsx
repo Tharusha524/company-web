@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, BookOpen, LifeBuoy, PlayCircle, Search } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { HeroBadge, PageHero } from '@/components/layout/PageHero'
 import { CtaBand } from '@/components/layout/CtaBand'
@@ -11,7 +11,9 @@ import { DynamicIcon } from '@/components/ui/DynamicIcon'
 import { RichText } from '@/components/ui/RichText'
 import { ProductVideo } from '@/features/products/ProductExtras'
 import { api, ApiError } from '@/lib/api'
-import { withLang } from '@/lib/queries'
+import { useFeatures, withLang } from '@/lib/queries'
+import { embedUrl } from '@/lib/sales'
+import { useText } from '@/lib/siteTexts'
 import { NotFoundPage } from './NotFoundPage'
 
 interface HelpSummary {
@@ -20,17 +22,19 @@ interface HelpSummary {
   summary: string | null
   is_featured: boolean
   has_video: boolean
+  video_url: string | null
   product: { name: string; slug: string; icon: string | null } | null
 }
 interface HelpDetail extends HelpSummary {
   body: string | null
-  video_url: string | null
   updated_at: string | null
   related: { title: string; slug: string }[]
 }
 
 /** Help centre: how-to guides and videos for every product. */
 export function HelpCentrePage() {
+  const t = useText()
+  const { tutorials } = useFeatures()
   const [params, setParams] = useSearchParams()
   const product = params.get('product') ?? ''
   const [search, setSearch] = useState(params.get('q') ?? '')
@@ -70,6 +74,9 @@ export function HelpCentrePage() {
                   {p.icon && <DynamicIcon icon={p.icon} className="size-4" />} {p.name}
                 </button>
               ))}
+              {tutorials && (
+                <Link to="/tutorials" className="inline-flex items-center gap-2 rounded-full border border-teal-400/40 px-4 py-2 text-sm font-semibold text-teal-300 transition hover:bg-teal-500/10"><PlayCircle className="size-4" aria-hidden="true" /> {t('tutorials.seo')}</Link>
+              )}
             </div>
           )}
           {isPending && <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-40 animate-pulse rounded-3xl bg-white/5" />)}</div>}
@@ -98,6 +105,64 @@ export function HelpCentrePage() {
         </div>
       </section>
       <CtaBand title="Still need help?" text="Customers can open a support request in the customer portal, or call us." button={{ label: 'Customer portal', url: '/portal' }} />
+    </>
+  )
+}
+
+/** All how-to videos, grouped by product. A video plays in the page; nothing loads from YouTube before that. */
+export function TutorialsPage() {
+  const t = useText()
+  const [open, setOpen] = useState<string | null>(null)
+  const { data, isPending, isError, refetch } = useQuery({ queryKey: ['tutorials'], queryFn: () => api.get<{ data: HelpSummary[] }>(withLang('/help?video=1')).then((r) => r.data) })
+  const groups = useMemo(() => {
+    const map = new Map<string, { icon: string | null; items: HelpSummary[] }>()
+    for (const a of data ?? []) {
+      const name = a.product?.name ?? 'General'
+      const g = map.get(name) ?? { icon: a.product?.icon ?? null, items: [] }
+      g.items.push(a)
+      map.set(name, g)
+    }
+    return [...map]
+  }, [data])
+
+  return (
+    <>
+      <Seo title={t('tutorials.seo')} description={t('tutorials.text')} />
+      <PageHero crumbs={[{ label: 'Help centre', to: '/help' }, { label: t('tutorials.seo') }]} eyebrow={<HeroBadge><PlayCircle className="size-4" aria-hidden="true" /> {t('tutorials.seo')}</HeroBadge>} title={t('tutorials.title')} text={t('tutorials.text')} />
+      <section className="py-16">
+        <div className="mx-auto max-w-(--container-content) space-y-14 px-6">
+          {isPending && <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-40 animate-pulse rounded-3xl bg-white/5" />)}</div>}
+          {isError && <ErrorState onRetry={() => void refetch()} />}
+          {data && data.length === 0 && <p className="mx-auto max-w-lg rounded-3xl border border-white/10 p-8 text-center text-white/70">Videos are being made. Until then, please see our <Link to="/help" className="text-teal-300 underline">written guides</Link>.</p>}
+          {groups.map(([name, g]) => (
+            <div key={name}>
+              <h2 className="mb-6 flex items-center gap-3 font-display text-2xl font-bold text-white">{g.icon && <DynamicIcon icon={g.icon} className="size-6 text-teal-300" />} {name}</h2>
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {g.items.map((a) => {
+                  const embed = a.video_url ? embedUrl(a.video_url) : null
+                  return (
+                    <article key={a.slug} className={`flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0f2236] ${open === a.slug ? 'md:col-span-2' : ''}`}>
+                      {embed && open === a.slug ? (
+                        <iframe src={embed} title={a.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen className="aspect-video w-full" />
+                      ) : (
+                        <button type="button" disabled={!embed} onClick={() => setOpen(a.slug)} aria-label={`Play: ${a.title}`} className="group grid aspect-video w-full place-items-center bg-gradient-to-br from-teal-500/25 via-navy-900 to-navy-950">
+                          <span className="grid size-16 place-items-center rounded-full bg-teal-500 text-navy-950 shadow-lg transition group-hover:scale-110"><PlayCircle className="size-8" aria-hidden="true" /></span>
+                        </button>
+                      )}
+                      <div className="flex flex-1 flex-col p-6">
+                        <h3 className="font-display text-lg font-bold text-white">{a.title}</h3>
+                        {a.summary && <p className="mt-2 flex-1 text-sm text-white/60">{a.summary}</p>}
+                        <Link to={`/help/${a.slug}`} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-300">Read the steps <ArrowRight className="size-4" aria-hidden="true" /></Link>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+          {data && data.length > 0 && <p className="text-sm text-white/50">{t('product.video.consent')}</p>}
+        </div>
+      </section>
     </>
   )
 }

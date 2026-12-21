@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api, ApiError } from '@/lib/api'
+import { currentCampaign } from '@/lib/campaign'
 import { withLang } from '@/lib/queries'
 import { CheckboxField, Honeypot, SelectField, TextAreaField, TextField } from './fields'
 import { FormAlert, SubmitButton, SuccessPanel } from './FormStatus'
@@ -42,7 +43,7 @@ export function DynamicForm({ slug, showTitle = true }: { slug: string; showTitl
   const send = useMutation({
     mutationFn: async () => {
       const t = token.data ?? (await token.refetch()).data
-      return api.post<{ message: string }>(`/forms/${slug}/submit`, { fields: values, consent, form_token: t, website: honey })
+      return api.post<{ message: string }>(`/forms/${slug}/submit`, { fields: values, consent, form_token: t, website: honey, campaign: currentCampaign() })
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['form-token'] }),
     onError: (e) => {

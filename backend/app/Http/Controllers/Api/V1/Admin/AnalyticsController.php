@@ -5,15 +5,33 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ContactEnquiry;
 use App\Models\QuoteRequest;
+use App\Services\Reports\MonthlyReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /** Website visitor statistics for the admin "Statistics" page. */
 class AnalyticsController extends Controller
 {
+    /** Emails last month's report to the person who asks for it. */
+    public function emailReport(Request $request): JsonResponse
+    {
+        Gate::authorize('analytics.view');
+        $month = CarbonImmutable::now(config('app.timezone'))->startOfMonth()->subMonthNoOverflow();
+        try {
+            MonthlyReport::send($month, [$request->user()->email]);
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+            throw ValidationException::withMessages(['report' => 'The email could not be sent. Please check the email settings.']);
+        }
+
+        return response()->json(['message' => "The report for {$month->format('F Y')} was sent to {$request->user()->email}."]);
+    }
+
     public function __invoke(Request $request): JsonResponse
     {
         Gate::authorize('analytics.view');

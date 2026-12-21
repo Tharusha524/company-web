@@ -1,8 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
-import { ExternalLink, Eye, MousePointerClick, Smartphone, Users } from 'lucide-react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { ExternalLink, Eye, Mail, MousePointerClick, Smartphone, Users } from 'lucide-react'
 import { useId, useState } from 'react'
 import { api } from '@/lib/api'
-import { Card, CardHeader, PageTitle, Tabs } from '../ui/AdminUi'
+import { Alert, Button, Card, CardHeader, PageTitle, Tabs } from '../ui/AdminUi'
+import { errorText } from '../ui/errorText'
 
 interface Stats {
   days: number
@@ -124,6 +125,8 @@ export function StatisticsPage() {
     queryFn: () => api.get<{ data: Stats }>(`/admin/analytics?days=${days}`).then((r) => r.data),
   })
 
+  const report = useMutation({ mutationFn: () => api.post<{ message: string }>('/admin/analytics/report') })
+
   const tiles = data
     ? [
         { label: 'Visitors', value: fmt.format(data.totals.visitors), icon: Users },
@@ -135,7 +138,11 @@ export function StatisticsPage() {
 
   return (
     <>
-      <PageTitle title="Statistics" subtitle="How many people visit the website, what they look at, and how many contact you. Anonymous — no cookies." />
+      <PageTitle title="Statistics" subtitle="How many people visit the website, what they look at, and how many contact you. Anonymous — no cookies." actions={<Button variant="secondary" loading={report.isPending} onClick={() => report.mutate()}><Mail className="size-4" aria-hidden="true" /> Email me last month’s report</Button>} />
+      <div aria-live="polite">
+        {report.data && <div className="mb-5"><Alert tone="success">{report.data.message}</Alert></div>}
+        {report.isError && <div className="mb-5"><Alert>{errorText(report.error)}</Alert></div>}
+      </div>
       <div className="mb-5">
         <Tabs label="Period" value={days} onChange={setDays} items={[{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }]} />
       </div>

@@ -24,6 +24,7 @@ interface SettingsMeta {
   ai_configured?: boolean
   ai_provider?: string | null
   whatsapp_configured?: boolean
+  google_configured?: boolean
 }
 
 export function SettingsPage() {
@@ -211,6 +212,21 @@ export function SettingsPage() {
         <Group title="Customer emails" subtitle="The automatic “we received it” email sent to visitors. Leave empty to use the built-in wording.">
           {textarea('emails.reply_message', 'Reply to messages and demo requests', 'Example: Thank you for contacting DIO Solutions. Our team will call you within one working day.')}
           {textarea('emails.reply_application', 'Reply to job applications', 'Example: Thank you for applying. We will contact shortlisted candidates within two weeks.')}
+        </Group>
+        <Group title="Recommend a friend" subtitle="The page dio.lk/refer-a-friend and the link in the customer portal.">
+          {toggle('referrals.enabled', 'Let people recommend other businesses', 'New recommendations are in Admin → Recommendations.')}
+          {textarea('referrals.reward', 'Your reward (shown on the page)', 'You decide. Example: “If your friend becomes our customer, you get one month of support free.” Empty = no reward is shown.')}
+        </Group>
+        <Group title="Newsletter and Google rating">
+          {toggle('newsletter.enabled', 'Show the newsletter sign-up at the bottom of every page', 'Write newsletters in Admin → Newsletter.')}
+          {!response?.meta?.google_configured && <div className="md:col-span-2"><Alert tone="info">The Google rating is not connected yet. Add GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID to the server’s .env file. Until then nothing is shown.</Alert></div>}
+          {toggle('reviews.google_enabled', 'Show our Google star rating on the home page', 'The rating and reviews come straight from Google.')}
+        </Group>
+        <Group title="Automatic emails">
+          {toggle('renewals.enabled', 'Remind customers before their plan ends', 'Email 30, 7 and 1 day before. Your support team gets the same list.')}
+          {toggle('renewals.sms', 'Also remind them by SMS', smsReady ? 'Each SMS costs money at notify.lk.' : 'Works after SMS is connected (see SMS alerts above).')}
+          {toggle('reports.monthly_enabled', 'Email a website report every month', 'On the 1st of each month: visitors, new customers, sales and support.')}
+          {emails('reports.recipients', 'Monthly report goes to', 'Separate addresses with commas. Empty = the enquiry addresses above.')}
         </Group>
         <Group title="Demo booking" subtitle="When customers can book a demo on the website calendar (Sri Lanka time).">
           {toggle('booking.enabled', 'Let customers book a demo online', 'When off, “Book a demo” buttons open the quote form instead.')}

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlarmClock, Building2, ExternalLink, Mail, Phone, Search, X } from 'lucide-react'
-import { useEffect, useRef, useState, type DragEvent } from 'react'
-import { Link } from 'react-router'
+import { AlarmClock, Building2, ExternalLink, FileSignature, Mail, Phone, Search, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { api, ApiError } from '@/lib/api'
 import { can, type AdminUser } from '../auth/useAdmin'
 import { Alert, Button, Card, PageTitle } from '../ui/AdminUi'
@@ -11,10 +11,11 @@ type Stage = 'new' | 'contacted' | 'demo' | 'proposal' | 'won' | 'lost'
 interface Lead {
   id: number
   name: string
-  email: string
+  email: string | null
   phone: string | null
   company: string | null
   source: string
+  ad: { source: string; campaign: string | null } | null
   stage: Stage
   value: number | null
   follow_up_at: string | null
@@ -37,7 +38,7 @@ const STAGES: { key: Stage; label: string; tone: string }[] = [
   { key: 'won', label: 'Won', tone: 'border-t-emerald-600' },
   { key: 'lost', label: 'Lost', tone: 'border-t-slate-400' },
 ]
-const SOURCE: Record<string, string> = { enquiry: 'Message', quote: 'Quote request', brochure: 'Brochure', booking: 'Demo booking', whatsapp: 'WhatsApp' }
+const SOURCE: Record<string, string> = { enquiry: 'Message', quote: 'Quote request', brochure: 'Brochure', booking: 'Demo booking', whatsapp: 'WhatsApp', referral: 'Recommended', webinar: 'Workshop', quotation: 'Quotation' }
 const money = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 })
 const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(`${iso.slice(0, 10)}T00:00:00`))
 const today = () => new Date().toISOString().slice(0, 10)
@@ -120,8 +121,10 @@ function LeadDrawer({ id, user, onClose }: { id: number; user: AdminUser; onClos
             {error && <Alert>{error}</Alert>}
             <div className="flex flex-wrap gap-2">
               {lead.phone && <a href={`tel:${lead.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-700"><Phone className="size-4" aria-hidden="true" />{lead.phone}</a>}
-              <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-navy-800 hover:bg-surface"><Mail className="size-4" aria-hidden="true" />{lead.email}</a>
+              {lead.email && <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-navy-800 hover:bg-surface"><Mail className="size-4" aria-hidden="true" />{lead.email}</a>}
+              {canEdit && <Link to={`/admin/quotations/new?lead=${lead.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-navy-800 hover:bg-surface"><FileSignature className="size-4" aria-hidden="true" />Write a quotation</Link>}
             </div>
+            {lead.ad && <p className="text-sm text-muted">Came from an advertisement: <strong className="text-navy-800 capitalize">{lead.ad.source}</strong>{lead.ad.campaign ? ` (${lead.ad.campaign})` : ''}</p>}
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-sm font-semibold text-navy-800">Stage
                 <select disabled={!canEdit} value={lead.stage} onChange={(e) => save.mutate({ stage: e.target.value })} className={`${inputCls} mt-1`}>
@@ -187,13 +190,16 @@ export function PipelinePage({ user }: { user: AdminUser }) {
   const qc = useQueryClient()
   const [search, setSearch] = useState('')
   const [mine, setMine] = useState(false)
-  const [open, setOpen] = useState<number | null>(null)
+  const [params, setParams] = useSearchParams()
+  const open = Number(params.get('lead')) || null
+  const setOpen = useCallback((id: number | null) => setParams(id ? { lead: String(id) } : {}, { replace: true }), [setParams])
+  const closeLead = useCallback(() => setOpen(null), [setOpen])
   const [over, setOver] = useState<Stage | null>(null)
   const canEdit = can(user, 'enquiries.manage')
-  const params = new URLSearchParams({ ...(search.trim() ? { search: search.trim() } : {}), ...(mine ? { assigned: 'me' } : {}) })
+  const query = new URLSearchParams({ ...(search.trim() ? { search: search.trim() } : {}), ...(mine ? { assigned: 'me' } : {}) })
   const { data, isPending, isError } = useQuery({
     queryKey: ['admin', 'leads', search.trim(), mine],
-    queryFn: () => api.get<{ data: Lead[]; totals: { open: number; open_value: number; due: number; won_this_month: number } }>(`/admin/leads?${params}`),
+    queryFn: () => api.get<{ data: Lead[]; totals: { open: number; open_value: number; due: number; won_this_month: number } }>(`/admin/leads?${query}`),
     refetchInterval: 60_000,
   })
 
@@ -270,7 +276,7 @@ export function PipelinePage({ user }: { user: AdminUser }) {
           })}
         </div>
       )}
-      {open !== null && <LeadDrawer id={open} user={user} onClose={() => setOpen(null)} />}
+      {open !== null && <LeadDrawer id={open} user={user} onClose={closeLead} />}
     </>
   )
 }

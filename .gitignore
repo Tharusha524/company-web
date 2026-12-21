@@ -39,3 +39,4 @@ playwright-report/
 
 # Upload packages for the live server (contain secret keys)
 deploy/
+__pycache__/

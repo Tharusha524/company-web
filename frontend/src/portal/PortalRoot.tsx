@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, FileText, LayoutDashboard, LifeBuoy, LogOut, Receipt, UserRound } from 'lucide-react'
+import { CalendarDays, FileText, Gift, LayoutDashboard, LifeBuoy, LogOut, Receipt, UserRound } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Seo } from '@/components/seo/Seo'
 import { api, ApiError } from '@/lib/api'
 import { portalButton, portalCard, portalField, portalLabel, useMe, type PortalUser } from './ui'
+import { useSettings } from '@/lib/queries'
+import { PortalReferralsPage } from './PortalReferrals'
 import { AccountPage, DashboardPage, DocumentsPage, InvoicesPage } from './PortalPages'
 import { NewTicketPage, SupportPage, TicketPage, TrainingPage } from './PortalSupport'
 
@@ -119,12 +121,14 @@ const NAV = [
   { to: '/portal/documents', label: 'Documents', icon: FileText },
   { to: '/portal/support', label: 'Support', icon: LifeBuoy },
   { to: '/portal/training', label: 'Training', icon: CalendarDays },
+  { to: '/portal/refer', label: 'Recommend a friend', icon: Gift },
   { to: '/portal/account', label: 'Account', icon: UserRound },
 ]
 
 function PortalLayout({ user, children }: { user: PortalUser; children: ReactNode }) {
   const qc = useQueryClient()
   const navigate = useNavigate()
+  const { data: settings } = useSettings()
   const logout = async () => {
     await api.post('/portal/logout').catch(() => undefined)
     qc.setQueryData(['portal', 'me'], null)
@@ -145,7 +149,7 @@ function PortalLayout({ user, children }: { user: PortalUser; children: ReactNod
         </div>
         <nav aria-label="Portal" className="mx-auto max-w-(--container-content) overflow-x-auto px-6">
           <ul className="flex gap-1 pb-2">
-            {NAV.map((n) => (
+            {NAV.filter((n) => n.to !== '/portal/refer' || settings?.['referrals.enabled'] === true).map((n) => (
               <li key={n.to}>
                 <NavLink to={n.to} end={n.end} className={({ isActive }) => `inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition ${isActive ? 'bg-teal-500 text-navy-950' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                   <n.icon className="size-4" aria-hidden="true" /> {n.label}
@@ -175,7 +179,7 @@ export function PortalRoot() {
         <Route path="login" element={<LoginPage />} />
         <Route path="forgot-password" element={<ForgotPage />} />
         <Route path="reset-password" element={<ResetPage />} />
-        <Route path="*" element={<Navigate to="/portal/login" replace state={{ from: location.pathname }} />} />
+        <Route path="*" element={<Navigate to="/portal/login" replace state={{ from: location.pathname + location.search }} />} />
       </Routes>
     )
   }
@@ -189,6 +193,7 @@ export function PortalRoot() {
         <Route path="support/new" element={<NewTicketPage />} />
         <Route path="support/:id" element={<TicketPage />} />
         <Route path="training" element={<TrainingPage />} />
+        <Route path="refer" element={<PortalReferralsPage />} />
         <Route path="account" element={<AccountPage user={user} />} />
         <Route path="reset-password" element={<ResetPage />} />
         <Route path="*" element={<Navigate to="/portal" replace />} />

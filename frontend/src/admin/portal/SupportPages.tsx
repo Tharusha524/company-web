@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Lock, Paperclip } from 'lucide-react'
+import { ArrowLeft, Lock, Paperclip, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, ApiError } from '@/lib/api'
@@ -18,8 +18,10 @@ interface TicketRow {
   assignee: string | null
   last_reply_at: string | null
   created_at: string
+  rating: number | null
 }
 interface TicketDetail extends TicketRow {
+  rating_comment: string | null
   customer_email: string | null
   customer_phone: string | null
   messages: { id: number; body: string; is_internal: boolean; from: 'customer' | 'staff'; author: string | null; attachment: string | null; created_at: string }[]
@@ -36,7 +38,7 @@ export function SupportListPage() {
   const [mine, setMine] = useState(false)
   const { data, isPending } = useQuery({
     queryKey: ['admin', 'tickets', status, mine],
-    queryFn: () => api.get<{ data: TicketRow[]; counts: Record<string, number> }>(`/admin/tickets?status=${status}${mine ? '&assigned=me' : ''}`),
+    queryFn: () => api.get<{ data: TicketRow[]; counts: Record<string, number>; rating: { average: number | null; count: number } }>(`/admin/tickets?status=${status}${mine ? '&assigned=me' : ''}`),
     refetchInterval: 60_000,
   })
   return (
@@ -55,6 +57,7 @@ export function SupportListPage() {
           ]}
         />
         <label className="inline-flex items-center gap-2 text-sm font-medium text-navy-800"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} className="size-4 accent-teal-600" /> Only mine</label>
+        {data && data.rating.average !== null && <p className="ml-auto flex items-center gap-1.5 text-sm text-navy-800"><Star className="size-4 fill-amber-400 text-amber-500" aria-hidden="true" /> <strong>{data.rating.average}</strong> out of 5 ({data.rating.count} {data.rating.count === 1 ? 'rating' : 'ratings'})</p>}
       </div>
       <Card className="overflow-x-auto">
         <table className="w-full min-w-[44rem] text-sm">
@@ -67,7 +70,7 @@ export function SupportListPage() {
                 <td className="px-4 py-3"><Link to={`/admin/support/${t.id}`} className="font-semibold text-navy-800 hover:text-teal-700">#{t.id} {t.subject}</Link>{t.product && <span className="block text-xs text-muted">{t.product}</span>}</td>
                 <td className="px-4 py-3">{t.customer?.company}</td>
                 <td className="px-4 py-3"><span className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${PRIORITY[t.priority]}`}>{t.priority}</span></td>
-                <td className="px-4 py-3"><StatusBadge status={t.status} /></td>
+                <td className="px-4 py-3"><StatusBadge status={t.status} />{t.rating && <span className="ml-2 inline-flex items-center gap-0.5 text-xs font-semibold text-navy-800"><Star className="size-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />{t.rating}<span className="sr-only"> out of 5</span></span>}</td>
                 <td className="px-4 py-3 text-muted">{t.assignee ?? '—'}</td>
                 <td className="px-4 py-3 text-muted">{ago(t.last_reply_at)}</td>
               </tr>
@@ -169,6 +172,12 @@ export function TicketPage({ user }: { user: AdminUser }) {
               </select>
             </label>
           </Card>
+          {t.rating && (
+            <Card className="p-4 text-sm">
+              <p className="flex items-center gap-1.5 font-semibold text-navy-800"><Star className="size-4 fill-amber-400 text-amber-500" aria-hidden="true" /> {t.rating} out of 5</p>
+              {t.rating_comment && <p className="mt-1 whitespace-pre-line text-muted">“{t.rating_comment}”</p>}
+            </Card>
+          )}
           <Card className="space-y-1 p-4 text-sm">
             <p className="font-semibold text-navy-800">{t.customer?.name}</p>
             {t.customer_phone && <a href={`tel:${t.customer_phone.replace(/\s/g, '')}`} className="block text-teal-700 hover:underline">{t.customer_phone}</a>}

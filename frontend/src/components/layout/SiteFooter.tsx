@@ -1,14 +1,16 @@
 import { Globe, Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router'
 import { openConsentNotice } from '@/lib/consent'
-import { settingText, useMenu, useProducts, useSettings } from '@/lib/queries'
+import { settingText, useFeatures, useMenu, useProducts, useSettings } from '@/lib/queries'
 import { useText } from '@/lib/siteTexts'
+import { NewsletterSignup } from './NewsletterSignup'
 
 const currentYear = new Date().getFullYear()
 
 export function SiteFooter() {
   const t = useText()
   const { data: settings } = useSettings()
+  const features = useFeatures()
   const { data: products } = useProducts()
   const { data: companyMenu } = useMenu('footer_company')
   const { data: legalMenu } = useMenu('legal')
@@ -19,6 +21,15 @@ export function SiteFooter() {
   const email = settingText(settings, 'contact.email')
   const address = settingText(settings, 'contact.address')
   const website = settingText(settings, 'contact.website')
+
+  // Optional pages: linked only while they have something to show.
+  const extras = [
+    { label: t('events.seo'), url: '/events', on: features.events },
+    { label: t('tutorials.seo'), url: '/tutorials', on: features.tutorials },
+    { label: t('calc.price.seo'), url: '/price-calculator', on: features.price_calculator },
+    { label: t('calc.savings.seo'), url: '/savings-calculator', on: features.savings_calculator },
+    { label: t('refer.seo'), url: '/refer-a-friend', on: settings?.['referrals.enabled'] === true },
+  ].filter((x) => x.on)
 
   return (
     <footer className="relative overflow-hidden bg-navy-950 text-white/70">
@@ -50,11 +61,11 @@ export function SiteFooter() {
           </nav>
         )}
 
-        {companyMenu && companyMenu.length > 0 && (
+        {((companyMenu && companyMenu.length > 0) || extras.length > 0) && (
           <nav aria-label="Company">
             <h2 className="text-sm font-semibold tracking-wider text-white uppercase">{t('footer.company')}</h2>
             <ul className="mt-5 space-y-3 text-sm">
-              {companyMenu.map((item) =>
+              {[...(companyMenu ?? []), ...extras].map((item) =>
                 item.url ? (
                   <li key={item.label}>
                     <Link to={item.url} className="transition hover:text-teal-400">
@@ -101,6 +112,14 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
+
+      {settings?.['newsletter.enabled'] === true && (
+        <div className="relative border-t border-white/10">
+          <div className="mx-auto max-w-(--container-content) px-6 py-10">
+            <NewsletterSignup />
+          </div>
+        </div>
+      )}
 
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-(--container-content) flex-col gap-3 px-6 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">

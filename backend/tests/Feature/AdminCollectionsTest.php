@@ -6,6 +6,8 @@ use App\Models\Testimonial;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class AdminCollectionsTest extends TestCase
@@ -107,6 +109,31 @@ class AdminCollectionsTest extends TestCase
 
         $this->getJson('/api/v1/redirect?path=/old-pos')->assertOk()->assertJsonPath('data.to', '/products/supermarket-pos');
         $this->getJson('/api/v1/redirect?path=/nothing')->assertNotFound();
+    }
+
+    public function test_every_list_is_sorted_by_a_column_that_exists(): void
+    {
+        $this->actingAsRole('super_admin');
+
+        // SQLite (used by the tests) accepts an unknown column here, MariaDB does not: check the names.
+        foreach (['team', 'clients', 'testimonials', 'plans', 'product-categories', 'service-categories', 'project-categories', 'post-categories', 'tags', 'redirects'] as $type) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->getJson("/api/v1/admin/collections/{$type}")->assertOk();
+            $sql = collect(DB::getQueryLog())->pluck('query')->first(fn ($q) => str_contains($q, 'limit 500'));
+            $this->assertSame(1, preg_match('/from "(\w+)".* order by "(\w+)"/', (string) $sql, $m), "{$type}: {$sql}");
+            $this->assertTrue(Schema::hasColumn($m[1], $m[2]), "{$type} is sorted by {$m[1]}.{$m[2]}, which does not exist");
+        }
+    }
+
+    public function test_tags_can_be_added_changed_and_listed(): void
+    {
+        $this->actingAsRole('content_manager');
+
+        $id = $this->postJson('/api/v1/admin/collections/tags', ['name' => ['en' => 'Retail'], 'slug' => 'retail', 'sort_order' => 3])->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/admin/collections/tags', ['name' => ['en' => 'Gym'], 'slug' => 'gym'])->assertCreated();
+        $this->putJson("/api/v1/admin/collections/tags/{$id}", ['name' => ['en' => 'Shops'], 'slug' => 'retail', 'sort_order' => 1])->assertOk()->assertJsonPath('data.name.en', 'Shops');
+        $this->getJson('/api/v1/admin/collections/tags')->assertOk()->assertJsonPath('data.0.slug', 'gym')->assertJsonPath('data.1.slug', 'retail');
     }
 
     public function test_permissions_are_enforced(): void

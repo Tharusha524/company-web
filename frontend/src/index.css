@@ -184,3 +184,17 @@ html:lang(ta) :is(h1, h2, h3) {
   line-height: 1.35;
   letter-spacing: 0;
 }
+
+/* Printing a quotation: only the paper itself, without the website around it. */
+@media print {
+  div:has(> #main .print-paper) {
+    background: #fff;
+  }
+  div:has(> #main .print-paper) > :not(#main) {
+    display: none !important;
+  }
+  html:has(.print-paper),
+  html:has(.print-paper) body {
+    background: #fff;
+  }
+}

@@ -114,8 +114,14 @@ export function StatusBadge({ status }: { status: string }) {
     open: 'bg-info/10 text-info',
     answered: 'bg-teal-100 text-teal-800',
     active: 'bg-success/10 text-success',
+    quote_sent: 'bg-info/10 text-info',
+    accepted: 'bg-success/10 text-success',
+    declined: 'bg-danger/10 text-danger',
+    expired: 'bg-warning/10 text-warning',
+    sending: 'bg-info/10 text-info',
+    sent: 'bg-success/10 text-success',
   }
-  const labels: Record<string, string> = { review: 'waiting for approval', open: 'waiting for us', answered: 'waiting for customer' }
+  const labels: Record<string, string> = { review: 'waiting for approval', open: 'waiting for us', answered: 'waiting for customer', quote_sent: 'waiting for answer' }
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${styles[status] ?? 'bg-surface text-muted'}`}>{labels[status] ?? status.replace('_', ' ')}</span>
 }
 

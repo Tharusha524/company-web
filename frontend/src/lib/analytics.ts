@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
+import { landingCampaign } from './campaign'
 import { useSettings } from './queries'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
@@ -23,9 +24,9 @@ export function usePageTracking() {
     if (last.current.path === pathname && Date.now() - last.current.at < 2000) return
     last.current = { path: pathname, at: Date.now() }
     // Only the first page of a visit has an outside referrer worth counting.
-    const referrer = first.current ? document.referrer : ''
+    // The same goes for the advertisement they clicked.
+    const body = JSON.stringify({ path: pathname, ...(first.current ? { referrer: document.referrer, ...(landingCampaign ? { campaign: landingCampaign } : {}) } : {}) })
     first.current = false
-    const body = JSON.stringify({ path: pathname, referrer })
     try {
       if (!navigator.sendBeacon?.(`${API_BASE}/track`, body)) {
         void fetch(`${API_BASE}/track`, { method: 'POST', body, keepalive: true, credentials: 'omit' }).catch(() => undefined)

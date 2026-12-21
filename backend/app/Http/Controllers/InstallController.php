@@ -126,6 +126,8 @@ class InstallController extends Controller
         $ai = app(\App\Services\Ai\AiClient::class);
         $checks[] = ['label' => 'Optional: AI key (Gemini or Claude)', 'ok' => $ai->isConfigured(), 'detail' => $ai->label() ?? 'not set (free FAQ mode)'];
         $wa = app(\App\Services\WhatsApp\WhatsAppCloud::class)->isConfigured();
+        $google = \App\Services\Reviews\GoogleReviews::isConfigured();
+        $checks[] = ['label' => 'Optional: Google star rating', 'ok' => $google, 'detail' => $google ? 'keys are set' : 'not set'];
         $checks[] = ['label' => 'Optional: WhatsApp bot', 'ok' => $wa, 'detail' => $wa ? 'connected — webhook: '.url('/api/v1/whatsapp/webhook') : 'not set'];
         $checks[] = ['label' => 'Optional: PayHere payments', 'ok' => filled(config('services.payhere.merchant_id')), 'detail' => filled(config('services.payhere.merchant_id')) ? (config('services.payhere.sandbox') ? 'connected (TEST mode)' : 'connected (live)') : 'not set'];
         $checks[] = ['label' => 'Optional: SMS alerts', 'ok' => config('services.sms.driver') === 'notifylk', 'detail' => config('services.sms.driver') === 'notifylk' ? 'Notify.lk' : 'not set'];

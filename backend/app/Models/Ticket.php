@@ -13,11 +13,11 @@ class Ticket extends Model
 
     public const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 
-    protected $fillable = ['customer_id', 'product_id', 'subject', 'priority', 'status', 'assigned_to', 'last_reply_at', 'closed_at'];
+    protected $fillable = ['customer_id', 'product_id', 'subject', 'priority', 'status', 'assigned_to', 'last_reply_at', 'closed_at', 'rating', 'rating_comment', 'rated_at'];
 
     protected function casts(): array
     {
-        return ['last_reply_at' => 'datetime', 'closed_at' => 'datetime'];
+        return ['last_reply_at' => 'datetime', 'closed_at' => 'datetime', 'rated_at' => 'datetime', 'rating' => 'integer'];
     }
 
     public function customer(): BelongsTo

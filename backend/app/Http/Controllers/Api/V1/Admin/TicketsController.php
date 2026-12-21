@@ -35,6 +35,7 @@ class TicketsController extends Controller
 
         return response()->json([
             'data' => $tickets->map(fn (Ticket $t) => $this->summary($t)),
+            'rating' => ['average' => ($avg = Ticket::whereNotNull('rating')->avg('rating')) !== null ? round((float) $avg, 1) : null, 'count' => Ticket::whereNotNull('rating')->count()],
             'counts' => Ticket::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
     }
@@ -72,10 +73,14 @@ class TicketsController extends Controller
             'priority' => ['sometimes', Rule::in(Ticket::PRIORITIES)],
             'assigned_to' => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
         ]);
-        if (($data['status'] ?? null) === 'closed') {
+        $closing = ($data['status'] ?? null) === 'closed' && $ticket->status !== 'closed';
+        if ($closing) {
             $data['closed_at'] = now();
         }
         $ticket->update($data);
+        if ($closing && ! $ticket->rating) {
+            TicketService::askForRating($ticket);
+        }
         ActivityLogger::log('ticket_updated', $ticket, "Ticket #{$ticket->id} updated", $data);
 
         return response()->json(['data' => $this->detail($ticket)]);
@@ -94,7 +99,7 @@ class TicketsController extends Controller
     private function summary(Ticket $t): array
     {
         return [
-            'id' => $t->id, 'subject' => $t->subject, 'priority' => $t->priority, 'status' => $t->status,
+            'id' => $t->id, 'subject' => $t->subject, 'priority' => $t->priority, 'status' => $t->status, 'rating' => $t->rating,
             'customer' => $t->customer ? ['id' => $t->customer->id, 'company' => $t->customer->company, 'name' => $t->customer->name] : null,
             'product' => $t->product?->name, 'assigned_to' => $t->assigned_to, 'assignee' => $t->assignee?->name,
             'last_reply_at' => $t->last_reply_at?->toIso8601String(), 'created_at' => $t->created_at->toIso8601String(),
@@ -109,6 +114,7 @@ class TicketsController extends Controller
         return $this->summary($t) + [
             'customer_email' => $t->customer?->email,
             'customer_phone' => $t->customer?->phone,
+            'rating_comment' => $t->rating_comment,
             'messages' => $t->messages()->with(['user:id,name', 'customer:id,name'])->get()->map(fn (TicketMessage $m) => [
                 'id' => $m->id, 'body' => $m->body, 'is_internal' => $m->is_internal, 'from' => $m->customer_id ? 'customer' : 'staff',
                 'author' => $m->customer_id ? $m->customer?->name : $m->user?->name, 'attachment' => $m->attachment_name,

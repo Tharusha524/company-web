@@ -44,6 +44,8 @@ final class Permissions
             'support.manage' => 'Answer customer support tickets',
             'help.manage' => 'Manage help centre articles',
             'forms.manage' => 'Build forms and read what visitors send through them',
+            'newsletter.manage' => 'Write and send newsletters, and see who subscribed',
+            'events.manage' => 'Manage online workshops and see who registered',
             'whatsapp.manage' => 'Read and answer WhatsApp chats, and switch the bot on or off for a chat',
         ];
     }
@@ -59,7 +61,7 @@ final class Permissions
             'administrator' => array_values(array_diff($all, ['roles.manage', 'backups.manage'])),
             'content_manager' => [
                 'dashboard.view', 'content.publish', 'pages.manage', 'services.manage', 'products.manage',
-                'industries.manage', 'posts.manage', 'team.manage', 'media.manage', 'menus.manage', 'help.manage',
+                'industries.manage', 'posts.manage', 'team.manage', 'media.manage', 'menus.manage', 'help.manage', 'events.manage',
             ],
             'support_manager' => [
                 'dashboard.view', 'support.manage', 'customers.manage', 'help.manage', 'content.publish', 'media.manage', 'whatsapp.manage',
@@ -73,6 +75,7 @@ final class Permissions
             'marketing_manager' => [
                 'dashboard.view', 'content.publish', 'posts.manage', 'testimonials.manage', 'seo.manage',
                 'enquiries.view', 'enquiries.manage', 'media.manage', 'analytics.view', 'forms.manage', 'whatsapp.manage',
+                'newsletter.manage', 'events.manage',
             ],
         ];
     }

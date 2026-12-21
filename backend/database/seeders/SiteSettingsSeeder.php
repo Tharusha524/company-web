@@ -90,6 +90,23 @@ class SiteSettingsSeeder extends Seeder
                     ['label' => 'More than 50', 'products' => ['erp', 'payroll']],
                 ]],
             ]], true],
+            // Calculators. Off until DIO enters real prices and confirms the example time savings.
+            ['calculator', 'calculator.price', ['enabled' => false, 'items' => []], false],
+            ['calculator', 'calculator.savings', ['enabled' => false, 'hourly_cost' => 500, 'items' => [
+                ['label' => 'Preparing salaries', 'product' => 'payroll', 'hours' => 12, 'percent' => 50],
+                ['label' => 'Counting and ordering stock', 'product' => 'erp', 'hours' => 20, 'percent' => 50],
+                ['label' => 'Daily sales reports', 'product' => 'bizos', 'hours' => 10, 'percent' => 50],
+            ]], false],
+            // "Recommend a friend" page, newsletter sign-up, Google star rating
+            ['referrals', 'referrals.enabled', true, true],
+            ['referrals', 'referrals.reward', ['en' => ''], true],
+            ['newsletter', 'newsletter.enabled', true, true],
+            ['reviews', 'reviews.google_enabled', true, false],
+            // Emails before a customer's plan ends; monthly results for management
+            ['renewals', 'renewals.enabled', true, false],
+            ['renewals', 'renewals.sms', false, false],
+            ['reports', 'reports.monthly_enabled', true, false],
+            ['reports', 'reports.recipients', [], false],
             // Website wording changed in Admin > Website texts (empty = built-in default)
             ['texts', 'site.texts', ['en' => []], true],
         ];

@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Bot, Send, Sparkles, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { api } from '@/lib/api'
 import { settingText, useSettings, withLang } from '@/lib/queries'
 import { useText } from '@/lib/siteTexts'
@@ -24,7 +24,7 @@ function load(): ChatMessage[] {
 }
 
 /** Turns "/products/erp" style paths inside an answer into links. */
-function Rich({ text }: { text: string }) {
+export function Rich({ text }: { text: string }) {
   const parts = text.split(/(\/(?:[a-z0-9-]+\/?)+)/g)
   return (
     <>
@@ -47,6 +47,7 @@ export function AssistantWidget() {
   const t = useText()
   const reduced = useReducedMotion()
   const { data: settings } = useSettings()
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>(load)
   const [input, setInput] = useState('')
@@ -78,7 +79,8 @@ export function AssistantWidget() {
     onError: () => setMessages((m) => [...m, { role: 'assistant', content: t('assistant.error') }]),
   })
 
-  if (!settings || settings['assistant.enabled'] === false) return null
+  // Agent mode is the same assistant with a face and voice: no second chat button there.
+  if (!settings || settings['assistant.enabled'] === false || pathname === '/agent') return null
 
   const send = (text: string) => {
     const content = text.trim().slice(0, 1000)

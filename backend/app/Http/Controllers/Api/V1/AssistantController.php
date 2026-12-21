@@ -29,6 +29,8 @@ class AssistantController extends Controller
             'messages' => ['required', 'array', 'min:1', 'max:12'],
             'messages.*.role' => ['required', 'in:user,assistant'],
             'messages.*.content' => ['required', 'string', 'max:1000'],
+            // Agent mode reads the answer aloud.
+            'voice' => ['sometimes', 'boolean'],
         ]);
         $messages = array_map(fn ($m) => ['role' => $m['role'], 'content' => trim(strip_tags($m['content']))], $data['messages']);
         $last = end($messages);
@@ -57,6 +59,9 @@ class AssistantController extends Controller
                 PROMPT;
             if ($help) {
                 $messages[count($messages) - 1]['content'] .= "\n\n(Possibly relevant help guides:\n".implode("\n", array_map(fn ($h) => "{$h['title']} ({$h['url']}): {$h['text']}", $help)).')';
+            }
+            if ($request->boolean('voice')) {
+                $system .= "\n\nYour answer will be read aloud by a voice: use 1–3 short spoken sentences, no lists, no formatting and no web addresses (the screen shows the links).";
             }
             $reply = $ai->complete($system.ReplyLanguage::rule($last['content']), $messages, 600, 'low');
             if ($reply !== null) {

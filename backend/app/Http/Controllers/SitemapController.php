@@ -29,6 +29,7 @@ class SitemapController extends Controller
                 $urls[] = [$base.($p === '/' ? '/' : $p), null];
             }
             $features = [
+                '/agent' => SiteSetting::where('key', 'assistant.enabled')->first()?->value !== false,
                 '/refer-a-friend' => ReferralService::enabled(),
                 '/events' => Webinar::published()->exists(),
                 '/tutorials' => HelpArticle::published()->whereNotNull('video_url')->where('video_url', '!=', '')->exists(),

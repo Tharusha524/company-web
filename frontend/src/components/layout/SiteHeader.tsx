@@ -39,9 +39,22 @@ function NavItemLink({
   }
   return (
     <NavLink to={item.url} onClick={onNavigate} className={({ isActive }) => className(isActive)}>
+      {item.url === '/agent' && (
+        <span
+          aria-hidden="true"
+          className="mr-2 inline-block size-2 animate-pulse rounded-full bg-cyan-300 align-middle shadow-[0_0_10px_rgba(103,232,249,0.9)]"
+        />
+      )}
       {item.label}
     </NavLink>
   )
+}
+
+/** Adds "Agent mode" at the end while the assistant is on, unless the admin added it or switched this off. */
+function withAgent(items: MenuItem[], label: string, settings: Record<string, unknown> | undefined): MenuItem[] {
+  const on = settings && settings['assistant.enabled'] !== false && settings['menus.auto_agent'] !== false
+  if (!on || items.some((i) => i.url?.startsWith('/agent'))) return items
+  return [...items, { label, url: '/agent', open_in_new_tab: false, children: [] }]
 }
 
 /**
@@ -49,6 +62,12 @@ function NavItemLink({
  * the menu or switched this off in Settings. The page itself always exists.
  */
 function useNavItems(): MenuItem[] {
+  const t = useText()
+  const { data: settings } = useSettings()
+  return withAgent(useCareerItems(), t('nav.agent'), settings)
+}
+
+function useCareerItems(): MenuItem[] {
   const t = useText()
   const { data: menu } = useMenu('header')
   const { data: settings } = useSettings()

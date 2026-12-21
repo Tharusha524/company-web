@@ -36,7 +36,7 @@ class SecurityHeaders
         $h->set('X-Content-Type-Options', 'nosniff');
         $h->set('X-Frame-Options', 'SAMEORIGIN');
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(self "https://www.payhere.lk" "https://sandbox.payhere.lk")');
+        $h->set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=(self "https://www.payhere.lk" "https://sandbox.payhere.lk")');
         $h->set('Cross-Origin-Opener-Policy', 'same-origin');
 
         if ($request->isSecure() && app()->isProduction()) {

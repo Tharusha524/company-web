@@ -51,6 +51,8 @@ class SiteSettingsSeeder extends Seeder
             ['cookies', 'cookies.banner', true, true],
             // Add "Careers" to the top menu automatically while jobs are open
             ['menus', 'menus.auto_careers', true, true],
+            // Add "Agent mode" (3D voice agent) to the top menu while the assistant is on
+            ['menus', 'menus.auto_agent', true, true],
             // Customer portal: bank transfer details on invoices, support ticket emails
             ['payments', 'payments.bank_details', ['en' => ''], false],
             ['notifications', 'notifications.support_recipients', [], false],

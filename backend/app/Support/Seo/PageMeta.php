@@ -64,6 +64,7 @@ final class PageMeta
             '/events' => ['Free online workshops', 'Join a free online workshop by DIO Solutions.'],
             '/tutorials' => ['Video tutorials', 'Short videos that show how to use DIO systems.'],
             '/refer-a-friend' => ['Recommend a friend', 'Do you know a business that needs better software? Tell us.'],
+            '/agent' => ['Agent mode — talk to our AI agent', 'Ask about DIO systems by voice or by typing, in English or Sinhala.'],
             '/search' => ['Search', null],
         ];
         if (isset($static[$path])) {

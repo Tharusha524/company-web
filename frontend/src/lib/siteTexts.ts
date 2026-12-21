@@ -43,6 +43,7 @@ const EVENTS = 'Online workshops and video tutorials'
 const REFER = 'Recommend a friend'
 const NEWS = 'Newsletter'
 const EXTRAS = 'Product page extras (video, brochure, prices)'
+const AGENT = 'Agent mode (3D voice agent)'
 
 export const TEXTS = {
   'home.process.hint': t(HOME, 'Hint under “How we work” (large screens)', 'Scroll to continue'),
@@ -346,6 +347,7 @@ export const TEXTS = {
 
   'whatsapp.label': t(NOTICES, 'WhatsApp button label', 'Chat on WhatsApp'),
   'nav.careers': t(NOTICES, 'Automatic “Careers” menu item', 'Careers'),
+  'nav.agent': t(NOTICES, 'Automatic “Agent mode” menu item', 'Agent mode'),
   'cookies.title': t(NOTICES, 'Cookie notice: heading', 'Your privacy'),
   'cookies.text': t(
     NOTICES,
@@ -477,6 +479,39 @@ export const TEXTS = {
   'newsletter.stop.button': t(NEWS, 'Unsubscribe: button', 'Yes, stop the emails'),
   'newsletter.stopped.title': t(NEWS, 'Stopped: heading', 'Done'),
   'newsletter.stopped.text': t(NEWS, 'Stopped: text', 'You will not receive our newsletter any more. You can sign up again at any time.', true),
+
+  'agent.eyebrow': t(AGENT, 'Small label above the heading', 'Agent mode'),
+  'agent.title': t(AGENT, 'Heading', 'Talk to the DIO AI agent'),
+  'agent.text': t(AGENT, 'Intro', 'Ask about our systems by voice or by typing — in English or Sinhala. Answers come from our website.', true),
+  'agent.loading': t(AGENT, 'While the 3D face loads', 'Starting the agent…'),
+  'agent.state.idle': t(AGENT, 'Status: waiting', 'Press the microphone and speak'),
+  'agent.state.idleTyping': t(AGENT, 'Status: waiting (no voice input in this browser)', 'Type your question'),
+  'agent.state.listening': t(AGENT, 'Status: listening', 'Listening…'),
+  'agent.state.thinking': t(AGENT, 'Status: thinking', 'Thinking…'),
+  'agent.state.speaking': t(AGENT, 'Status: speaking', 'Speaking…'),
+  'agent.state.error': t(AGENT, 'Status: problem', 'Something went wrong'),
+  'agent.mic.start': t(AGENT, 'Microphone button: start', 'Start talking'),
+  'agent.mic.stop': t(AGENT, 'Microphone button: stop', 'Stop listening'),
+  'agent.speech.stop': t(AGENT, 'Button: stop the voice', 'Stop speaking'),
+  'agent.voice.on': t(AGENT, 'Voice replies switch: on', 'Voice replies on'),
+  'agent.voice.off': t(AGENT, 'Voice replies switch: off', 'Voice replies off'),
+  'agent.lang': t(AGENT, 'Language switch label', 'Language I speak'),
+  'agent.unsupported': t(AGENT, 'Browser cannot listen', 'Talking works in Chrome, Edge and Safari. You can still type your question.', true),
+  'agent.blocked': t(AGENT, 'Microphone blocked', 'The microphone is blocked. Allow it with the icon in the address bar, or type your question.', true),
+  'agent.nothing': t(AGENT, 'Nothing was heard', 'I didn’t hear anything. Press the microphone and try again.'),
+  'agent.voiceError': t(AGENT, 'Speech service failed', 'Voice input is not available right now. Please type your question.', true),
+  'agent.noSinhalaVoice': t(AGENT, 'No Sinhala voice on the device', 'This device has no Sinhala voice, so Sinhala answers are shown as text. Microsoft Edge on Windows has one.', true),
+  'agent.noFace': t(AGENT, '3D view not available', 'The 3D view is not available on this device. Everything else works.', true),
+  'agent.conversation': t(AGENT, 'Conversation panel heading', 'Conversation'),
+  'agent.clear': t(AGENT, 'Button: clear the conversation', 'Clear'),
+  'agent.empty': t(AGENT, 'Before the first question', 'Try asking:'),
+  'agent.placeholder': t(AGENT, 'Message box placeholder', 'Type your question…'),
+  'agent.send': t(AGENT, 'Send button (screen readers)', 'Send'),
+  'agent.you': t(AGENT, 'Label for the visitor', 'You'),
+  'agent.name': t(AGENT, 'Label for the agent', 'DIO agent'),
+  'agent.demo': t(AGENT, 'Button: book a demo', 'Book a free demo'),
+  'agent.quote': t(AGENT, 'Button: request a quote', 'Request a quote'),
+  'agent.privacy': t(AGENT, 'Small print', 'Your voice is turned into text by your browser’s speech service. Conversations are not saved.', true),
 } satisfies Record<string, TextDef>
 
 export type TextKey = keyof typeof TEXTS

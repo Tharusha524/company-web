@@ -53,6 +53,7 @@ export const router = createBrowserRouter([
       { path: 'invite/:code', lazy: async () => ({ Component: (await import('@/pages/ReferralPages')).InvitePage }) },
       { path: 'quotation/:token', lazy: async () => ({ Component: (await import('@/pages/QuotationPage')).QuotationPage }) },
       { path: 'newsletter/:action/:token', lazy: async () => ({ Component: (await import('@/pages/NewsletterPage')).NewsletterPage }) },
+      { path: 'agent', lazy: async () => ({ Component: (await import('@/pages/AgentPage')).AgentPage }) },
       { path: 'search', lazy: async () => ({ Component: (await import('@/pages/SearchPage')).SearchPage }) },
       // CMS pages: the URL is the page slug; unpublished pages show the 404 page.
       ...['about', 'faq', 'partners', 'privacy-policy', 'terms', 'cookie-policy'].map((path) => ({

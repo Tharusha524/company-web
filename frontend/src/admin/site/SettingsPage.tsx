@@ -189,6 +189,7 @@ export function SettingsPage() {
             <div className="md:col-span-2"><Alert tone="info">AI is not connected, so the assistant answers from your FAQs for free. To switch on AI answers and AI writing help, add GEMINI_API_KEY (Google) or ANTHROPIC_API_KEY (Claude) to the server’s .env file.</Alert></div>
           )}
           {toggle('assistant.enabled', 'Show the chat assistant', 'Visitors can ask questions about your systems, prices and support.')}
+          {toggle('menus.auto_agent', 'Add “Agent mode” to the top menu', 'A page with a 3D agent that visitors can talk to by voice. It uses the same AI and answers as the chat assistant.')}
           {textarea('assistant.greeting', 'First message', 'Shown when a visitor opens the chat.')}
         </Group>
         <Group title="WhatsApp AI bot" subtitle="Answers customers who message your WhatsApp Business number. Chats are in Admin → WhatsApp chats.">

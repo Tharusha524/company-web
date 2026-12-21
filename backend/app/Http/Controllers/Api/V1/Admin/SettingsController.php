@@ -65,6 +65,7 @@ class SettingsController extends Controller
             'analytics.enabled' => ['required', 'boolean'],
             'cookies.banner' => ['required', 'boolean'],
             'menus.auto_careers' => ['required', 'boolean'],
+            'menus.auto_agent' => ['sometimes', 'boolean'],
             'assistant.enabled' => ['required', 'boolean'],
             'assistant.greeting' => ['nullable', 'array'],
             'assistant.greeting.en' => ['nullable', 'string', 'max:300'],

@@ -1,4 +1,5 @@
 import { useReducedMotion } from 'motion/react'
+import { useLocation } from 'react-router'
 import { settingText, useSettings } from '@/lib/queries'
 import { useText } from '@/lib/siteTexts'
 
@@ -16,8 +17,13 @@ export function WhatsAppButton() {
   const t = useText()
   const { data: settings } = useSettings()
   const reduced = useReducedMotion()
+  // On phones the agent page needs the corner for its own buttons.
+  const onAgent = useLocation().pathname === '/agent'
 
-  const number = (settingText(settings, 'contact.whatsapp') ?? settingText(settings, 'contact.phone'))?.replace(/\D/g, '')
+  const number = (settingText(settings, 'contact.whatsapp') ?? settingText(settings, 'contact.phone'))?.replace(
+    /\D/g,
+    '',
+  )
   if (!settings || settings['whatsapp.enabled'] === false || !number) return null
 
   const intl = number.startsWith('0') && number.length === 10 ? `94${number.slice(1)}` : number
@@ -31,10 +37,13 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="group fixed right-4 bottom-4 z-[55] flex items-center gap-2 rounded-full bg-[#1fa855] p-3.5 text-white shadow-[0_10px_30px_-6px_rgba(31,168,85,0.6)] ring-1 ring-white/20 transition hover:bg-[#1b974c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:right-6 sm:bottom-6"
+      className={`group fixed right-4 bottom-4 z-[55] ${onAgent ? 'hidden lg:flex' : 'flex'} items-center gap-2 rounded-full bg-[#1fa855] p-3.5 text-white shadow-[0_10px_30px_-6px_rgba(31,168,85,0.6)] ring-1 ring-white/20 transition hover:bg-[#1b974c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:right-6 sm:bottom-6`}
     >
       {!reduced && (
-        <span aria-hidden="true" className="absolute inset-0 -z-10 animate-ping rounded-full bg-[#1fa855]/40 [animation-duration:2.5s]" />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 animate-ping rounded-full bg-[#1fa855]/40 [animation-duration:2.5s]"
+        />
       )}
       <WhatsAppIcon className="size-7" />
       <span className="hidden max-w-0 overflow-hidden text-sm font-semibold whitespace-nowrap transition-all duration-300 group-hover:max-w-48 group-hover:pr-1 sm:inline">

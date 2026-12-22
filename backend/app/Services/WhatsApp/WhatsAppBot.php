@@ -11,6 +11,7 @@ use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
 use App\Services\Ai\AiClient;
 use App\Services\Ai\ReplyLanguage;
+use App\Services\Ai\CompanyDocuments;
 use App\Services\Ai\SiteKnowledge;
 use App\Services\Sales\LeadService;
 use App\Support\ContentCache;
@@ -112,7 +113,7 @@ class WhatsAppBot
         }
         RateLimiter::hit($limit, 86400);
 
-        $reply = $this->ai->isConfigured() ? $this->ai->complete($this->instructions().ReplyLanguage::rule($last->body), $this->history($conversation), 500, 'low') : null;
+        $reply = $this->ai->isConfigured() ? $this->ai->complete($this->instructions($last->body).ReplyLanguage::rule($last->body), $this->history($conversation), 500, 'low') : null;
 
         if ($reply === null) {
             // No AI (or it failed): answer from the FAQs for free, otherwise pass to a person.
@@ -281,7 +282,7 @@ class WhatsAppBot
         return $turns;
     }
 
-    private function instructions(): string
+    private function instructions(string $question): string
     {
         $site = rtrim((string) config('app.url'), '/');
         $context = Cache::remember('whatsapp-context:'.ContentCache::version(), 600, fn () => SiteKnowledge::context());
@@ -299,7 +300,7 @@ class WhatsAppBot
             in one short sentence that a team member will reply here soon.
 
             {$context}
-            PROMPT;
+            PROMPT.app(CompanyDocuments::class)->promptFor($question);
     }
 
     /** WhatsApp does not show Markdown: turn the AI's formatting into WhatsApp's own. */

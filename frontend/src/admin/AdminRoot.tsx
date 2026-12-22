@@ -15,6 +15,7 @@ import { CustomerDetailPage } from './portal/CustomerDetailPage'
 import { CustomersPage } from './portal/CustomersPage'
 import { SupportListPage, TicketPage } from './portal/SupportPages'
 import { WhatsAppPage } from './whatsapp/WhatsAppPage'
+import { AiDocumentsPage } from './ai/AiDocumentsPage'
 import { BookingsPage } from './sales/BookingsPage'
 import { AdsPage } from './marketing/AdsPage'
 import { EventEditPage, EventsPage } from './marketing/EventsPages'
@@ -111,6 +112,7 @@ export function AdminRoot() {
             <Route path="support/:id" element={<TicketPage user={user} />} />
             <Route path="whatsapp" element={<WhatsAppPage user={user} />} />
             <Route path="whatsapp/:id" element={<WhatsAppPage user={user} />} />
+            <Route path="ai-documents" element={<AiDocumentsPage />} />
             <Route path="backups" element={<BackupsPage />} />
             <Route path="inbox/:type" element={<InboxList user={user} />} />
             <Route path="inbox/:type/:id" element={<InboxDetail user={user} />} />

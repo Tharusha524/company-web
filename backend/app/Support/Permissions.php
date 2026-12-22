@@ -47,6 +47,7 @@ final class Permissions
             'newsletter.manage' => 'Write and send newsletters, and see who subscribed',
             'events.manage' => 'Manage online workshops and see who registered',
             'whatsapp.manage' => 'Read and answer WhatsApp chats, and switch the bot on or off for a chat',
+            'ai_documents.manage' => 'Upload the private PDFs the AI assistant reads to answer customers',
         ];
     }
 
@@ -61,10 +62,10 @@ final class Permissions
             'administrator' => array_values(array_diff($all, ['roles.manage', 'backups.manage'])),
             'content_manager' => [
                 'dashboard.view', 'content.publish', 'pages.manage', 'services.manage', 'products.manage',
-                'industries.manage', 'posts.manage', 'team.manage', 'media.manage', 'menus.manage', 'help.manage', 'events.manage',
+                'industries.manage', 'posts.manage', 'team.manage', 'media.manage', 'menus.manage', 'help.manage', 'events.manage', 'ai_documents.manage',
             ],
             'support_manager' => [
-                'dashboard.view', 'support.manage', 'customers.manage', 'help.manage', 'content.publish', 'media.manage', 'whatsapp.manage',
+                'dashboard.view', 'support.manage', 'customers.manage', 'help.manage', 'content.publish', 'media.manage', 'whatsapp.manage', 'ai_documents.manage',
             ],
             'project_manager' => [
                 'dashboard.view', 'content.publish', 'projects.manage', 'clients.manage', 'media.manage',

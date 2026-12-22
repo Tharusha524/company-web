@@ -31,6 +31,7 @@ import {
   LogOut,
   Menu,
   MessageCircle,
+  BrainCircuit,
   MessagesSquare,
   Newspaper,
   Package,
@@ -89,6 +90,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { to: '/admin/customers', label: 'Customers', icon: Contact, permission: 'customers.manage' },
       { to: '/admin/support', label: 'Support tickets', icon: LifeBuoy, permission: 'support.manage' },
       { to: '/admin/whatsapp', label: 'WhatsApp chats', icon: MessageCircle, permission: 'whatsapp.manage' },
+      { to: '/admin/ai-documents', label: 'AI documents', icon: BrainCircuit, permission: 'ai_documents.manage' },
     ],
   },
   {

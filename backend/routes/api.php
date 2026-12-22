@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin\ActivityLogController;
 use App\Http\Controllers\Api\V1\Admin\AdResultsController;
 use App\Http\Controllers\Api\V1\Admin\AiAssistController;
+use App\Http\Controllers\Api\V1\Admin\AiDocumentsController;
 use App\Http\Controllers\Api\V1\Admin\AnalyticsController;
 use App\Http\Controllers\Api\V1\Admin\ApprovalsController;
 use App\Http\Controllers\Api\V1\Admin\BackupController;
@@ -231,6 +232,10 @@ Route::prefix('admin')->middleware(['stateful', 'auth:sanctum', 'active'])->grou
         // AI writing help, approvals, form builder
         Route::get('/ai/status', [AiAssistController::class, 'status']);
         Route::post('/ai/assist', AiAssistController::class)->middleware('throttle:30,1');
+        Route::get('/ai/documents', [AiDocumentsController::class, 'index']);
+        Route::post('/ai/documents', [AiDocumentsController::class, 'store'])->middleware('throttle:20,1');
+        Route::patch('/ai/documents/{id}', [AiDocumentsController::class, 'update'])->whereNumber('id');
+        Route::delete('/ai/documents/{id}', [AiDocumentsController::class, 'destroy'])->whereNumber('id');
         Route::get('/approvals', ApprovalsController::class);
         Route::post('/content/{type}/{id}/send-back', [ContentController::class, 'sendBack'])->where(['type' => '[a-z]+', 'id' => '[0-9]+']);
         Route::get('/forms', [FormsController::class, 'index']);

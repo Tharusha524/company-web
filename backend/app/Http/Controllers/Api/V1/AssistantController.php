@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\CompanyDocuments;
 use App\Services\Ai\ReplyLanguage;
 use App\Services\Ai\SiteKnowledge;
 use App\Support\ContentCache;
@@ -21,7 +22,7 @@ class AssistantController extends Controller
 {
     private const LANG = ['en' => 'English', 'si' => 'Sinhala', 'ta' => 'Tamil'];
 
-    public function __invoke(Request $request, AiClient $ai): JsonResponse
+    public function __invoke(Request $request, AiClient $ai, CompanyDocuments $documents): JsonResponse
     {
         abort_if(SiteSetting::where('key', 'assistant.enabled')->first()?->value === false, 404);
 
@@ -57,6 +58,9 @@ class AssistantController extends Controller
 
                 {$context}
                 PROMPT;
+            // Private PDFs: the parts that match this question (and the one before, for follow-ups).
+            $asked = implode(' ', array_slice(array_column(array_filter($messages, fn ($m) => $m['role'] === 'user'), 'content'), -2));
+            $system .= $documents->promptFor($asked);
             if ($help) {
                 $messages[count($messages) - 1]['content'] .= "\n\n(Possibly relevant help guides:\n".implode("\n", array_map(fn ($h) => "{$h['title']} ({$h['url']}): {$h['text']}", $help)).')';
             }
